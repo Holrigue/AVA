@@ -1,0 +1,66 @@
+# Ava — IA privée et locale (installée par le kit Ava). Démarrer : docker compose -p ava up -d
+# Ollama (le moteur des modèles) tourne sous Windows ; ce fichier gère l'interface, Open WebUI.
+# L'interface n'écoute que sur cet ordinateur (127.0.0.1) : personne d'autre sur le réseau ni sur Internet n'y a accès.
+name: ava
+
+services:
+  open-webui:
+    image: ghcr.io/open-webui/open-webui:v0.14.0
+    container_name: ava-webui
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3000:8080"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ava-data:/app/backend/data
+      # Apparence d'Ava (rail de gauche, couleur d'accent, polices locales)
+      - ./ui/custom.css:/app/build/static/custom.css:ro
+      - ./ui/loader.js:/app/build/static/loader.js:ro
+      - ./ui/ava-ui.css:/app/build/static/ava-ui.css:ro
+      - ./ui/ava-ui.js:/app/build/static/ava-ui.js:ro
+      - ./ui/fonts:/app/build/static/fonts:ro
+      - ./ui/kit/autodefense.json:/app/build/static/kit/autodefense.json:ro
+      - ./branding:/app/build/static/branding:ro
+      - ./branding/owui/favicon.png:/app/build/static/favicon.png:ro
+      - ./branding/owui/favicon-96x96.png:/app/build/static/favicon-96x96.png:ro
+      - ./branding/owui/favicon.svg:/app/build/static/favicon.svg:ro
+      - ./branding/owui/favicon.ico:/app/build/static/favicon.ico:ro
+      - ./branding/owui/splash.png:/app/build/static/splash.png:ro
+      - ./branding/owui/splash-dark.png:/app/build/static/splash-dark.png:ro
+      - ./branding/owui/logo.png:/app/build/static/logo.png:ro
+      - ./branding/owui/apple-touch-icon.png:/app/build/static/apple-touch-icon.png:ro
+      - ./branding/owui/web-app-manifest-192x192.png:/app/build/static/web-app-manifest-192x192.png:ro
+      - ./branding/owui/web-app-manifest-512x512.png:/app/build/static/web-app-manifest-512x512.png:ro
+      - ./branding/owui/site.webmanifest:/app/build/static/site.webmanifest:ro
+      - ./branding/owui/favicon.png:/app/build/favicon.png:ro
+    environment:
+      OLLAMA_BASE_URL: http://host.docker.internal:11434
+      WEBUI_NAME: Ava
+      DEFAULT_MODELS: "ava:latest"
+      # Un seul compte au départ : le premier créé devient l'administrateur ; les inscriptions restent fermées.
+      WEBUI_AUTH: "True"
+      ENABLE_SIGNUP: "False"
+      ENABLE_COMMUNITY_SHARING: "False"
+      ENABLE_WEB_SEARCH: "False"
+      RAG_EMBEDDING_ENGINE: ollama
+      RAG_EMBEDDING_MODEL: nomic-embed-text
+      RAG_EMBEDDING_QUERY_PREFIX: "search_query: "
+      RAG_EMBEDDING_CONTENT_PREFIX: "search_document: "
+      RAG_SYSTEM_CONTEXT: "true"
+      # Vie privée : aucune requête sortante, aucune statistique d'utilisation.
+      OFFLINE_MODE: "true"
+      ANONYMIZED_TELEMETRY: "False"
+      SCARF_NO_ANALYTICS: "true"
+      DO_NOT_TRACK: "true"
+      ENABLE_ADMIN_CHAT_ACCESS: "false"
+      ENABLE_ADMIN_EXPORT: "false"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/health"]
+      interval: 60s
+      timeout: 10s
+      retries: 3
+      start_period: 120s
+
+volumes:
+  ava-data:

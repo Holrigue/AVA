@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     width="120"
+     height="120"
+     viewBox="-5 -5 120 120"
+     role="img"
+     aria-label="Ava">
+
+  <path id="ava-house"
+    fill="#DFE9C4"
+    fill-rule="evenodd"
+    d="M2 94L39 14C45 -1 65 -1 71 14L108 94
+       C114 107 94 116 88 103L81 88H29L22 103
+       C16 116 -4 107 2 94Z
+       M35 68V54Q35 52 37 50L52 37
+       Q55 34 58 37L73 50Q75 52 75 54
+       V68Q75 70 73 70H37Q35 70 35 68Z"/>
+
+  <path id="ava-door"
+    fill="#FFF238"
+    d="M49 70V59A6 6 0 0 1 61 59V70Z"/>
+</svg>

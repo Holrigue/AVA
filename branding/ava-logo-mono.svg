@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     width="112"
+     height="46.20979"
+     viewBox="-4 -4 286 118"
+     role="img"
+     aria-label="Ava">
+
+  <path id="ava-house"
+    fill="#202918"
+    fill-rule="evenodd"
+    d="M2 94L39 14C45 -1 65 -1 71 14L108 94
+       C114 107 94 116 88 103L81 88H29L22 103
+       C16 116 -4 107 2 94Z
+       M35 68V54Q35 52 37 50L52 37
+       Q55 34 58 37L73 50Q75 52 75 54
+       V68Q75 70 73 70H37Q35 70 35 68Z"/>
+
+  <path id="ava-door"
+    fill="#202918"
+    d="M49 70V59A6 6 0 0 1 61 59V70Z"/>
+
+  <path id="ava-v"
+    fill="none"
+    stroke="#202918"
+    stroke-width="21"
+    stroke-linejoin="round"
+    stroke-linecap="round"
+    d="M96 13L132 92Q139 107 146 92L182 13"/>
+
+  <g id="ava-final-a" transform="translate(168 0)">
+    <path
+      fill="#202918"
+      fill-rule="evenodd"
+      d="M2 94L39 14C45 -1 65 -1 71 14L108 94
+         C114 107 94 116 88 103L81 88H29L22 103
+         C16 116 -4 107 2 94Z
+         M37 70L53 33Q55 29 57 33L73 70Z"/>
+  </g>
+</svg>

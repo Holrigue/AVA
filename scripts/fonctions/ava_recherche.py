@@ -1,0 +1,258 @@
+"""
+title: Ava – Recherche
+description: Relais privé vers SearXNG pour la page « Recherche » d'Ava (moteur de recherche). Reçoit une requête en JSON, renvoie les résultats en JSON. Filtre selon l'âge : strict pour les enfants et les ados, modéré pour les adultes. Les vignettes d'images sont téléchargées ici (le navigateur ne contacte pas les sites). Aucun modèle d'IA n'est utilisé ; rien n'est enregistré.
+author: Ava (Claude, 2026-12-17)
+version: 1.0
+"""
+# Installé par scripts/owui_recherche.py. Appel : POST /api/chat/completions, model « ava_recherche », dernier message =
+# {"q": "...", "cat": "general|news|images|videos", "page": 1, "time": ""|"day"|"week"|"month"|"year"}.
+import asyncio
+import base64
+import json
+import time
+from urllib.parse import unquote, urlparse
+
+import aiohttp
+from pydantic import BaseModel, Field
+
+try:
+    from open_webui.models.groups import Groups
+except Exception:  # pragma: no cover
+    Groups = None
+
+CATS = {"general", "news", "images", "videos"}
+# Petits mots de question : un dictionnaire qui ne définit que l'un d'eux n'est pas un résultat utile (« comment », « pourquoi »…)
+STOP = {"comment", "pourquoi", "quoi", "quel", "quelle", "quels", "quelles", "combien", "qui", "est", "les", "des", "une", "how", "what", "why",
+        "where", "when", "which", "the", "sont", "faire", "peut", "dans", "pour", "avec", "sur"}
+# Moteurs préférés (2026-12-18) : à pertinence égale, leurs résultats passent devant ceux de Google et Bing.
+PREFERES = ("brave", "duckduckgo")
+CACHE_S = 600  # une même recherche dans les 10 minutes ne réinterroge pas les moteurs (moins de blocages de Brave et DuckDuckGo)
+DICO = ("dictionnaire", "dictionary", "definition", "définition", "d%c3%a9finition", "usito", "wiktionary", "larousse.fr/dictionnaires")
+
+
+def _mots(t):
+    import re
+    return {w for w in re.findall(r"[\wàâäçéèêëîïôöùûüÿœ'-]+", (t or "").lower()) if len(w) > 3 and w not in STOP}
+
+
+def _trier(res, q):
+    """Pertinence légère : les résultats qui contiennent les vrais mots de la question passent devant ; ceux qui n'en
+    contiennent aucun (bruit d'un moteur qui a cherché « pourquoi » seul) sont écartés. L'ordre des moteurs est gardé sinon."""
+    mots = {w.rstrip("s") for w in _mots(q)}
+    if len(mots) < 2:
+        return res
+    def score(x):
+        t = {w.rstrip("s") for w in _mots(x["title"] + " " + x["content"] + " " + x["url"])}
+        return len(mots & t)
+    gardes = [(score(x), i, x) for i, x in enumerate(res)]
+    gardes = [g for g in gardes if g[0] > 0] or gardes
+    seuil = max(1, (len(mots) + 1) // 2)
+    return [x for _, _, x in sorted(gardes, key=lambda g: (g[0] < seuil, not g[2].get("pref"), g[1]))]
+
+
+def _preferes(res):
+    """Moins de deux vrais mots (pas de tri de pertinence) : les moteurs préférés passent quand même devant, ordre gardé sinon."""
+    return sorted(res, key=lambda x: not x.get("pref"))
+
+
+def _date(x, u):
+    """Date de publication (ISO) : publishedDate de SearXNG ; sinon le texte de Bing News (« Il y a 2 jours | Le Devoir », « 30/11/2026 | … ») ;
+    sinon la date écrite dans l'adresse (/2026/12/16/). Brave News et Google News n'en donnent aucune. Vide si inconnue (2026-12-18)."""
+    import re
+    from datetime import datetime, timedelta, timezone
+    d = x.get("publishedDate")
+    if d:
+        return str(d)
+    now = datetime.now(timezone.utc)
+    meta = (x.get("metadata") or "").split("|")[0].strip().lower()
+    m = re.search(r"(?:il y a\s*)?(\d+)\s*(minutes?|min|heures?|h|jours?|j|semaines?|sem|mois|hours?|days?|weeks?|months?)\b(?:\s*ago)?", meta)
+    if m and ("il y a" in meta or "ago" in meta or re.fullmatch(r"\d+\s*\w+", meta)):
+        n, unit = int(m.group(1)), m.group(2)
+        delta = (timedelta(minutes=n) if unit.startswith("min") else timedelta(hours=n) if unit.startswith(("h", "heure", "hour"))
+                 else timedelta(weeks=n) if unit.startswith(("sem", "week")) else timedelta(days=30 * n) if unit.startswith(("mois", "month"))
+                 else timedelta(days=n))
+        return (now - delta).isoformat()
+    m = re.search(r"\b(\d{1,2})/(\d{1,2})/(20\d\d)\b", meta)
+    if m:
+        try:
+            return datetime(int(m.group(3)), int(m.group(2)), int(m.group(1)), 12, tzinfo=timezone.utc).isoformat()
+        except ValueError:
+            pass
+    m = re.search(r"/(20\d\d)[/-](0?[1-9]|1[0-2])[/-](0?[1-9]|[12]\d|3[01])(?:/|-|$)", urlparse(u).path)
+    if m:
+        try:
+            t = datetime(int(m.group(1)), int(m.group(2)), int(m.group(3)), 12, tzinfo=timezone.utc)
+            return t.isoformat() if t <= now + timedelta(days=1) else ""
+        except ValueError:
+            pass
+    return ""
+
+
+async def _lire(r, limite):
+    """Lit la réponse jusqu'au bout (au plus limite + 1 octets). content.read(n) d'aiohttp renvoie seulement ce qui est déjà
+    arrivé : les vignettes étaient tronquées (images à moitié grises ou vides). Corrigé le 2026-12-18."""
+    buf = bytearray()
+    async for chunk in r.content.iter_chunked(65536):
+        buf += chunk
+        if len(buf) > limite:
+            break
+    return bytes(buf)
+
+
+def _dico_inutile(u, q):
+    low = unquote(u).lower()
+    if not any(k in low for k in DICO) or len(q.split()) < 3:
+        return False
+    last = [seg for seg in urlparse(low).path.split("/") if seg and not seg.isdigit()][-1:] or [""]
+    return last[0] in STOP
+
+
+class Pipe:
+    class Valves(BaseModel):
+        searxng_url: str = Field(default="http://host.docker.internal:8080/search", description="Adresse de SearXNG")
+        langue: str = Field(default="fr-CA")
+        groupe_enfants: str = Field(default="Enfants")
+        groupe_ados: str = Field(default="Ados")
+        vignettes_max: int = Field(default=60, description="Vignettes d'images téléchargées par page (16 à la fois)")
+
+    def __init__(self):
+        self.valves = self.Valves()
+        self._cache = {}
+        self._res = {}  # mémoire des recherches : clé -> (heure, réponse)
+
+    async def _profil(self, user):
+        if not user or user.get("role") == "admin" or Groups is None:
+            return "adulte"
+        uid = user.get("id")
+        c = self._cache.get(uid)
+        if c and time.time() - c[1] < 60:
+            return c[0]
+        try:
+            names = {g.name for g in await Groups.get_groups_by_member_id(uid)}
+        except Exception:
+            names = set()
+        p = "enfant" if self.valves.groupe_enfants in names else "ado" if self.valves.groupe_ados in names else "adulte"
+        self._cache[uid] = (p, time.time())
+        return p
+
+    @staticmethod
+    async def _thumb(s, url):
+        if not url or not url.startswith(("http://", "https://")):
+            return None
+        try:
+            async with s.get(url, timeout=aiohttp.ClientTimeout(total=5)) as r:
+                ct = r.headers.get("content-type", "").split(";")[0]
+                if r.status != 200 or not ct.startswith("image/"):
+                    return None
+                data = await _lire(r, 700_000)
+                if len(data) > 700_000 or len(data) < 200:  # trop lourde (serait tronquée) ou vide : écartée
+                    return None
+                return f"data:{ct};base64," + base64.b64encode(data).decode()
+        except Exception:
+            return None
+
+    @staticmethod
+    async def _date_page(s, url):
+        """Actualités sans date (Brave News) : lit la date de publication dans le début de la page de l'article (2026-12-18)."""
+        import re
+        try:
+            async with s.get(url, timeout=aiohttp.ClientTimeout(total=2.5), headers={"User-Agent": "Mozilla/5.0", "Accept": "text/html"}) as r:
+                if r.status != 200 or "html" not in r.headers.get("content-type", ""):
+                    return ""
+                html = (await _lire(r, 200_000))[:200_000].decode("utf-8", "ignore")
+        except Exception:
+            return ""
+        for pat in (r'property=["\']article:published_time["\'][^>]*content=["\']([^"\']+)', r'content=["\']([^"\']+)["\'][^>]*property=["\']article:published_time',
+                    r'"datePublished"\s*:\s*"([^"]+)"', r'itemprop=["\']datePublished["\'][^>]*(?:content|datetime)=["\']([^"\']+)', r'<time[^>]*datetime=["\']([^"\']+)'):
+            m = re.search(pat, html, re.I)
+            if m and re.match(r"20\d\d-\d\d-\d\d", m.group(1).strip()):
+                return m.group(1).strip()
+        return ""
+
+    async def pipe(self, body: dict, __user__: dict = None) -> str:
+        t0 = time.time()
+        try:
+            req = json.loads((body.get("messages") or [{}])[-1].get("content") or "{}")
+        except Exception:
+            req = {}
+        q = str(req.get("q") or "").strip()[:300]
+        profil = await self._profil(__user__)
+        cat = req.get("cat") if req.get("cat") in CATS else "general"
+        if profil == "enfant" and cat == "videos":
+            cat = "general"
+        # Filtre : réglable par un adulte (0 aucun, 1 modéré, 2 strict ; modéré par défaut). Enfants et ados : toujours strict (2026-12-18).
+        safe = 2
+        if profil == "adulte":
+            safe = req.get("safe") if req.get("safe") in (0, 1, 2) else 1
+        out = {"q": q, "cat": cat, "profil": profil, "safe": safe, "results": [], "suggestions": [], "infobox": None, "answers": []}
+        if not q:
+            return json.dumps(out, ensure_ascii=False)
+        cle = json.dumps([q.lower(), cat, safe, req.get("page") or 1, req.get("time") or "", profil], ensure_ascii=False)
+        vu = self._res.get(cle)
+        if vu and time.time() - vu[0] < CACHE_S:
+            o = dict(vu[1]); o["ms"] = int((time.time() - t0) * 1000); o["cache"] = True
+            return json.dumps(o, ensure_ascii=False)
+        params = {"q": q, "format": "json", "categories": cat, "safesearch": safe, "language": self.valves.langue,
+                  "pageno": max(1, min(int(req.get("page") or 1), 10))}
+        if req.get("time") in ("day", "week", "month", "year"):
+            params["time_range"] = req["time"]
+        try:
+            async with aiohttp.ClientSession(trust_env=True) as s:
+                async with s.get(self.valves.searxng_url, params=params, timeout=aiohttp.ClientTimeout(total=15)) as r:
+                    d = await r.json(content_type=None)
+                res = []
+                for x in d.get("results", []):
+                    u = x.get("url") or ""
+                    p = urlparse(u)
+                    # liens cassés de certains moteurs (Google, Brave : « http:///url?… ») et dictionnaires hors sujet
+                    if not u.startswith(("http://", "https://")) or not p.netloc or _dico_inutile(u, q):
+                        continue
+                    res.append({"title": (x.get("title") or "").strip()[:200], "url": u, "host": p.netloc.removeprefix("www."),
+                                "path": p.path[:80], "content": (x.get("content") or "").strip()[:420],
+                                "date": _date(x, u), "engine": x.get("engine") or "",
+                                "pref": any(str(e).startswith(PREFERES) for e in (x.get("engines") or [x.get("engine") or ""])),
+                                "thumb": x.get("thumbnail_src") or x.get("img_src") or x.get("thumbnail") or "",
+                                "length": x.get("length") or "", "author": x.get("author") or ""})
+                vus, uniques = set(), []  # doublons : même site et même titre (adresses qui ne diffèrent que par un paramètre)
+                for r_ in res:
+                    k = (r_["host"], r_["title"].lower())
+                    if k not in vus:
+                        vus.add(k); uniques.append(r_)
+                res = uniques
+                if cat in ("general", "news", "videos"):  # vidéos ajoutées le 2026-12-18 (« pâté chinois » donnait « pâte à crêpes » en tête)
+                    res = _trier(res, q)
+                    if len({w.rstrip("s") for w in _mots(q)}) < 2:
+                        res = _preferes(res)
+                if cat == "news":
+                    sans = [r_ for r_ in res[:20] if not r_["date"]]
+                    for r_, dt in zip(sans, await asyncio.gather(*[self._date_page(s, r_["url"]) for r_ in sans])):
+                        r_["date"] = dt
+                if cat in ("images", "videos"):
+                    n = self.valves.vignettes_max
+                    sem = asyncio.Semaphore(16)
+                    async def _une(u):
+                        async with sem:
+                            return await self._thumb(s, u)
+                    thumbs = await asyncio.gather(*[_une(r_["thumb"]) for r_ in res[:n]])
+                    for r_, th in zip(res[:n], thumbs):
+                        r_["thumb"] = th or ""
+                    res = [r_ for r_ in res[:n] if r_["thumb"]] if cat == "images" else res
+                else:
+                    for r_ in res:
+                        r_["thumb"] = ""
+                out["results"] = res
+                out["suggestions"] = (d.get("suggestions") or [])[:8]
+                out["answers"] = [a if isinstance(a, str) else a.get("answer", "") for a in (d.get("answers") or [])][:2]
+                ib = (d.get("infoboxes") or [None])[0]
+                if ib:
+                    out["infobox"] = {"title": ib.get("infobox", ""), "content": (ib.get("content") or "")[:600],
+                                      "url": ib.get("id") or "", "attributes": [{"label": a.get("label", ""), "value": str(a.get("value", ""))[:80]} for a in (ib.get("attributes") or [])[:5]]}
+        except Exception as e:
+            out["error"] = f"La recherche n'a pas abouti ({type(e).__name__})."
+        out["ms"] = int((time.time() - t0) * 1000)
+        if not out.get("error") and out["results"]:
+            if len(self._res) > 40:  # les pages d'images pèsent quelques Mo : on garde les plus récentes
+                for k in sorted(self._res, key=lambda k: self._res[k][0])[:20]:
+                    self._res.pop(k, None)
+            self._res[cle] = (time.time(), out)
+        return json.dumps(out, ensure_ascii=False)

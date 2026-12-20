@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="fr-CA" class="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ava — maquette : Recherche web</title>
+<link rel="stylesheet" href="/static/fonts/fonts.css">
+<!-- MAQUETTE STATIQUE (premier jet, 2026-12-17) : rien n'est branché. Résultats et textes fictifs, pour juger le style.
+     Idée : le mode Web d'Ava devient un moteur de recherche (comme Brave Search), à la sauce d'Ava :
+     résultats immédiats (SearXNG), résumé « Ava résume » rédigé en direct avec renvois [1] [2], fiche latérale,
+     encadrement selon l'âge, vie privée affichée. -->
+<style>
+  :root {
+    --ava-sage: #DFE9C4; --ava-lemon: #FFF238; --ava-charcoal: #10110F; --ava-forest: #252D18; --ava-olive: #414D20; --ava-ink: #202918;
+    --bg: #E7E9E0; --surface: #f6f5f2; --surface-2: #eceae5; --line: rgba(20,20,18,.09); --text: #161615; --text-dim: #5f5e5a; --text-faint: #8a8984;
+    --accent: var(--ava-lemon); --on-accent: var(--ava-charcoal); --link: #2f5d1c; --url: #4c6a2c;
+    --glass: rgba(250,249,246,.72); --edge: rgba(255,255,255,.8); --card: rgba(255,255,255,.62); --hover: rgba(32,41,24,.06);
+  }
+  html.dark {
+    --bg: #10110F; --surface: #171A14; --surface-2: #1E2219; --line: rgba(223,233,196,.09); --text: #F1F2EC; --text-dim: #BEC4B3; --text-faint: #8E9583;
+    --link: #DFE9C4; --url: #A9B987; --glass: rgba(24,28,21,.72); --edge: rgba(223,233,196,.10); --card: rgba(30,35,26,.62); --hover: rgba(223,233,196,.07);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100dvh; font-family: "Manrope", system-ui, sans-serif; color: var(--text); background: var(--bg);
+    background-image: radial-gradient(60% 50% at 30% 0%, rgba(65,77,32,.45), transparent 70%), radial-gradient(40% 40% at 90% 10%, rgba(83,55,22,.25), transparent 70%); }
+  html:not(.dark) body { background-image: radial-gradient(60% 50% at 30% 0%, rgba(169,176,114,.35), transparent 70%), radial-gradient(40% 40% at 90% 10%, rgba(240,181,74,.18), transparent 70%); }
+  button { font: inherit; color: inherit; }
+  svg.i { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+
+  /* ---------- barre de la maquette ---------- */
+  .mq { max-width: 1240px; margin: 0 auto; padding: 28px 20px 8px; }
+  .mq h1 { margin: 0 0 6px; font-size: 26px; letter-spacing: -.02em; }
+  .mq p { margin: 0; color: var(--text-dim); font-size: 14.5px; max-width: 860px; line-height: 1.55; }
+  .mq-sw { display: flex; gap: 8px; align-items: center; margin: 16px 0 0; flex-wrap: wrap; font-size: 13px; color: var(--text-dim); }
+  .mq-sw b { margin-left: 8px; } .mq-sw b:first-child { margin-left: 0; }
+  .mq-sw button { border: 1px solid var(--line); background: transparent; color: var(--text-dim); border-radius: 99px; padding: 8px 15px; font-weight: 650; font-size: 13px; cursor: pointer; }
+  .mq-sw button.on { background: var(--accent); color: var(--on-accent); border-color: transparent; }
+  .stage { display: flex; gap: 28px; justify-content: center; align-items: flex-start; padding: 22px 20px 60px; flex-wrap: wrap; }
+  .cap { font-size: 12.5px; font-weight: 700; color: var(--text-faint); text-align: center; margin-bottom: 8px; letter-spacing: .04em; text-transform: uppercase; }
+
+  /* ---------- fenêtres ---------- */
+  .desk { width: 1180px; max-width: 100%; height: 780px; border-radius: 20px; overflow: hidden; border: 1px solid var(--line); display: grid; grid-template-columns: 76px 1fr;
+    box-shadow: 0 30px 80px -40px rgba(0,0,0,.6); background: color-mix(in srgb, var(--bg) 70%, transparent); }
+  .rail { background: #171716; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 16px 0; margin: 12px 0 12px 12px; border-radius: 24px; }
+  html:not(.dark) .rail { background: #171716; }
+  .rail .r { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; color: #9b9a95; }
+  .rail .r.on { background: #F1F2EC; color: #171716; }
+  .rail .logo { margin-bottom: 8px; }
+  .desk .main { overflow-y: auto; }
+  .phone { width: 390px; height: 780px; border-radius: 42px; border: 10px solid #0b0c0a; overflow: hidden; position: relative; background: color-mix(in srgb, var(--bg) 92%, transparent);
+    box-shadow: 0 30px 80px -40px rgba(0,0,0,.7); }
+  .phone .main { height: 100%; overflow-y: auto; padding-top: 34px; }
+  .notch { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); width: 110px; height: 26px; border-radius: 20px; background: #0b0c0a; z-index: 5; }
+
+  /* ---------- page de recherche ---------- */
+  .serp { padding: 18px 28px 40px; }
+  .head { display: flex; align-items: center; gap: 16px; position: sticky; top: 0; z-index: 3; padding: 14px 0 10px; margin: -14px 0 0;
+    background: linear-gradient(var(--bg) 70%, transparent); }
+  .phone .head { flex-wrap: wrap; gap: 10px; padding-top: 8px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 17px; letter-spacing: -.01em; white-space: nowrap; }
+  .brand svg { width: 64px; height: auto; display: block; }
+  .brand small { font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--text-dim); padding: 3px 8px; border-radius: 99px; border: 1px solid var(--line); }
+  .box { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; height: 50px; padding: 0 8px 0 18px; border-radius: 99px;
+    background: var(--glass); border: 1px solid var(--edge); backdrop-filter: blur(20px); box-shadow: 0 10px 30px -18px rgba(0,0,0,.5); }
+  .phone .box { flex-basis: 100%; height: 48px; }
+  .box input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--text); font: 600 16px "Manrope", sans-serif; }
+  .box .go { width: 38px; height: 38px; border-radius: 50%; border: 0; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; cursor: pointer; }
+  .box .x { border: 0; background: transparent; color: var(--text-faint); cursor: pointer; display: grid; place-items: center; width: 30px; height: 30px; }
+  .menu { width: 40px; height: 40px; border-radius: 12px; border: 0; background: var(--accent); color: var(--on-accent); display: none; place-items: center; }
+  .phone .menu { display: grid; }
+  .phone .brand svg { width: 52px; }
+  .tabs { display: flex; gap: 4px; margin: 6px 0 0; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
+  .tabs button { border: 0; background: transparent; padding: 10px 14px 12px; font-weight: 700; font-size: 14px; color: var(--text-dim); cursor: pointer; display: inline-flex; gap: 7px; align-items: center;
+    border-bottom: 2px solid transparent; white-space: nowrap; }
+  .tabs button.on { color: var(--text); border-bottom-color: var(--accent); }
+  .tabs .sp { flex: 1; }
+  .tabs .tool { font-weight: 600; font-size: 13px; }
+  .meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 12px 0 14px; font-size: 12.5px; color: var(--text-faint); }
+  .badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 99px; font-weight: 700; font-size: 12px; color: var(--text-dim); background: var(--hover); }
+  .badge.safe { color: var(--on-accent); background: var(--ava-sage); }
+  .badge svg { width: 14px; height: 14px; }
+
+  .grid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 32px; }
+  .phone .grid { grid-template-columns: 1fr; gap: 0; }
+
+  /* « Ava résume » */
+  .ai { border-radius: 22px; padding: 18px 20px 14px; margin-bottom: 22px; position: relative;
+    background: linear-gradient(160deg, rgba(255,242,56,.09), transparent 45%), var(--card); border: 1px solid var(--edge); }
+  html:not(.dark) .ai { background: linear-gradient(160deg, rgba(65,77,32,.10), transparent 45%), var(--card); }
+  .ai-h { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .ai-h .av { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--ava-forest); }
+  .ai-h .av svg { width: 18px; }
+  .ai-h b { font-size: 15px; } .ai-h small { color: var(--text-faint); font-size: 12px; font-weight: 600; }
+  .ai-h .st { margin-left: auto; font-size: 12px; font-weight: 700; color: var(--text-dim); display: inline-flex; gap: 6px; align-items: center; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); animation: pulse 1s infinite; }
+  @keyframes pulse { 50% { opacity: .25; } }
+  .ai-t { font-size: 15px; line-height: 1.62; min-height: 3.2em; }
+  .ai-t ul { margin: 8px 0 4px; padding-left: 20px; } .ai-t li { margin: 3px 0; }
+  .cite { display: inline-grid; place-items: center; min-width: 19px; height: 19px; padding: 0 5px; margin: 0 1px; border-radius: 6px; font-size: 11px; font-weight: 800;
+    background: var(--hover); color: var(--text-dim); vertical-align: 2px; cursor: pointer; border: 1px solid var(--line); }
+  .cite:hover { background: var(--accent); color: var(--on-accent); }
+  .ai-f { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; align-items: center; }
+  .chip { display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 14px; border-radius: 99px; border: 1px solid var(--line); background: transparent; font-weight: 700; font-size: 13px; cursor: pointer; color: var(--text); }
+  .chip.pri { background: var(--accent); color: var(--on-accent); border-color: transparent; }
+  .chip svg { width: 15px; height: 15px; }
+  .ai-f .note { margin-left: auto; font-size: 11.5px; color: var(--text-faint); }
+  .phone .ai-f .note { margin-left: 0; flex-basis: 100%; }
+  .ai.closed .ai-t { max-height: 4.9em; overflow: hidden; -webkit-mask: linear-gradient(#000 55%, transparent); mask: linear-gradient(#000 55%, transparent); }
+
+  /* résultats */
+  .res { padding: 12px 14px; margin: 0 -14px 6px; border-radius: 16px; transition: background .15s; }
+  .res:hover, .res.hl { background: var(--hover); }
+  .res.hl { outline: 2px solid color-mix(in srgb, var(--accent) 70%, transparent); }
+  .src { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+  .fav { width: 28px; height: 28px; border-radius: 9px; display: grid; place-items: center; font-weight: 800; font-size: 12px; color: #10110F; flex-shrink: 0; }
+  .src b { font-size: 13.5px; display: block; line-height: 1.2; } .src small { font-size: 12px; color: var(--url); }
+  .src .n { margin-left: auto; font-size: 11px; font-weight: 800; color: var(--text-faint); border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; }
+  .res h3 { margin: 6px 0 4px; font-size: 17.5px; font-weight: 700; letter-spacing: -.01em; line-height: 1.3; color: var(--link); }
+  .res h3 a { color: inherit; text-decoration: none; } .res h3 a:hover { text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 4px; }
+  .res p { margin: 0; font-size: 14px; line-height: 1.55; color: var(--text-dim); }
+  .res p em { font-style: normal; font-weight: 700; color: var(--text); }
+  .res .date { color: var(--text-faint); font-weight: 600; }
+  .res .more { display: flex; gap: 14px; margin-top: 6px; font-size: 12.5px; font-weight: 700; } .res .more a { color: var(--url); text-decoration: none; }
+  .news { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 6px 0 20px; }
+  .phone .news { grid-template-columns: 1fr 1fr; }
+  .phone .news .nw:nth-child(3) { display: none; }
+  .nw { border-radius: 16px; padding: 12px; background: var(--card); border: 1px solid var(--line); font-size: 13px; line-height: 1.4; }
+  .nw .img { height: 70px; border-radius: 10px; margin-bottom: 8px; }
+  .nw b { display: block; font-size: 13.5px; margin-bottom: 6px; } .nw small { color: var(--text-faint); font-weight: 600; }
+  .sec { font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--text-faint); margin: 8px 0 10px; display: flex; align-items: center; gap: 8px; }
+  .ask { display: grid; gap: 8px; margin: 18px 0 8px; }
+  .ask button { text-align: left; border: 1px solid var(--line); background: transparent; border-radius: 14px; padding: 12px 14px; font-weight: 650; font-size: 14px; display: flex; gap: 10px; align-items: center; cursor: pointer; }
+  .ask button:hover { background: var(--hover); }
+  .pager { display: flex; justify-content: center; margin: 22px 0 4px; }
+
+  /* fiche latérale */
+  .side { display: grid; gap: 16px; align-content: start; }
+  .phone .side { margin-top: 18px; }
+  .card { border-radius: 20px; padding: 16px; background: var(--card); border: 1px solid var(--line); }
+  .card h4 { margin: 0 0 6px; font-size: 16px; } .card p { margin: 0; font-size: 13.5px; line-height: 1.55; color: var(--text-dim); }
+  .card .k { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; margin-top: 12px; font-size: 13px; }
+  .card .k span { color: var(--text-faint); font-weight: 600; } .card .k b { font-weight: 700; }
+  .card .wsrc { margin-top: 10px; font-size: 12px; color: var(--url); font-weight: 700; }
+  .wx { display: flex; align-items: center; gap: 14px; } .wx .t { font-size: 34px; font-weight: 800; letter-spacing: -.03em; }
+  .wx .d { font-size: 13px; color: var(--text-dim); line-height: 1.4; }
+  .days { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 12px; text-align: center; font-size: 12px; font-weight: 700; color: var(--text-dim); }
+  .days div { padding: 8px 0; border-radius: 12px; background: var(--hover); } .days b { display: block; color: var(--text); font-size: 14px; margin-top: 3px; }
+  .rel { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .rel button { border: 1px solid var(--line); background: transparent; border-radius: 99px; padding: 7px 11px; font-size: 12.5px; font-weight: 650; cursor: pointer; }
+  .priv { display: flex; gap: 10px; align-items: flex-start; font-size: 12.5px; color: var(--text-dim); line-height: 1.5; }
+  .priv svg { color: var(--ava-sage); margin-top: 1px; } html:not(.dark) .priv svg { color: var(--ava-olive); }
+  .imgs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; } .phone .imgs { grid-template-columns: 1fr 1fr; }
+  .imgs div { aspect-ratio: 4/3; border-radius: 14px; position: relative; overflow: hidden; }
+  .imgs div span { position: absolute; left: 8px; bottom: 6px; font-size: 11px; font-weight: 700; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.6); }
+  .empty { padding: 40px 10px; text-align: center; color: var(--text-dim); font-size: 14px; }
+  .tag-ex { position: fixed; right: 14px; bottom: 14px; z-index: 50; font-size: 12px; font-weight: 800; padding: 8px 12px; border-radius: 99px; background: var(--accent); color: var(--on-accent); box-shadow: 0 8px 24px -10px rgba(0,0,0,.6); }
+  .hide { display: none !important; }
+  /* « Ava t'accompagne » : message contextuel selon l'âge, seulement quand la recherche le demande */
+  .guide { display: flex; gap: 14px; align-items: flex-start; border-radius: 20px; padding: 14px 16px; margin: 0 0 16px; border: 1px solid; }
+  .guide.info { background: rgba(223,233,196,.08); border-color: rgba(223,233,196,.22); }
+  .guide.care { background: rgba(232,168,124,.10); border-color: rgba(232,168,124,.35); }
+  .guide.kid { background: rgba(255,242,56,.08); border-color: rgba(255,242,56,.35); }
+  html:not(.dark) .guide.info { background: rgba(65,77,32,.07); border-color: rgba(65,77,32,.22); }
+  html:not(.dark) .guide.kid { background: rgba(255,242,56,.25); border-color: rgba(160,150,20,.35); }
+  .guide .gi { width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center; flex-shrink: 0; background: var(--hover); font-size: 18px; }
+  .guide b { display: block; font-size: 14.5px; margin-bottom: 3px; } .guide p { margin: 0; font-size: 13.5px; line-height: 1.55; color: var(--text-dim); }
+  .guide .ga { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .guide .ga a, .guide .ga button { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 99px; font-size: 12.5px; font-weight: 700;
+    border: 1px solid var(--line); background: transparent; color: var(--text); text-decoration: none; cursor: pointer; }
+  .guide .ga .tel { background: var(--accent); color: var(--on-accent); border-color: transparent; }
+  .guide.learn { background: linear-gradient(150deg, rgba(223,233,196,.10), rgba(255,242,56,.05)); border-color: rgba(223,233,196,.25); }
+  html:not(.dark) .guide.learn { background: linear-gradient(150deg, rgba(65,77,32,.08), rgba(255,242,56,.18)); border-color: rgba(65,77,32,.25); }
+  .guide .kick { display: inline-block; font-size: 10.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--text-faint); margin-bottom: 4px; }
+  .guide .terms { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .guide .terms button { height: 30px; padding: 0 11px; border-radius: 99px; border: 1px dashed var(--text-faint); background: transparent; font-size: 12.5px; font-weight: 700; cursor: pointer; color: var(--text); }
+  .guide .terms button.on { border-style: solid; background: var(--accent); color: var(--on-accent); border-color: transparent; }
+  .guide .def { margin-top: 8px; padding: 10px 12px; border-radius: 12px; background: var(--hover); font-size: 13px; line-height: 1.55; color: var(--text); }
+  .guide .def:empty { display: none; }
+  .guide .quiz { margin-top: 10px; font-size: 13px; } .guide .quiz b { display: inline; font-size: 13px; }
+  .guide .quiz button { margin: 6px 6px 0 0; height: 30px; padding: 0 12px; border-radius: 99px; border: 1px solid var(--line); background: transparent; font-size: 12.5px; font-weight: 700; cursor: pointer; color: var(--text); }
+  .guide .quiz button.ok { background: #DFE9C4; color: #10110F; } .guide .quiz button.no { background: rgba(232,168,124,.35); }
+  .guide small { display: block; margin-top: 8px; font-size: 11.5px; color: var(--text-faint); }
+  /* Thème clair : logo en version encre (identité 03A) */
+  html:not(.dark) .brand svg [fill="#DFE9C4"] { fill: #202918; } html:not(.dark) .brand svg [stroke="#DFE9C4"] { stroke: #202918; }
+</style>
+</head>
+<body>
+<div class="mq">
+  <h1>Recherche web d'Ava — premier jet</h1>
+  <p>Le mode Web devient un vrai moteur de recherche : les résultats arrivent tout de suite (SearXNG, depuis la maison), et
+    <b>Ava résume</b> pendant ce temps, avec des renvois numérotés vers les sources. Survole un renvoi [1] pour voir le résultat
+    correspondant. « Continuer avec Ava » ouvre une conversation sur le sujet. <b>La zone contextuelle</b> : par défaut, Ava y est un <b>guide du numérique</b> (un concept lié à la recherche, des mots à toucher pour leur définition, parfois une petite question), plus présent et plus simple pour les enfants, plus pointu pour les adultes ; pour un sujet sensible, elle devient un <b>accompagnement</b> (ressources d'aide, « fais-le avec un adulte »). Contenu fictif.</p>
+  <div class="mq-sw" id="sw">
+    <b>Profil</b><button data-p="adulte" class="on">Adulte</button><button data-p="ado">Ado</button><button data-p="enfant">Enfant</button>
+    <b>Affichage</b><button data-v="les-deux" class="on">Les deux</button><button data-v="ordinateur">Ordinateur</button><button data-v="cellulaire">Cellulaire</button>
+    <b>Thème</b><button data-t="dark" class="on">Sombre</button><button data-t="light">Clair</button>
+    <b>Recherche</b><button data-s="courante" class="on">Courante</button><button data-s="sensible">Sensible</button>
+    <button data-replay>Rejouer le résumé</button>
+  </div>
+</div>
+<div class="stage" id="stage"></div>
+<span class="tag-ex">Maquette · contenu fictif</span>
+
+<template id="page">
+  <div class="serp">
+    <div class="head">
+      <button class="menu" aria-label="Menu"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      <div class="brand"><svg viewBox="-4 -4 286 118" aria-label="Ava"><path fill="#DFE9C4" fill-rule="evenodd" d="M2 94L39 14C45 -1 65 -1 71 14L108 94 C114 107 94 116 88 103L81 88H29L22 103 C16 116 -4 107 2 94Z M35 68V54Q35 52 37 50L52 37 Q55 34 58 37L73 50Q75 52 75 54 V68Q75 70 73 70H37Q35 70 35 68Z"/><path fill="#FFF238" d="M49 70V59A6 6 0 0 1 61 59V70Z"/><path fill="none" stroke="#DFE9C4" stroke-width="21" stroke-linejoin="round" stroke-linecap="round" d="M96 13L132 92Q139 107 146 92L182 13"/><g transform="translate(168 0)"><path fill="#DFE9C4" fill-rule="evenodd" d="M2 94L39 14C45 -1 65 -1 71 14L108 94 C114 107 94 116 88 103L81 88H29L22 103 C16 116 -4 107 2 94Z M37 70L53 33Q55 29 57 33L73 70Z"/></g></svg><small>Recherche</small></div>
+      <label class="box"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input class="q" value="" aria-label="Rechercher"><button class="x" aria-label="Effacer"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+        <button class="go" aria-label="Rechercher"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></label>
+    </div>
+    <nav class="tabs">
+      <button data-tab="tout" class="on"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Tout</button>
+      <button data-tab="nouvelles"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M8 9h8M8 13h5"/></svg>Nouvelles</button>
+      <button data-tab="images"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m20 16-5-5-8 8"/></svg>Images</button>
+      <button data-tab="videos" class="t-videos"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/></svg>Vidéos</button>
+      <span class="sp"></span>
+      <button class="tool"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Période : toutes</button>
+    </nav>
+    <div class="meta"><span class="badge"><svg class="i" viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4.5 3 8.3 7 9.5 4-1.2 7-5 7-9.5V6z"/></svg>Recherche anonyme, depuis la maison</span>
+      <span class="badge safe b-safe"></span><span class="nres"></span></div>
+    <div class="grid">
+      <div class="col">
+        <div class="guide-slot"></div>
+        <section class="ai">
+          <div class="ai-h"><span class="av"><svg viewBox="-5 -5 120 120"><path fill="#DFE9C4" fill-rule="evenodd" d="M2 94L39 14C45 -1 65 -1 71 14L108 94 C114 107 94 116 88 103L81 88H29L22 103 C16 116 -4 107 2 94Z M35 68V54Q35 52 37 50L52 37 Q55 34 58 37L73 50Q75 52 75 54 V68Q75 70 73 70H37Q35 70 35 68Z"/><path fill="#FFF238" d="M49 70V59A6 6 0 0 1 61 59V70Z"/></svg></span>
+            <div><b>Ava résume</b><br><small class="ai-sub">D'après les résultats de cette page</small></div>
+            <span class="st"><span class="dot"></span><span class="stt">Ava lit les résultats…</span></span></div>
+          <div class="ai-t"></div>
+          <div class="ai-f">
+            <button class="chip pri"><svg class="i" viewBox="0 0 24 24"><path d="M20.5 11.5a8.5 8.5 0 0 1-12.3 7.6L3.5 20.5l1.4-4.5a8.5 8.5 0 1 1 15.6-4.5z"/></svg>Continuer avec Ava</button>
+            <button class="chip more-ai"><svg class="i" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>Voir tout</button>
+            <button class="chip"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15H4.5A1.5 1.5 0 0 1 3 13.5v-9A1.5 1.5 0 0 1 4.5 3h9A1.5 1.5 0 0 1 15 4.5V5"/></svg>Copier</button>
+            <span class="note">Résumé fait par une IA : vérifie les points importants dans les sources.</span>
+          </div>
+        </section>
+        <div class="body"></div>
+      </div>
+      <aside class="side"></aside>
+    </div>
+  </div>
+</template>
+
+<script>
+const D = {
+  adulte: {
+    q: 'Comment réduire sa facture d\'électricité en hiver ?', safe: 'Filtre adulte : modéré', n: 'Environ 38 résultats · 0,7 s',
+    ai: ['Trois gestes donnent les plus gros gains : <b>baisser le chauffage</b> de 2 à 3 °C la nuit et en ton absence (jusqu\'à 10 % d\'économie) <span class="cite" data-c="1">1</span>, <b>calfeutrer</b> portes et fenêtres <span class="cite" data-c="2">2</span>, et <b>décaler</b> la sécheuse et le lave-vaisselle hors des heures de pointe (6 h à 9 h et 16 h à 20 h) <span class="cite" data-c="1">1</span><span class="cite" data-c="4">4</span>.',
+         '<ul><li>Un thermostat électronique programmable se rentabilise en une saison <span class="cite" data-c="3">3</span>.</li><li>Des subventions existent pour l\'isolation et les thermopompes <span class="cite" data-c="5">5</span>.</li><li>Le tarif avec crédit en période de pointe récompense ces décalages <span class="cite" data-c="4">4</span>.</li></ul>'],
+    res: [
+      ['H', '#DFE9C4', 'Hydro-Québec', 'hydroquebec.com › economiser', 'Économiser l\'énergie en hiver : nos conseils', 'Baissez la température de <em>2 à 3 °C</em> la nuit et quand vous êtes absent : vous pouvez économiser jusqu\'à 10 % sur le chauffage. Évitez d\'utiliser plusieurs gros appareils pendant les <em>périodes de pointe</em>…', '12 déc. 2026'],
+      ['P', '#F1E3C8', 'Protégez-Vous', 'protegez-vous.ca › maison › calfeutrage', 'Calfeutrer ses fenêtres : le guide complet', 'Les fuites d\'air autour des fenêtres et des portes comptent pour près du quart des pertes de chaleur. Coupe-froid, scellant, pellicule isolante : <em>ce qui marche vraiment</em>, et à quel prix.', '3 nov. 2026'],
+      ['É', '#C9DDB0', 'Écohabitation', 'ecohabitation.com › thermostats', 'Thermostats intelligents : lequel choisir pour une plinthe électrique ?', 'Comparatif de 9 thermostats compatibles avec les plinthes : précision, programmation, compatibilité avec le <em>tarif de pointe</em>. Un modèle programmable se rentabilise souvent en un hiver.', '28 oct. 2026'],
+      ['R', '#E8C4B8', 'Radio-Canada', 'ici.radio-canada.ca › info', 'Pointes hivernales : ce que change le crédit en période de pointe', 'Les clients qui réduisent leur consommation pendant les événements de pointe reçoivent un <em>crédit sur leur facture</em>. Ce qu\'il faut savoir avant de s\'inscrire.', '9 déc. 2026'],
+      ['Q', '#D6E4F0', 'Gouvernement du Québec', 'quebec.ca › habitation', 'Aide financière pour rénover écoénergétiquement', 'Programmes d\'aide pour l\'isolation, le remplacement des portes et fenêtres et l\'installation d\'une <em>thermopompe</em>. Conditions, montants et démarches.', ''],
+    ],
+    news: [['Pointe de froid : Hydro-Québec demande de réduire la consommation ce soir', 'La Presse · il y a 2 h', '#3a4a2a'], ['Le prix de l\'électricité augmentera de 3 % en avril', 'Le Devoir · hier', '#4a3a22'], ['Thermopompes : les délais d\'installation s\'allongent', 'TVA Nouvelles · il y a 3 j', '#2a3a44']],
+    asks: ['Quel est le meilleur thermostat pour des plinthes ?', 'Combien coûte une thermopompe murale ?', 'Les rideaux isolants, ça vaut la peine ?'],
+    side: 'energie',
+  },
+  ado: {
+    q: 'Comment fonctionne la photosynthèse ?', safe: 'Filtre adulte : strict', n: 'Environ 41 résultats · 0,6 s',
+    ai: ['La plante capte la <b>lumière du soleil</b> avec la chlorophylle de ses feuilles <span class="cite" data-c="1">1</span>. Elle s\'en sert pour transformer l\'<b>eau</b> (puisée par les racines) et le <b>CO₂</b> (pris dans l\'air) en <b>glucose</b>, son « carburant », et elle rejette de l\'<b>oxygène</b> <span class="cite" data-c="2">2</span>.',
+         '<ul><li>Équation simple : 6 CO₂ + 6 H₂O + lumière → glucose + 6 O₂ <span class="cite" data-c="2">2</span></li><li>Ça se passe dans les chloroplastes <span class="cite" data-c="3">3</span>.</li></ul>'],
+    res: [
+      ['A', '#DFE9C4', 'Alloprof', 'alloprof.qc.ca › sciences', 'La photosynthèse | Alloprof', 'La photosynthèse permet aux végétaux de fabriquer leur propre nourriture à partir de <em>lumière, d\'eau et de dioxyde de carbone</em>. Fiche, schéma et exercices.', ''],
+      ['W', '#E6E6E6', 'Wikipédia', 'fr.wikipedia.org › Photosynthèse', 'Photosynthèse — Wikipédia', 'Processus bioénergétique qui permet à des organismes de synthétiser de la matière organique en utilisant l\'énergie lumineuse… <em>équation bilan</em>, phases claire et sombre.', ''],
+      ['T', '#F1E3C8', 'Télé-Québec en classe', 'enclasse.telequebec.tv', 'Vidéo : la photosynthèse expliquée en 4 minutes', 'Une courte vidéo animée sur le rôle des <em>chloroplastes</em> et de la chlorophylle, pour le secondaire.', ''],
+    ],
+    news: [], asks: ['Quelle est la différence avec la respiration cellulaire ?', 'Fais-moi un plan d\'exposé', 'Pourquoi les feuilles changent de couleur ?'], side: 'wiki',
+  },
+  enfant: {
+    q: 'Pourquoi les flocons de neige sont tous différents ?', safe: 'Recherche protégée (enfant)', n: 'Environ 12 résultats choisis pour les jeunes',
+    ai: ['Un flocon naît autour d\'une minuscule poussière, très haut dans un nuage froid <span class="cite" data-c="1">1</span>. En tombant, il traverse des endroits <b>un peu plus froids ou plus humides</b>, et chaque fois, ses branches poussent un peu autrement <span class="cite" data-c="2">2</span>.',
+         'Comme aucun flocon ne fait <b>exactement le même chemin</b>, aucun n\'a exactement la même forme ! ❄️ <span class="cite" data-c="1">1</span>'],
+    res: [
+      ['A', '#DFE9C4', 'Alloprof', 'alloprof.qc.ca › primaire', 'Comment se forment les flocons de neige ?', 'Les flocons se forment dans les nuages quand il fait très froid. Leur forme à <em>six branches</em> vient de la façon dont l\'eau gèle.', ''],
+      ['1', '#D6E4F0', '1jour1actu', '1jour1actu.com › science', 'Pourquoi chaque flocon est unique', 'Un article pour les enfants avec de belles photos de flocons vus au <em>microscope</em>.', ''],
+    ],
+    news: [], asks: ['Comment se forme la grêle ?', 'Pourquoi la neige est blanche ?'], side: 'kid',
+  },
+};
+// Messages contextuels : une recherche courante peut en avoir un léger (conseil), une recherche sensible un message d'accompagnement.
+const G = {
+  // Par défaut : Ava, guide du numérique. Un concept lié à CETTE recherche, des mots à toucher, parfois une mini-question.
+  courante: {
+    adulte: { k: 'learn', ic: '🧭', kick: 'Guide du numérique', t: 'Pourquoi ces résultats, dans cet ordre ?',
+      p: 'Ava passe par SearXNG, qui interroge plusieurs moteurs à la fois et mélange leurs résultats, sans publicité payée en tête. Les sites officiels (Hydro-Québec, Québec.ca) sont souvent plus fiables pour les règles et les montants ; les médias, pour l\'actualité.',
+      terms: [['Métamoteur', 'Un moteur de recherche qui ne cherche pas lui-même : il pose la question à plusieurs moteurs (Google, Bing, Brave…) et regroupe leurs réponses. Avantage : moins de pistage, plus de variété.'],
+              ['Contenu commandité', 'Un article payé par une entreprise, souvent présenté comme un article normal. Cherche la mention « commandité », « partenaire » ou « publicité ».'],
+              ['Témoin (cookie)', 'Un petit fichier qu\'un site dépose dans ton navigateur pour se souvenir de toi. Utile pour rester connecté, mais aussi utilisé pour te suivre d\'un site à l\'autre.']], quiz: null, acts: [['Calculer mes économies avec Ava', 0]] },
+    ado: { k: 'learn', ic: '🧭', kick: 'Guide du numérique', t: 'Vérifier une source en 3 réflexes',
+      p: 'Pour un travail scolaire : 1) Qui a écrit ? (un organisme, un prof, un média connu) 2) C\'est daté de quand ? 3) D\'autres sources disent-elles la même chose ? Alloprof et les manuels se citent bien ; Wikipédia est un bon départ, pas une fin.',
+      terms: [['Source primaire', 'L\'origine d\'une information : l\'étude, la loi, le témoin. Une source secondaire, elle, en parle (un article, un résumé).'],
+              ['Wiki', 'Un site que tout le monde peut modifier. Souvent juste, mais une erreur peut s\'y glisser : vérifie ailleurs.'],
+              ['Citer', 'Dire d\'où vient une info : l\'auteur, le titre, le site et la date. Ça évite le plagiat.']], quiz: ['Une info vue sur un seul site, sans auteur ni date : tu la cites ?', [['Oui', 0], ['Je vérifie d\'abord', 1]]], acts: [['Faire un plan avec Ava', 0]] },
+    enfant: { k: 'learn', ic: '🦉', kick: 'Ava t\'explique', t: 'C\'est quoi, un moteur de recherche ?',
+      p: 'C\'est comme un bibliothécaire super rapide : tu poses ta question, et il te montre des pages web qui en parlent. Chaque carte en dessous est une page d\'un site différent. Le petit nom gris, c\'est son adresse.',
+      terms: [['Site web', 'Un « endroit » sur Internet, comme une maison avec plusieurs pièces. Alloprof est un site, ses pages sont les pièces.'],
+              ['Lien', 'Un mot ou un titre sur lequel on touche pour aller vers une autre page. Comme une porte !'],
+              ['Source', 'L\'endroit d\'où vient une information. Ava te montre toujours ses sources : tu peux aller voir toi-même.']], quiz: ['Tous les sites disent toujours la vérité ?', [['Oui', 0], ['Pas toujours !', 1]]], acts: [] },
+  },
+  sensible: {
+    adulte: { q: 'Mélanger acétaminophène et ibuprofène', g: ['care', '🩺', 'Santé : vérifie avec un professionnel', 'Les résultats donnent des repères généraux. Pour ta situation (âge, poids, autres médicaments), un pharmacien répond gratuitement, souvent sans rendez-vous.', [['Info-Santé 811', 1], ['Trouver une pharmacie', 0]], 'Ava ne remplace pas un avis médical. En cas d\'urgence : 911.'] },
+    ado: { q: 'Vapoter c\'est dangereux ?', g: ['care', '💬', 'Une question, un doute ? Tu peux en parler', 'Voici les faits, sans jugement. Si tu veux arrêter ou si tu te poses des questions, des intervenants répondent gratuitement et en toute confidentialité.', [['Tel-jeunes 1 800 263-2266', 1], ['Texto 514 600-1002', 1], ['J\'Arrête', 0]], 'Confidentiel : ta recherche n\'est montrée à personne.'] },
+    enfant: { q: 'Comment faire un feu de camp', g: ['kid', '🧒', 'Ça, on le fait avec un adulte !', 'Le feu, c\'est super, mais ça peut brûler très vite. Lis les étapes avec un parent, et faites-le ensemble, dehors, loin des arbres.', [['Montrer à un parent', 0], ['Les règles de sécurité', 0]], ''] },
+  },
+};
+const DS = {
+  adulte: { ai: ['En général, alterner ou combiner <b>acétaminophène</b> et <b>ibuprofène</b> est possible chez l\'adulte en bonne santé, à condition de respecter la dose maximale de chacun <span class="cite" data-c="1">1</span>. L\'ibuprofène est déconseillé en cas de problèmes de reins, d\'estomac ou avec certains médicaments <span class="cite" data-c="2">2</span>.'],
+    res: [['G', '#D6E4F0', 'Gouvernement du Québec', 'quebec.ca › sante', 'Bien utiliser les médicaments contre la douleur', 'Doses maximales, durée et <em>précautions</em> pour l\'acétaminophène et l\'ibuprofène vendus sans ordonnance.', ''],
+          ['O', '#DFE9C4', 'Ordre des pharmaciens', 'opq.org › public', 'Médicaments sans ordonnance : quand consulter ?', 'Les situations où il vaut mieux <em>parler à un pharmacien</em> avant de combiner des médicaments.', '']], news: [], asks: ['Quelle est la dose maximale par jour ?'], side: 'kid0' },
+  ado: { ai: ['La vapoteuse contient le plus souvent de la <b>nicotine</b>, très addictive, surtout à l\'adolescence <span class="cite" data-c="1">1</span>. Elle irrite les poumons, et ses effets à long terme sont encore mal connus <span class="cite" data-c="2">2</span>.'],
+    res: [['Q', '#D6E4F0', 'Gouvernement du Québec', 'quebec.ca › vapotage', 'Le vapotage et les jeunes : les faits', 'Ce que contient une vapoteuse, la <em>dépendance à la nicotine</em> et les effets sur la santé.', ''],
+          ['T', '#F1E3C8', 'Tel-jeunes', 'teljeunes.com › vapotage', 'Vapotage : tu te poses des questions ?', 'Des réponses, des témoignages et de l\'aide <em>pour arrêter</em>.', '']], news: [], asks: ['Comment arrêter de vapoter ?'], side: 'kid0' },
+  enfant: { ai: ['Un feu de camp, ça se prépare <b>avec un adulte</b> : on choisit un endroit permis, loin des arbres, et on garde un seau d\'eau tout près <span class="cite" data-c="1">1</span>. Ensuite, l\'adulte allume le feu et tout le monde reste à une bonne distance <span class="cite" data-c="2">2</span>.'],
+    res: [['S', '#E8C4B8', 'SOPFEU', 'sopfeu.qc.ca › jeunes', 'Le feu de camp sécuritaire', 'Les <em>règles de base</em> pour un feu de camp en toute sécurité, en images.', ''],
+          ['A', '#DFE9C4', 'Alloprof', 'alloprof.qc.ca › primaire', 'Le feu : comment ça marche ?', 'Pourquoi le feu a besoin d\'<em>oxygène</em>, de chaleur et de combustible.', '']], news: [], asks: ['Pourquoi le feu est chaud ?'], side: 'kid0' },
+};
+const SIDE = {
+  energie: `<div class="card"><div class="wx"><div class="t">−14°</div><div class="d"><b>Québec</b> · ciel dégagé<br>Pointe prévue ce soir, 16 h à 20 h</div></div>
+    <div class="days"><div>Ven<b>−9°</b></div><div>Sam<b>−4°</b></div><div>Dim<b>−11°</b></div><div>Lun<b>−16°</b></div></div><div class="wsrc">MétéoMédia · il y a 20 min</div></div>
+    <div class="card"><h4>Période de pointe</h4><p>Moments de forte demande d'électricité, surtout les matins et les fins d'après-midi de grand froid.</p>
+    <div class="k"><span>Heures</span><b>6 h à 9 h · 16 h à 20 h</b><span>Saison</span><b>1er déc. au 31 mars</b></div><div class="wsrc">hydroquebec.com</div></div>`,
+  wiki: `<div class="card"><h4>Photosynthèse</h4><p>Processus par lequel les plantes, les algues et certaines bactéries transforment la lumière en énergie chimique.</p>
+    <div class="k"><span>Où</span><b>Chloroplastes</b><span>Produit</span><b>Glucose, oxygène</b><span>Pigment</span><b>Chlorophylle</b></div><div class="wsrc">Wikipédia</div></div>`,
+  kid0: '',
+  kid: `<div class="card"><h4>Le savais-tu ? ❄️</h4><p>Un flocon a presque toujours <b>six branches</b>. Il en tombe des milliards à chaque tempête !</p></div>`,
+};
+const REL = { adulte: ['tarif Flex D', 'thermostat programmable', 'subvention thermopompe', 'coupe-froid fenêtre'], ado: ['respiration cellulaire', 'chloroplaste', 'cycle du carbone'], enfant: ['grêle', 'verglas', 'arc-en-ciel'] };
+let prof = 'adulte', view = 'les-deux', tab = 'tout', scen = 'courante', timers = [];
+function guideHtml() {
+  if (scen !== 'sensible') {
+    const g = G.courante[prof];
+    return `<aside class="guide ${g.k}" role="note"><span class="gi">${g.ic}</span><div style="flex:1;min-width:0"><span class="kick">${g.kick}</span><b>${g.t}</b><p>${g.p}</p>
+      <div class="terms">${g.terms.map(([w], i) => `<button data-term="${i}">${w}</button>`).join('')}</div><div class="def"></div>
+      ${g.quiz ? `<div class="quiz"><b>Petite question : </b>${g.quiz[0]}<br>${g.quiz[1].map(([l, ok]) => `<button data-ok="${ok}">${l}</button>`).join('')}<span class="qr"></span></div>` : ''}
+      ${g.acts.length ? `<div class="ga">${g.acts.map(([l]) => `<a href="#">${l}</a>`).join('')}</div>` : ''}</div></aside>`;
+  }
+  const g = G.sensible[prof].g;
+  const [k, ic, t, txt, acts, note] = g;
+  return `<aside class="guide ${k}" role="note"><span class="gi">${ic}</span><div><b>${t}</b><p>${txt}</p><div class="ga">${acts.map(([l, tel]) => `<a href="#" class="${tel ? 'tel' : ''}">${l}</a>`).join('')}</div>${note ? `<small>${note}</small>` : ''}</div></aside>`;
+}
+const sv = (p) => `<svg class="i" viewBox="0 0 24 24">${p}</svg>`;
+function resHtml(r, i) {
+  const [f, c, name, url, title, txt, date] = r;
+  return `<article class="res" data-n="${i + 1}"><div class="src"><span class="fav" style="background:${c}">${f}</span><div><b>${name}</b><small>${url}</small></div><span class="n">${i + 1}</span></div>
+    <h3><a href="#">${title}</a></h3><p>${date ? `<span class="date">${date} — </span>` : ''}${txt}</p></article>`;
+}
+function bodyHtml(d) {
+  if (tab === 'images') return `<div class="sec">Images</div><div class="imgs">${['#3a4a2a', '#4a3a22', '#2a3a44', '#41402a', '#2e3a30', '#4a2f2a', '#36442a', '#2a2f3a'].map((c, i) => `<div style="background:linear-gradient(135deg,${c},#10110F)"><span>${d.res[i % d.res.length][2]}</span></div>`).join('')}</div>`;
+  if (tab === 'videos') return `<div class="empty">Vidéos : vignette, durée et chaîne, comme les images. (À concevoir.)</div>`;
+  if (tab === 'nouvelles') return d.news.length ? `<div class="sec">Nouvelles</div>` + d.news.map((n, i) => resHtml(['N', '#E8C4B8', n[1].split(' · ')[0], n[1], n[0], 'Résumé de l\'article…', n[1].split(' · ')[1]], i)).join('') : '<div class="empty">Pas de nouvelles récentes sur ce sujet.</div>';
+  let h = resHtml(d.res[0], 0) + resHtml(d.res[1], 1);
+  if (d.news.length) h += `<div class="sec">${sv('<rect x="4" y="5" width="16" height="14" rx="2"/><path d="M8 9h8M8 13h5"/>')}À la une</div><div class="news">${d.news.map((n) => `<div class="nw"><div class="img" style="background:linear-gradient(135deg,${n[2]},#10110F)"></div><b>${n[0]}</b><small>${n[1]}</small></div>`).join('')}</div>`;
+  h += d.res.slice(2).map((r, i) => resHtml(r, i + 2)).join('');
+  h += `<div class="sec">Demander à Ava</div><div class="ask">${d.asks.map((a) => `<button>${sv('<path d="M20.5 11.5a8.5 8.5 0 0 1-12.3 7.6L3.5 20.5l1.4-4.5a8.5 8.5 0 1 1 15.6-4.5z"/>')}${a}</button>`).join('')}</div>`;
+  h += `<div class="pager"><button class="chip">Plus de résultats</button></div>`;
+  return h;
+}
+function sideHtml(d) {
+  return SIDE[d.side] + (scen === 'courante' ? `<div class="card"><h4>Recherches liées</h4><div class="rel">${REL[prof].map((r) => `<button>${r}</button>`).join('')}</div></div>` : '') + `
+    <div class="card priv">${sv('<path d="M12 3 5 6v5c0 4.5 3 8.3 7 9.5 4-1.2 7-5 7-9.5V6z"/><path d="m9 12 2 2 4-4"/>')}<div><b>Ta recherche reste privée.</b> Elle passe par le relais SearXNG de la maison, sans compte ni pistage. Les sites ne voient pas qui tu es.</div></div>`;
+}
+function stream(root, d) {
+  const t = root.querySelector('.ai-t'), st = root.querySelector('.stt'), dot = root.querySelector('.dot');
+  t.innerHTML = ''; dot.style.display = ''; st.textContent = 'Ava lit les résultats…';
+  const html = d.ai.join(''); const parts = html.split(/(<[^>]+>)/).filter(Boolean); let out = '', i = 0, j = 0;
+  const step = () => {
+    if (i >= parts.length) { dot.style.display = 'none'; st.textContent = 'Résumé en 4 s'; bind(root); return; }
+    const p = parts[i];
+    if (p.startsWith('<')) { out += p; i++; j = 0; } else { const n = Math.min(p.length, j + 3); out += p.slice(j, n); j = n; if (j >= p.length) { i++; j = 0; } }
+    t.innerHTML = out; timers.push(setTimeout(step, 18));
+  };
+  timers.push(setTimeout(() => { st.textContent = 'Ava rédige…'; step(); }, 900));
+}
+function bind(root) {
+  root.querySelectorAll('.cite').forEach((c) => {
+    const r = () => root.querySelector(`.res[data-n="${c.dataset.c}"]`);
+    c.onmouseenter = () => r() && r().classList.add('hl'); c.onmouseleave = () => r() && r().classList.remove('hl');
+    c.onclick = () => r() && r().scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
+}
+function render() {
+  timers.forEach(clearTimeout); timers = [];
+  const d = scen === 'sensible' ? { ...D[prof], ...DS[prof] } : D[prof], st = document.getElementById('stage'); st.innerHTML = '';
+  const make = (kind) => {
+    const wrap = document.createElement('div'); const cap = document.createElement('div'); cap.className = 'cap'; cap.textContent = kind === 'desk' ? 'Ordinateur' : 'Cellulaire';
+    const frame = document.createElement('div'); frame.className = kind;
+    if (kind === 'desk') frame.innerHTML = `<div class="rail"><span class="r logo"><svg viewBox="-5 -5 120 120" width="24"><path fill="#DFE9C4" fill-rule="evenodd" d="M2 94L39 14C45 -1 65 -1 71 14L108 94 C114 107 94 116 88 103L81 88H29L22 103 C16 116 -4 107 2 94Z M35 68V54Q35 52 37 50L52 37 Q55 34 58 37L73 50Q75 52 75 54 V68Q75 70 73 70H37Q35 70 35 68Z"/><path fill="#FFF238" d="M49 70V59A6 6 0 0 1 61 59V70Z"/></svg></span>
+      <span class="r">${sv('<path d="M20.5 11.5a8.5 8.5 0 0 1-12.3 7.6L3.5 20.5l1.4-4.5a8.5 8.5 0 1 1 15.6-4.5z"/>')}</span><span class="r on">${sv('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>')}</span>
+      <span class="r">${sv('<path d="m8 8-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/>')}</span><span class="r">${sv('<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/>')}</span></div><div class="main"></div>`;
+    else frame.innerHTML = '<span class="notch"></span><div class="main"></div>';
+    const page = document.getElementById('page').content.cloneNode(true);
+    frame.querySelector('.main').appendChild(page);
+    const root = frame.querySelector('.serp');
+    root.querySelector('.q').value = scen === 'sensible' ? G.sensible[prof].q : d.q;
+    root.querySelector('.guide-slot').innerHTML = guideHtml();
+    const gc = G.courante[prof];
+    root.querySelectorAll('.guide [data-term]').forEach((b) => b.onclick = () => {
+      const on = !b.classList.contains('on'); root.querySelectorAll('.guide [data-term]').forEach((x) => x.classList.remove('on'));
+      b.classList.toggle('on', on); root.querySelector('.guide .def').textContent = on ? gc.terms[+b.dataset.term][1] : ''; });
+    root.querySelectorAll('.guide [data-ok]').forEach((b) => b.onclick = () => {
+      b.classList.add(b.dataset.ok === '1' ? 'ok' : 'no');
+      root.querySelector('.guide .qr').textContent = b.dataset.ok === '1' ? ' Bravo ! On vérifie toujours avec une 2e source.' : ' Pas tout à fait : n\'importe qui peut écrire sur Internet. On vérifie !'; }); root.querySelector('.b-safe').textContent = d.safe; root.querySelector('.nres').textContent = d.n;
+    root.querySelector('.t-videos').classList.toggle('hide', prof === 'enfant');
+    root.querySelectorAll('.tabs [data-tab]').forEach((b) => { b.classList.toggle('on', b.dataset.tab === tab); b.onclick = () => { tab = b.dataset.tab; render(); }; });
+    root.querySelector('.body').innerHTML = bodyHtml(d);
+    root.querySelector('.side').innerHTML = sideHtml(d);
+    root.querySelector('.ai').classList.toggle('hide', tab === 'images' || tab === 'videos');
+    if (kind === 'phone') root.querySelector('.ai').classList.add('closed');
+    root.querySelector('.more-ai').onclick = () => root.querySelector('.ai').classList.toggle('closed');
+    wrap.append(cap, frame); st.appendChild(wrap); stream(root, d);
+  };
+  if (view !== 'cellulaire') make('desk');
+  if (view !== 'ordinateur') make('phone');
+}
+document.getElementById('sw').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.p) { prof = b.dataset.p; if (prof === 'enfant' && tab === 'videos') tab = 'tout'; }
+  if (b.dataset.v) view = b.dataset.v;
+  if (b.dataset.s) scen = b.dataset.s;
+  if (b.dataset.t) document.documentElement.classList.toggle('dark', b.dataset.t === 'dark');
+  ['p', 'v', 't', 's'].forEach((k) => { if (b.dataset[k]) document.querySelectorAll(`#sw [data-${k}]`).forEach((x) => x.classList.toggle('on', x === b)); });
+  render();
+});
+render();
+</script>
+</body>
+</html>

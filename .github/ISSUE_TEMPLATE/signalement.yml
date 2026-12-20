@@ -1,0 +1,24 @@
+name: Signalement depuis Ava
+description: Un problème, une suggestion ou une observation envoyé avec le drapeau d'Ava.
+title: "[Observation] "
+labels: ["signalement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Merci d'aider à améliorer Ava ! Ce sujet est **public** : n'y mets aucune information personnelle (nom, adresse, école, courriel, capture de conversation privée).
+  - type: textarea
+    id: description
+    attributes:
+      label: Ce que tu as remarqué
+      description: Le problème, la suggestion ou l'observation, en quelques phrases.
+    validations:
+      required: true
+  - type: textarea
+    id: contexte
+    attributes:
+      label: Contexte
+      description: Rempli automatiquement par Ava (version, page, écran). Aucune conversation n'est jointe.
+      render: text
+    validations:
+      required: false

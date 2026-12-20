@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark ava-ui">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ava — aperçu du fond et du logo</title>
+<link rel="icon" href="/static/branding/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/fonts/fonts.css">
+<link rel="stylesheet" href="/static/ava-ui.css">
+<!-- Aperçu statique (contenu fictif) : même feuille de style qu'Ava, sans Open WebUI.
+     Paramètres : ?fond=clairiere|foret|crepuscule|classique  &ecran=home|chat|tools  &theme=dark|light -->
+<style>
+  body { margin: 0; min-height: 100dvh; font-family: "Manrope", system-ui, sans-serif; color: var(--text); }
+  .demo-main { margin-left: 104px; min-height: 100dvh; display: flex; flex-direction: column; }
+  .demo-top { height: 64px; display: flex; align-items: center; padding: 0 24px; gap: 10px; font-size: 14px; font-weight: 600; color: var(--text-dim); }
+  .demo-top .pill { padding: 6px 12px; border-radius: 99px; background: var(--ava-surface-hover, rgba(0,0,0,.05)); }
+  .demo-home { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; padding-bottom: 12vh; }
+  .demo-composer { width: min(680px, 90%); margin-top: 26px; border-radius: 26px; padding: 16px 18px 12px; background: var(--glass-strong);
+    border: 1px solid var(--glass-edge); box-shadow: var(--shadow); color: var(--text-dim); font-size: 15px; }
+  .demo-composer .row { display: flex; justify-content: space-between; align-items: center; margin-top: 18px; }
+  .demo-composer .send { width: 34px; height: 34px; border-radius: 50%; background: var(--accent); }
+  .demo-recent { width: min(680px, 90%); margin-top: 22px; font-size: 13.5px; color: var(--text-dim); }
+  .demo-recent b { color: var(--text); font-weight: 600; display: block; margin-bottom: 8px; }
+  .demo-recent div { padding: 8px 12px; border-radius: 12px; }
+  .demo-chat { flex: 1; width: min(760px, 92%); margin: 0 auto; padding: 24px 0 160px; font-size: 15.5px; line-height: 1.65; }
+  .demo-user { margin: 18px 0 18px auto; width: fit-content; max-width: 70%; padding: 10px 16px; border-radius: 20px; background: var(--surface-2); }
+  .demo-ava { display: flex; gap: 12px; margin: 18px 0; }
+  .demo-ava img { width: 30px; height: 30px; border-radius: 9px; flex-shrink: 0; margin-top: 2px; }
+  .demo-ava .who { font-size: 13px; font-weight: 700; color: var(--text-dim); margin-bottom: 2px; }
+  .demo-ava code { font-size: 13.5px; padding: 1px 6px; border-radius: 6px; background: var(--surface-2); }
+  .demo-dock { position: fixed; left: 104px; right: 0; bottom: 18px; display: flex; justify-content: center; }
+  .demo-label { position: fixed; right: 16px; bottom: 12px; font-size: 11.5px; color: var(--text-faint); }
+  html:not([data-ava-screen="home"]) .demo-home, html:not([data-ava-screen="home"]) .demo-recent { display: none; }
+  html:not([data-ava-screen="chat"]) .demo-chat, html:not([data-ava-screen="chat"]) .demo-dock { display: none; }
+  html[data-ava-screen="tools"] .demo-main::after { content: "Paramètres et administration (fond à 48 %)"; margin: 40px; font-size: 22px; font-weight: 600; }
+  @media (max-width: 767px) { .demo-main { margin-left: 0; } .demo-dock { left: 0; bottom: 84px; } }
+</style>
+</head>
+<body>
+<div class="ava-ambient" aria-hidden="true"><span class="b1"></span><span class="b2"></span><span class="b3"></span><span class="b4"></span></div>
+<nav id="ava-rail" aria-label="Ava"><a class="rail-logo" href="#" aria-label="Ava — accueil" id="demo-rail-logo"></a></nav>
+<div id="ava-chat-mark" aria-hidden="true"></div>
+<main class="demo-main">
+  <div class="demo-top"><span class="pill">Ava ▾</span></div>
+  <section class="demo-home">
+    <div class="text-3xl text-center"><div class="ava-hero-host"><div id="ava-hello"></div></div></div>
+    <div class="demo-composer">Écrivez à Ava…<div class="row"><span>＋</span><span class="send"></span></div></div>
+    <div class="demo-recent"><b>Conversations récentes</b><div>Menu de la semaine sans gluten</div><div>Réparer le robinet de la cuisine</div><div>Idées de sortie pour samedi</div></div>
+  </section>
+  <section class="demo-chat">
+    <div class="demo-user">Peux-tu m'aider à planifier un souper de fête pour huit personnes, dont deux végétariens ?</div>
+    <div class="demo-ava"><img src="/static/branding/ava-avatar-256.png" alt=""><div><div class="who">Ava</div>
+      Avec plaisir. Voici une proposition simple, où tout le monde mange la même chose, avec une seule adaptation :
+      <p><b>Entrée</b> — velouté de courge rôtie, crème à l'érable.<br><b>Plat</b> — lasagne aux champignons et épinards (une version avec saucisse à côté pour ceux qui le veulent).<br><b>Dessert</b> — pouding chômeur.</p>
+      Préparez la lasagne la veille : elle sera meilleure et vous gagnerez une heure. Voulez-vous la liste d'épicerie, classée par rayon ?</div></div>
+    <div class="demo-user">Oui, et ajoute une option sans lactose.</div>
+    <div class="demo-ava"><img src="/static/branding/ava-avatar-256.png" alt=""><div><div class="who">Ava</div>
+      Parfait. Pour la lasagne sans lactose, remplacez la béchamel par une sauce à base de <code>boisson d'avoine</code> et de fécule de maïs. Voici la liste, classée par rayon…</div></div>
+  </section>
+  <div class="demo-dock"><div class="demo-composer" style="margin:0">Écrivez à Ava…<div class="row"><span>＋</span><span class="send"></span></div></div></div>
+</main>
+<div class="demo-label" id="demo-label"></div>
+<script>
+  // Tracés copiés de branding/ava-logo.svg (non modifiés)
+  const H = 'M2 94L39 14C45 -1 65 -1 71 14L108 94 C114 107 94 116 88 103L81 88H29L22 103 C16 116 -4 107 2 94Z M35 68V54Q35 52 37 50L52 37 Q55 34 58 37L73 50Q75 52 75 54 V68Q75 70 73 70H37Q35 70 35 68Z';
+  const D = 'M49 70V59A6 6 0 0 1 61 59V70Z', V = 'M96 13L132 92Q139 107 146 92L182 13';
+  const A = 'M2 94L39 14C45 -1 65 -1 71 14L108 94 C114 107 94 116 88 103L81 88H29L22 103 C16 116 -4 107 2 94Z M37 70L53 33Q55 29 57 33L73 70Z';
+  const logo = (c) => `<svg class="ava-logo ${c}" viewBox="-4 -4 286 118" role="img" aria-label="Ava"><path class="ava-house" fill="#DFE9C4" fill-rule="evenodd" d="${H}"/><path class="ava-door" fill="#FFF238" d="${D}"/><path class="ava-v" fill="none" stroke="#DFE9C4" stroke-width="21" stroke-linejoin="round" stroke-linecap="round" d="${V}"/><g transform="translate(168 0)"><path class="ava-final-a" fill="#DFE9C4" fill-rule="evenodd" d="${A}"/></g></svg>`;
+  const icon = `<svg class="ava-icon" viewBox="-5 -5 120 120" aria-hidden="true"><path class="ava-house" fill="#DFE9C4" fill-rule="evenodd" d="${H}"/><path class="ava-door" fill="#FFF238" d="${D}"/></svg>`;
+  const q = new URLSearchParams(location.search), d = document.documentElement;
+  const fond = q.get('fond') || 'clairiere', ecran = q.get('ecran') || 'home', theme = q.get('theme') || 'dark';
+  d.dataset.avaBg = fond; d.dataset.avaScreen = ecran; d.classList.toggle('dark', theme !== 'light'); d.classList.add('ava-hello-on');
+  document.getElementById('demo-rail-logo').innerHTML = icon;
+  document.getElementById('ava-chat-mark').innerHTML = logo('');
+  const hr = new Date().getHours(), hello = hr < 5 ? 'Il se fait tard, Camille…' : hr < 11 ? 'Bon matin, Camille.' : hr < 17 ? 'Bon après-midi, Camille.' : hr < 22 ? 'Bonsoir, Camille.' : 'Il se fait tard, Camille…';
+  document.getElementById('ava-hello').innerHTML = logo('ava-logo-home') + `<h2 class="ava-hello-t">${hello}</h2><p class="ava-hello-s">Une idée, une question, un projet ?</p>`;
+  const names = { clairiere: 'B — Clairière', foret: 'A — Forêt', crepuscule: 'C — Crépuscule', classique: 'Classique (ancien)' };
+  document.getElementById('demo-label').textContent = `Aperçu fictif · ${names[fond] || fond} · ${ecran} · ${theme}`;
+</script>
+</body>
+</html>

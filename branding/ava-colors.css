@@ -1,0 +1,23 @@
+/* Ava — palette officielle (identité « Ava 03A — Le porche »). Référence unique des couleurs de marque.
+   Usage : sauge = logo et marque ; citron = porte du logo et actions principales, avec parcimonie ;
+   charbon = fond principal ; forêt = ambiance dominante ; olive = dégradés diffus ; ambré = nuance discrète ;
+   encre = logo monochrome sur fond clair. Privilégier les verts, réduire le brun. */
+:root {
+  --ava-sage:     #DFE9C4;
+  --ava-lemon:    #FFF238;
+  --ava-charcoal: #10110F;
+  --ava-forest:   #252D18;
+  --ava-olive:    #414D20;
+  --ava-amber:    #533716;
+  --ava-ink:      #202918;
+
+  /* Surfaces et texte de l'interface sombre (mandat du fond ambiant) */
+  --ava-surface-primary:   rgba(24, 28, 21, 0.90);
+  --ava-surface-secondary: rgba(30, 35, 26, 0.82);
+  --ava-surface-hover:     rgba(223, 233, 196, 0.07);
+  --ava-border:            rgba(223, 233, 196, 0.12);
+  --ava-text-primary:      #F1F2EC;
+  --ava-text-secondary:    #BEC4B3;
+  --ava-accent:            #FFF238;
+  --ava-accent-foreground: #10110F;
+}

@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="fr-CA" class="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ava — maquette : Notes (v2)</title>
+<link rel="stylesheet" href="/static/fonts/fonts.css">
+<!-- MAQUETTE STATIQUE v2 (2026-12-17) : Notes est une app de PRISE DE NOTES, pas un outil de rédaction.
+     Une future fonction « Devoirs » accompagnera les travaux scolaires. Aucune écriture par l'IA dans Notes.
+     Ouverture : carnet (cartes façon Keep) à gauche + dernière note ouverte à droite (page façon Docs) ; une note simple reste légère.
+     Mise en page faite par la personne (« Aa Mise en page ») ; Ava sur demande = organisation : titre et étiquettes, trier, retrouver,
+     dictée, « Mettre en forme » sans changer un mot ; ado/adulte : questions sur ses notes ; adulte : résumé et tâches À CÔTÉ de la note.
+     Devoir détecté (enfant, ado) : Ava ne répond pas. Contenu fictif. -->
+<style>
+  :root { --sage: #DFE9C4; --lemon: #FFF238; --forest: #252D18; --olive: #414D20;
+    --bg: #E7E9E0; --line: rgba(20,20,18,.09); --text: #161615; --dim: #5f5e5a; --faint: #8a8984; --accent: var(--lemon); --on: #10110F;
+    --glass: rgba(250,249,246,.75); --edge: rgba(255,255,255,.8); --card: rgba(255,255,255,.7); --hover: rgba(32,41,24,.06); --paper: #fbfaf6;
+    --c1: #fff6b0; --c2: #dfe9c4; --c3: #f6dcc9; --c4: #d9e6f2; --c5: #eadff2; --box-tip: rgba(65,77,32,.10); --box-warn: rgba(232,168,124,.22); }
+  html.dark { --bg: #10110F; --line: rgba(223,233,196,.09); --text: #F1F2EC; --dim: #BEC4B3; --faint: #8E9583;
+    --glass: rgba(24,28,21,.75); --edge: rgba(223,233,196,.10); --card: rgba(30,35,26,.7); --hover: rgba(223,233,196,.07); --paper: #171a14;
+    --c1: #3d3a1a; --c2: #2a3320; --c3: #3a2a20; --c4: #1f2c36; --c5: #2e2638; --box-tip: rgba(223,233,196,.08); --box-warn: rgba(232,168,124,.12); }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100dvh; font-family: "Manrope", system-ui, sans-serif; color: var(--text); background: var(--bg);
+    background-image: radial-gradient(60% 50% at 30% 0%, rgba(65,77,32,.45), transparent 70%), radial-gradient(40% 40% at 90% 10%, rgba(83,55,22,.25), transparent 70%); }
+  html:not(.dark) body { background-image: radial-gradient(60% 50% at 30% 0%, rgba(169,176,114,.35), transparent 70%); }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  svg.i { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+  .mq { max-width: 1280px; margin: 0 auto; padding: 26px 20px 6px; }
+  .mq h1 { margin: 0 0 6px; font-size: 26px; letter-spacing: -.02em; } .mq p { margin: 0; color: var(--dim); font-size: 14.5px; max-width: 940px; line-height: 1.55; }
+  .sw { display: flex; gap: 8px; align-items: center; margin: 14px 0 0; flex-wrap: wrap; font-size: 13px; color: var(--dim); }
+  .sw b { margin-left: 8px; } .sw b:first-child { margin-left: 0; }
+  .sw button { border: 1px solid var(--line); background: transparent; color: var(--dim); border-radius: 99px; padding: 8px 15px; font-weight: 650; font-size: 13px; }
+  .sw button.on { background: var(--accent); color: var(--on); border-color: transparent; }
+  .stage { display: flex; gap: 28px; justify-content: center; align-items: flex-start; padding: 20px 20px 60px; flex-wrap: wrap; }
+  .cap { font-size: 12.5px; font-weight: 700; color: var(--faint); text-align: center; margin-bottom: 8px; letter-spacing: .04em; text-transform: uppercase; }
+  .desk { width: 1240px; max-width: 100%; height: 820px; border-radius: 20px; overflow: hidden; border: 1px solid var(--line); display: grid; grid-template-columns: 76px 330px 1fr;
+    box-shadow: 0 30px 80px -40px rgba(0,0,0,.6); background: color-mix(in srgb, var(--bg) 70%, transparent); }
+  .rail { background: #171716; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 16px 0; margin: 12px 0 12px 12px; border-radius: 24px; }
+  .rail .r { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; color: #9b9a95; } .rail .r.on { background: #F1F2EC; color: #171716; }
+  .phone { transform: translateZ(0); width: 390px; height: 820px; border-radius: 42px; border: 10px solid #0b0c0a; overflow: hidden; position: relative; background: color-mix(in srgb, var(--bg) 94%, transparent); box-shadow: 0 30px 80px -40px rgba(0,0,0,.7); }
+  .phone .scroll { height: 100%; overflow-y: auto; padding-top: 36px; }
+  .notch { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); width: 110px; height: 26px; border-radius: 20px; background: #0b0c0a; z-index: 9; }
+
+  /* ---------- Carnet (colonne de gauche) ---------- */
+  .book { border-right: 1px solid var(--line); overflow-y: auto; padding: 18px 14px 30px; }
+  .phone .book { border: 0; padding: 6px 14px 90px; }
+  .bh { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; } .bh h2 { margin: 0; font-size: 20px; letter-spacing: -.02em; display: flex; gap: 8px; align-items: center; flex: 1; }
+  .bh .menu { display: none; width: 40px; height: 40px; border-radius: 12px; border: 0; background: var(--accent); color: var(--on); place-items: center; } .phone .bh .menu { display: grid; }
+  .ib { width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--line); background: transparent; display: grid; place-items: center; color: var(--dim); }
+  .resume { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; background: var(--accent); color: var(--on); font-weight: 800; font-size: 13.5px; margin-bottom: 12px; }
+  .resume small { display: block; font-weight: 600; opacity: .75; } .desk .resume { display: none; }
+  .cap2 { display: flex; align-items: center; gap: 6px; height: 46px; padding: 0 6px 0 14px; border-radius: 14px; background: var(--card); border: 1px solid var(--edge); color: var(--dim); font-weight: 600; font-size: 14px; margin-bottom: 10px; }
+  .cap2 span { flex: 1; } .cap2 button { width: 34px; height: 34px; border-radius: 50%; border: 0; background: transparent; color: var(--dim); display: grid; place-items: center; }
+  .find { display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 12px; border-radius: 99px; border: 1px solid var(--line); color: var(--faint); font-size: 13px; margin-bottom: 10px; }
+  .chips { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 12px; }
+  .chips button { border: 1px solid var(--line); background: transparent; border-radius: 99px; padding: 5px 10px; font-size: 12px; font-weight: 700; color: var(--dim); } .chips button.on { background: var(--accent); color: var(--on); border-color: transparent; }
+  .sec { font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--faint); margin: 8px 2px 8px; }
+  .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .nc { border-radius: 14px; padding: 10px 11px; border: 1px solid var(--line); cursor: pointer; position: relative; min-height: 70px; }
+  .nc.on { outline: 2px solid var(--accent); }
+  .nc h4 { margin: 0 0 4px; font-size: 13px; line-height: 1.3; padding-right: 14px; } .nc p { margin: 0; font-size: 11.8px; line-height: 1.4; color: var(--dim); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .nc .pin { position: absolute; top: 8px; right: 8px; color: var(--faint); } .nc .pin svg { width: 13px; height: 13px; }
+  .nc .who { display: flex; margin-top: 6px; } .nc .who span { width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; font-size: 9px; font-weight: 800; color: #10110F; margin-right: -4px; border: 1.5px solid var(--paper); }
+  .fab { display: none; } .phone .fab { display: grid; position: absolute; right: 18px; bottom: 22px; width: 56px; height: 56px; border-radius: 18px; border: 0; background: var(--accent); color: var(--on); place-items: center; box-shadow: 0 12px 30px -10px rgba(0,0,0,.6); z-index: 5; }
+
+  /* ---------- Note ouverte ---------- */
+  .open { overflow-y: auto; position: relative; padding: 16px 26px 60px; }
+  .phone .open { padding: 6px 14px 120px; }
+  .bar { position: sticky; top: 0; z-index: 4; display: flex; align-items: center; gap: 3px; flex-wrap: wrap; padding: 7px; margin: 0 0 16px; border-radius: 16px; background: var(--glass); border: 1px solid var(--edge); backdrop-filter: blur(16px); }
+  .bar .t { width: 34px; height: 34px; border-radius: 9px; border: 0; background: transparent; display: grid; place-items: center; color: var(--dim); font-weight: 800; font-size: 14px; }
+  .bar .sep { width: 1px; height: 22px; background: var(--line); margin: 0 3px; }
+  .bar .pill { display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 13px; border-radius: 99px; border: 1px solid var(--line); background: transparent; font-weight: 800; font-size: 13px; }
+  .bar .pill.on { border-color: var(--accent); }
+  .bar .ava { margin-left: auto; background: var(--accent); color: var(--on); border-color: transparent; }
+  .bar .saved { font-size: 11.5px; color: var(--faint); font-weight: 700; margin: 0 6px; } .phone .bar .saved, .phone .bar .d { display: none; }
+  .bar .back { display: none; } .phone .bar .back { display: grid; }
+  .page { max-width: 740px; margin: 0 auto; background: var(--paper); border: 1px solid var(--line); border-radius: 18px; padding: 40px 52px 56px; box-shadow: 0 20px 50px -34px rgba(0,0,0,.6); position: relative; }
+  .phone .page { padding: 22px 18px 36px; }
+  .page.light { max-width: 520px; padding: 26px 28px 30px; border-radius: 22px; }
+  .meta { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; font-size: 12px; color: var(--faint); font-weight: 700; }
+  .tag { padding: 2px 9px; border-radius: 99px; background: var(--hover); color: var(--dim); font-size: 12px; font-weight: 700; }
+  .sug { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 99px; border: 1px dashed var(--faint); color: var(--dim); background: transparent; font-size: 12px; font-weight: 700; }
+  .page h1 { margin: 0 0 14px; font-size: 30px; letter-spacing: -.025em; } .phone .page h1 { font-size: 23px; }
+  .page h2 { margin: 22px 0 8px; font-size: 18.5px; }
+  .page p, .page li { font-size: 15.3px; line-height: 1.7; } .page p { margin: 0 0 12px; }
+  .page ul.ck { list-style: none; padding: 0; margin: 0 0 12px; } .page ul.ck li { display: flex; gap: 10px; align-items: flex-start; }
+  .box { width: 17px; height: 17px; border-radius: 4px; border: 1.6px solid var(--faint); flex-shrink: 0; margin-top: 5px; } .done { text-decoration: line-through; opacity: .55; } .done .box { background: var(--faint); }
+  .callout { display: flex; gap: 10px; padding: 12px 14px; border-radius: 14px; margin: 6px 0 14px; font-size: 14.5px; line-height: 1.6; }
+  .callout.tip { background: var(--box-tip); border-left: 4px solid var(--sage); } .callout.warn { background: var(--box-warn); border-left: 4px solid #e8a87c; }
+  .callout b { display: block; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; } .phone .cols { grid-template-columns: 1fr; }
+  .rayon { font-size: 11.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--faint); margin: 10px 0 2px; }
+  .hr { height: 1px; background: var(--line); margin: 18px 0; }
+  .imgph { height: 140px; border-radius: 14px; background: linear-gradient(135deg, #5a3b1d, #1d140b 70%); display: flex; align-items: flex-end; padding: 10px; color: #f1e3c8; font-size: 12px; font-weight: 700; margin-bottom: 8px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 6px 0 14px; } td, th { border: 1px solid var(--line); padding: 8px 10px; text-align: left; } th { background: var(--hover); }
+  /* Menus déroulants (Aa, Ava) */
+  .pop { position: absolute; z-index: 7; width: 330px; border-radius: 18px; background: var(--paper); border: 1px solid var(--edge); box-shadow: 0 24px 60px -20px rgba(0,0,0,.7); padding: 12px; }
+  .phone .pop { position: fixed; left: 8px; right: 8px; width: auto; bottom: 8px; top: auto !important; border-radius: 22px; max-height: 70%; overflow-y: auto; }
+  .pop h5 { margin: 4px 4px 8px; font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .pop .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
+  .pop .grid3 button { border: 1px solid var(--line); background: transparent; border-radius: 12px; padding: 9px 6px; font-size: 12px; font-weight: 700; display: grid; gap: 4px; place-items: center; }
+  .pop .row { display: flex; gap: 10px; align-items: flex-start; width: 100%; text-align: left; border: 0; background: transparent; padding: 9px 8px; border-radius: 12px; font-size: 13.5px; font-weight: 700; }
+  .pop .row:hover { background: var(--hover); } .pop .row small { display: block; font-weight: 600; color: var(--faint); font-size: 12px; margin-top: 1px; }
+  .pop .row .who2 { margin-left: auto; font-size: 10.5px; font-weight: 800; color: var(--faint); border: 1px solid var(--line); border-radius: 99px; padding: 2px 7px; white-space: nowrap; }
+  .pop .note { margin: 8px 6px 2px; font-size: 11.8px; color: var(--faint); line-height: 1.45; }
+  .swatches { display: flex; gap: 6px; margin: 0 4px 10px; } .swatches span { width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--line); }
+  /* Aperçu « Mettre en forme » */
+  .preview { position: sticky; top: 64px; z-index: 5; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; max-width: 740px; margin: -6px auto 12px; padding: 10px 12px; border-radius: 14px;
+    background: color-mix(in srgb, var(--accent) 18%, var(--paper)); border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent); font-size: 13px; font-weight: 700; }
+  .preview span { flex: 1; min-width: 180px; } .chip { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 13px; border-radius: 99px; border: 1px solid var(--line); background: transparent; font-weight: 700; font-size: 12.8px; }
+  .chip.pri { background: var(--accent); color: var(--on); border-color: transparent; }
+  /* À côté de la note (adulte) */
+  .aside { max-width: 740px; margin: 14px auto 0; border-radius: 16px; padding: 14px 16px; border: 1px dashed var(--faint); font-size: 13.8px; line-height: 1.55; }
+  .aside .h { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--faint); margin-bottom: 6px; }
+  .aside .h button { margin-left: auto; border: 0; background: transparent; color: var(--faint); }
+  /* Devoir détecté */
+  .hw { max-width: 740px; margin: 0 auto 14px; display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border-radius: 18px; background: rgba(255,242,56,.08); border: 1px solid rgba(255,242,56,.35); }
+  html:not(.dark) .hw { background: rgba(255,242,56,.25); }
+  .hw .gi { font-size: 22px; } .hw b { display: block; font-size: 14.5px; margin-bottom: 3px; } .hw p { margin: 0; font-size: 13.5px; color: var(--dim); line-height: 1.55; }
+  .hw .ga { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+  .soon { font-size: 10.5px; font-weight: 800; padding: 2px 7px; border-radius: 99px; background: var(--hover); color: var(--faint); margin-left: 4px; }
+  .tag-ex { position: fixed; right: 14px; bottom: 14px; z-index: 50; font-size: 12px; font-weight: 800; padding: 8px 12px; border-radius: 99px; background: var(--accent); color: var(--on); }
+  .hide { display: none !important; }
+</style>
+</head>
+<body>
+<div class="mq">
+  <h1>Notes d'Ava — v2</h1>
+  <p><b>Une app de prise de notes, pas un outil de rédaction.</b> À l'ouverture : le carnet à gauche (cartes façon Keep) et la dernière note ouverte à droite
+    (page façon Docs) ; une note simple reste légère. La mise en page, c'est toi qui la fais (<b>Aa Mise en page</b> : encadrés, colonnes, tableaux, images, fonds, modèles vides).
+    <b>Ava</b>, sur demande, organise sans jamais écrire : titre et étiquettes, trier, retrouver, dictée, <b>« Mettre en forme »</b> sans changer un mot.
+    Si une note ressemble à un devoir, Ava n'y répond pas : ce sera le rôle de la future fonction <b>Devoirs</b>. Contenu fictif.</p>
+  <div class="sw" id="sw">
+    <b>Profil</b><button data-p="adulte" class="on">Adulte</button><button data-p="ado">Ado</button><button data-p="enfant">Enfant</button>
+    <b>Note</b><button data-n="riche" class="on">Note riche</button><button data-n="simple">Note simple</button><button data-n="devoir">Devoir détecté</button>
+    <b>Montrer</b><button data-m="" class="on">Rien</button><button data-m="aa">Aa Mise en page</button><button data-m="ava">Menu Ava</button><button data-m="forme">Mettre en forme</button><button data-m="resume">Résumé (adulte)</button>
+    <b>Affichage</b><button data-v="les-deux" class="on">Les deux</button><button data-v="ordinateur">Ordinateur</button><button data-v="cellulaire">Cellulaire</button>
+    <b>Thème</b><button data-t="dark" class="on">Sombre</button><button data-t="light">Clair</button>
+  </div>
+</div>
+<div class="stage" id="stage"></div>
+<span class="tag-ex">Maquette v2 · contenu fictif</span>
+<script>
+const P = (d) => `<svg class="i" viewBox="0 0 24 24">${d}</svg>`;
+const I = {
+  note: P('<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/>'), list: P('<path d="M9 6h11M9 12h11M9 18h11"/><path d="m3 6 1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"/>'),
+  mic: P('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>'), img: P('<rect x="4" y="5" width="16" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m20 16-5-5-8 8"/>'),
+  pin: P('<path d="M12 17v5M8 3h8l-1 6 3 4H6l3-4z"/>'), search: P('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>'), plus: P('<path d="M12 5v14M5 12h14"/>'), menu: P('<path d="M4 7h16M4 12h16M4 17h16"/>'),
+  back: P('<path d="M15 6l-6 6 6 6"/>'), spark: P('<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/>'), share: P('<circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.2 10.8 7.6-4.4M8.2 13.2l7.6 4.4"/>'),
+  tag: P('<path d="M3 12V4h8l9 9-8 8z"/><circle cx="7.5" cy="7.5" r="1.3"/>'), sort: P('<path d="M7 4v16M4 17l3 3 3-3M17 20V4M14 7l3-3 3 3"/>'), wand: P('<path d="m4 20 10-10M14 4v3M12.5 5.5h3M19 9v2M18 10h2"/>'),
+  q: P('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6M12 17v.01"/>'), sum: P('<path d="M4 6h16M4 12h10M4 18h6"/>'), check: P('<path d="m5 12 4.5 4.5L19 7"/>'), x: P('<path d="M6 6l12 12M18 6 6 18"/>'),
+  box: P('<rect x="4" y="5" width="16" height="14" rx="3"/><path d="M8 10h8"/>'), cols: P('<rect x="3" y="5" width="8" height="14" rx="2"/><rect x="13" y="5" width="8" height="14" rx="2"/>'), table: P('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M9 5v14"/>'),
+  hr: P('<path d="M4 12h16"/>'), tpl: P('<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h5M8 16h8"/>'),
+};
+const LOGO = '<svg viewBox="-5 -5 120 120" width="24"><path fill="#DFE9C4" fill-rule="evenodd" d="M2 94L39 14C45 -1 65 -1 71 14L108 94 C114 107 94 116 88 103L81 88H29L22 103 C16 116 -4 107 2 94Z M35 68V54Q35 52 37 50L52 37 Q55 34 58 37L73 50Q75 52 75 54 V68Q75 70 73 70H37Q35 70 35 68Z"/><path fill="#FFF238" d="M49 70V59A6 6 0 0 1 61 59V70Z"/></svg>';
+const BOOK = {
+  adulte: [['c1', 1, 'Épicerie de la semaine', 'Lait, pommes, pâtes, fromage, café…', 'simple', [['G', '#FFF238'], ['M', '#DFE9C4']]], ['c4', 1, 'Réunion parents-école', 'Jeudi 19 h. À demander : projet de sciences…', 'riche'],
+           ['c2', 0, 'Recette chili végé', 'Haricots rouges, maïs, poivrons…'], ['c3', 0, 'Réno sous-sol', 'Soumissions, isolant, permis…'], ['c5', 0, 'Livres à lire', 'Kukum, Le plongeur…'], ['', 0, 'Idées vacances', 'Gaspésie ? Charlevoix ?']],
+  ado: [['c4', 1, 'Mes notes : la Nouvelle-France', 'Champlain, 1608, la traite des fourrures…', 'riche'], ['c1', 0, 'Liste de trucs à acheter', 'Écouteurs, cahier, chargeur…', 'simple'],
+        ['c2', 0, 'Paroles de chanson', '…'], ['c5', 0, 'Questions de géo', 'Exercices p. 54', 'devoir']],
+  enfant: [['c4', 1, 'Ce que j\'ai appris : les volcans', 'Un volcan, c\'est une montagne qui…', 'riche'], ['c1', 0, 'Ma liste de Noël', 'Livre de dragons, pâte à modeler', 'simple'],
+           ['c5', 0, 'Questions sur les volcans', 'Devoir de science', 'devoir'], ['c2', 0, 'Mon dessin préféré', '🎨']],
+};
+const NOTE = {
+  riche: {
+    adulte: { tags: ['École'], sug: 'Titre proposé : « Rencontre parents-école, 19 déc. »', share: 'Partagée avec Marie', h: 'Réunion parents-école',
+      raw: '<p>à demander projet de sciences date de remise et matériel. aide aux devoirs le mardi. sortie de février cout et autorisation</p><p>notes rencontre : Léa participe beaucoup, se décourage vite en maths. prochaine rencontre en mars, ressources par courriel</p>',
+      nice: '<h2>À demander</h2><ul class="ck"><li><span class="box"></span>projet de sciences date de remise et matériel</li><li><span class="box"></span>aide aux devoirs le mardi</li><li><span class="box"></span>sortie de février cout et autorisation</li></ul><h2>Notes rencontre</h2><div class="callout tip"><div><b>À retenir</b>Léa participe beaucoup, se décourage vite en maths.</div></div><p>prochaine rencontre en mars, ressources par courriel</p>' },
+    ado: { tags: ['Histoire'], sug: 'Étiquette proposée : Univers social', h: 'Mes notes : la Nouvelle-France',
+      raw: '<p>Champlain fonde Québec en 1608. la traite des fourrures avec les Premières Nations (castor). les filles du roi arrivent entre 1663 et 1673. le régime seigneurial : seigneurs et censitaires</p>',
+      nice: '<div class="cols"><div><h2>Dates</h2><table><tr><th>Année</th><th>Événement</th></tr><tr><td>1608</td><td>Champlain fonde Québec</td></tr><tr><td>1663-1673</td><td>les filles du roi arrivent</td></tr></table></div><div><h2>Notions</h2><ul><li>la traite des fourrures avec les Premières Nations (castor)</li><li>le régime seigneurial : seigneurs et censitaires</li></ul></div></div>' },
+    enfant: { tags: ['Science'], sug: 'Étiquette proposée : Volcans 🌋', h: 'Ce que j\'ai appris : les volcans',
+      raw: '<p>un volcan c\'est une montagne qui crache de la lave. la lave c\'est de la roche fondue très chaude. il y a des volcans endormis. j\'aimerais voir un volcan en Islande</p>',
+      nice: '<div class="imgph">🌋 Mon image (que j\'ai ajoutée)</div><div class="callout tip"><div><b>Ce que j\'ai appris</b>un volcan c\'est une montagne qui crache de la lave.<br>la lave c\'est de la roche fondue très chaude.<br>il y a des volcans endormis.</div></div><div class="callout warn"><div><b>Mon rêve</b>j\'aimerais voir un volcan en Islande</div></div>' },
+  },
+};
+let prof = 'adulte', kind = 'riche', show = '', view = 'les-deux';
+function bookHtml() {
+  const ns = BOOK[prof];
+  const card = ([c, pin, h, p, k, who]) => `<div class="nc${(k || '') === kind ? ' on' : ''}" style="background:${c ? `var(--${c})` : 'var(--card)'}" data-k="${k || ''}">${pin ? `<span class="pin">${I.pin}</span>` : ''}<h4>${h}</h4><p>${p}</p>${who ? `<div class="who">${who.map(([l, col]) => `<span style="background:${col}">${l}</span>`).join('')}</div>` : ''}</div>`;
+  return `<div class="bh"><button class="menu">${I.menu}</button><h2>${I.note}Notes</h2><button class="ib" title="Nouvelle note">${I.plus}</button></div>
+    <div class="resume">${I.note}<div>Reprendre<small>${ns[0][2]}</small></div></div>
+    <div class="cap2"><span>Prends une note…</span><button title="Liste">${I.list}</button><button title="Dictée, mot pour mot, sur ce PC">${I.mic}</button><button title="Image">${I.img}</button></div>
+    <label class="find">${I.search}Rechercher (ou demande à Ava)</label>
+    <div class="chips"><button class="on">Toutes</button>${prof === 'adulte' ? '<button>Famille</button><button>École</button><button>Maison</button><button>Partagées</button>' : '<button>École</button><button>Moi</button>'}</div>
+    <div class="sec">Épinglées</div><div class="cards">${ns.filter((n) => n[1]).map(card).join('')}</div>
+    <div class="sec">Récentes</div><div class="cards">${ns.filter((n) => !n[1]).map(card).join('')}</div>`;
+}
+function avaMenu() {
+  const rows = [
+    ['tag', 'Titre et étiquettes', 'Ava propose, tu acceptes d\'un clic', 'tous'], ['wand', 'Mettre en forme', 'Belle mise en page, sans changer un mot', 'tous'],
+    ['sort', 'Trier la liste', 'Par rayon ou par priorité, mêmes éléments', 'tous'], ['search', 'Retrouver une note', '« ma recette de chili »', 'tous'],
+    ['q', 'Ce qu\'il y a dans mes notes', '« quand est la réunion ? » (avec la note citée)', 'ado+'],
+    ['sum', 'Résumé', 'Affiché à côté de la note', 'adulte'], ['check', 'Liste de tâches', 'Tirée de la note, affichée à côté', 'adulte'],
+  ].filter((r) => r[3] === 'tous' || (r[3] === 'ado+' && prof !== 'enfant') || (r[3] === 'adulte' && prof === 'adulte'));
+  return `<div class="pop" style="right:26px;top:64px"><h5>Ava organise, tu écris</h5>${rows.map(([ic, t, s, w]) => `<button class="row" data-m="${t === 'Mettre en forme' ? 'forme' : t === 'Résumé' ? 'resume' : ''}">${I[ic]}<span>${t}<small>${s}</small></span>${w !== 'tous' ? `<span class="who2">${w === 'ado+' ? 'ado et adulte' : 'adulte'}</span>` : ''}</button>`).join('')}
+    <p class="note">${prof === 'enfant' ? 'Ava ne fait pas tes devoirs ni ton texte : c\'est toi qui écris ! 🦉' : 'Ava n\'écrit jamais dans tes notes. Tout se passe sur ce PC.'}</p></div>`;
+}
+function aaMenu() {
+  return `<div class="pop" style="left:120px;top:64px"><h5>Texte</h5><div class="grid3"><button><b style="font-size:16px">H1</b>Titre</button><button><b>H2</b>Sous-titre</button><button><b>B</b>Gras</button></div>
+    <h5>Blocs</h5><div class="grid3"><button>${I.box}Encadré</button><button>${I.cols}2 colonnes</button><button>${I.table}Tableau</button><button>${I.list}Cases à cocher</button><button>${I.img}Image</button><button>${I.hr}Séparateur</button></div>
+    <h5>Couleur de la note</h5><div class="swatches">${['--c1', '--c2', '--c3', '--c4', '--c5', '--paper'].map((c) => `<span style="background:var(${c})"></span>`).join('')}</div>
+    <h5>Modèles (cadres vides)</h5>${[['Recette', 'Ingrédients, étapes, photo'], ['Liste d\'épicerie', 'Par rayon'], ['Journal du jour', 'Humeur, moments, gratitude'], ['Compte rendu', 'Présents, points, décisions'], ['Ce que j\'ai appris', 'Notions, questions, liens'], ['Liste de lecture', 'Titre, auteur, avis']].map(([t, s]) => `<button class="row">${I.tpl}<span>${t}<small>${s}</small></span></button>`).join('')}</div>`;
+}
+function noteHtml() {
+  if (kind === 'simple') {
+    const items = prof === 'enfant' ? [['Livre de dragons', 0], ['Pâte à modeler', 0], ['Un casse-tête', 0]] : prof === 'ado' ? [['Écouteurs', 0], ['Cahier', 1], ['Chargeur', 0]] :
+      [['Produits laitiers', 'r'], ['Lait 2 %', 1], ['Fromage râpé', 0], ['Fruits et légumes', 'r'], ['Pommes', 0], ['Épicerie sèche', 'r'], ['Pâtes', 0], ['Café', 1]];
+    return `<div class="page light" style="background:var(--c1)"><div class="meta"><span class="tag">${prof === 'adulte' ? 'Famille' : 'Moi'}</span>${prof === 'adulte' ? '<span>Partagée avec Marie · triée par rayon par Ava</span>' : ''}</div>
+      <h1 style="font-size:22px">${BOOK[prof].find((n) => n[4] === 'simple')[2]}</h1><ul class="ck">${items.map(([t, d]) => d === 'r' ? `</ul><div class="rayon">${t}</div><ul class="ck">` : `<li class="${d ? 'done' : ''}"><span class="box"></span>${t}</li>`).join('')}</ul>
+      <p style="font-size:12.5px;color:var(--faint);margin:10px 0 0">Note simple : pas de barre d'outils. Elle devient une page dès que tu ajoutes un titre ou des paragraphes.</p></div>`;
+  }
+  if (kind === 'devoir') {
+    const kid = prof === 'enfant';
+    return `<div class="hw"><span class="gi">🦉</span><div><b>On dirait un devoir !</b><p>${kid ? 'Ava ne répond pas aux questions de tes devoirs dans tes notes : c\'est toi qui cherches, et c\'est comme ça qu\'on apprend ! Bientôt, la section Devoirs t\'aidera à comprendre, étape par étape, sans faire le travail à ta place. D\'ici là, tu peux demander à un adulte.'
+      : 'Ava ne répond pas aux exercices dans tes notes. Bientôt, la section Devoirs t\'accompagnera : comprendre la notion, chercher la méthode, vérifier ta démarche, sans faire le travail à ta place.'}</p>
+      <div class="ga"><button class="chip">Devoirs <span class="soon">bientôt</span></button>${kid ? '<button class="chip">Montrer à un parent</button>' : '<button class="chip">Comment bien chercher ?</button>'}</div></div></div>
+      <div class="page"><div class="meta"><span class="tag">École</span></div><h1>${kid ? 'Questions sur les volcans' : 'Questions de géo'}</h1>
+      <p>${kid ? '1. Qu\'est-ce que la lave ?<br>2. Nomme un volcan célèbre.<br>3. Pourquoi certains volcans sont-ils endormis ?' : '1. Quels sont les trois types de climat au Québec ?<br>2. Explique le rôle du fleuve Saint-Laurent dans le peuplement.'}</p>
+      <p style="color:var(--faint)">Mes réponses : …</p></div>`;
+  }
+  const n = NOTE.riche[prof], forme = show === 'forme';
+  return `${forme ? `<div class="preview">${I.wand}<span>Aperçu : Ava a mis ta note en forme. <u>Aucun mot n'a changé</u> ; seulement les titres, listes et encadrés.</span><button class="chip pri" data-m="">${I.check}Garder</button><button class="chip" data-m="">${I.x}Annuler</button></div>` : ''}
+    <div class="page"><div class="meta">${n.tags.map((t) => `<span class="tag">${t}</span>`).join('')}<button class="sug">${I.spark}${n.sug}</button>${n.share ? `<span>${n.share}</span>` : ''}</div>
+    <h1>${n.h}</h1>${forme ? n.nice : n.raw}</div>
+    ${show === 'resume' && prof === 'adulte' ? `<div class="aside"><div class="h">${I.sum}Résumé par Ava · à côté de ta note<button data-m="">${I.x}</button></div>Trois questions à poser (sciences, aide aux devoirs, sortie de février). Léa participe mais se décourage en maths. Prochaine rencontre en mars.
+      <div class="h" style="margin-top:12px">${I.check}Tâches repérées</div><ul class="ck" style="margin:0"><li><span class="box"></span>Demander la date du projet de sciences</li><li><span class="box"></span>Vérifier le coût de la sortie</li></ul>
+      <div style="margin-top:10px;display:flex;gap:6px"><button class="chip">Copier</button><button class="chip">Créer une note de tâches</button></div></div>` : ''}`;
+}
+function openHtml(phone) {
+  const simple = kind === 'simple';
+  const bar = simple ? '' : `<div class="bar"><button class="t back">${I.back}</button><button class="t">B</button><button class="t"><i>I</i></button><button class="t">H</button><button class="t d">${I.list}</button><span class="sep d"></span>
+    <button class="pill ${show === 'aa' ? 'on' : ''}" data-m="aa"><b>Aa</b><span class="d">Mise en page</span></button><button class="t d">${I.mic}</button><button class="t d">${I.share}</button><span class="saved">Enregistrée · sur ce PC</span>
+    <button class="pill ava" data-m="ava">${I.spark}Ava</button></div>`;
+  return `<div class="open">${bar}${noteHtml()}${show === 'aa' && !simple ? aaMenu() : ''}${show === 'ava' && !simple ? avaMenu() : ''}</div>`;
+}
+function render() {
+  const st = document.getElementById('stage'); st.innerHTML = '';
+  const make = (k) => {
+    const w = document.createElement('div'), cap = document.createElement('div'); cap.className = 'cap'; cap.textContent = k === 'desk' ? 'Ordinateur : carnet + note ouverte' : 'Cellulaire';
+    const f = document.createElement('div'); f.className = k;
+    const rail = `<div class="rail"><span class="r">${LOGO}</span><span class="r">${P('<path d="M20.5 11.5a8.5 8.5 0 0 1-12.3 7.6L3.5 20.5l1.4-4.5a8.5 8.5 0 1 1 15.6-4.5z"/>')}</span><span class="r">${P('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>')}</span><span class="r on">${I.note}</span></div>`;
+    if (k === 'desk') f.innerHTML = rail + `<aside class="book">${bookHtml()}</aside>` + openHtml(false);
+    else f.innerHTML = '<span class="notch"></span><div class="scroll">' + (phoneNote ? openHtml(true) : `<div class="book">${bookHtml()}</div><button class="fab">${I.plus}</button>`) + '</div>';
+    f.querySelectorAll('[data-k]').forEach((e) => e.onclick = () => { if (e.dataset.k) { kind = e.dataset.k; show = ''; } if (k === 'phone') phoneNote = true; sync(); render(); });
+    f.querySelectorAll('.resume').forEach((e) => e.onclick = () => { phoneNote = true; render(); });
+    f.querySelectorAll('.back').forEach((e) => e.onclick = () => { phoneNote = false; render(); });
+    f.querySelectorAll('[data-m]').forEach((e) => e.onclick = (ev) => { ev.stopPropagation(); show = show === e.dataset.m ? '' : e.dataset.m; if (show === 'resume' && prof !== 'adulte') show = ''; sync(); render(); });
+    w.append(cap, f); st.appendChild(w);
+  };
+  if (view !== 'cellulaire') make('desk');
+  if (view !== 'ordinateur') make('phone');
+}
+let phoneNote = false;
+function sync() {
+  document.querySelectorAll('#sw [data-n]').forEach((x) => x.classList.toggle('on', x.dataset.n === kind));
+  document.querySelectorAll('#sw [data-m]').forEach((x) => x.classList.toggle('on', x.dataset.m === show));
+}
+document.getElementById('sw').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.p) { prof = b.dataset.p; if (kind === 'devoir' && prof === 'adulte') kind = 'riche'; if (show === 'resume' && prof !== 'adulte') show = ''; }
+  if (b.dataset.n) { kind = b.dataset.n; if (kind === 'devoir' && prof === 'adulte') { prof = 'enfant'; } show = ''; phoneNote = true; }
+  if (b.dataset.m !== undefined) { show = b.dataset.m; if (show === 'resume') { prof = 'adulte'; kind = 'riche'; } if (show && kind !== 'riche') kind = 'riche'; phoneNote = true; }
+  if (b.dataset.v) view = b.dataset.v;
+  if (b.dataset.t) document.documentElement.classList.toggle('dark', b.dataset.t === 'dark');
+  ['p', 'v', 't'].forEach((k) => { if (b.dataset[k]) document.querySelectorAll(`#sw [data-${k}]`).forEach((x) => x.classList.toggle('on', x === b)); });
+  document.querySelectorAll('#sw [data-p]').forEach((x) => x.classList.toggle('on', x.dataset.p === prof));
+  sync(); render();
+});
+render();
+</script>
+</body>
+</html>
