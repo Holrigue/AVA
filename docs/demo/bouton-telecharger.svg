@@ -3,5 +3,5 @@
   <g fill="none" stroke="#202918" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" transform="translate(44 22)">
     <path d="M16 2v20M7 14l9 9 9-9M3 30h26"/>
   </g>
-  <text x="236" y="40" text-anchor="middle" dominant-baseline="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="25" font-weight="700" fill="#202918">Télécharger Ava pour Windows</text>
+  <text x="92" y="39" text-anchor="start" dominant-baseline="middle" textLength="290" lengthAdjust="spacingAndGlyphs" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="24" font-weight="700" fill="#202918">Télécharger Ava pour Windows</text>
 </svg>
