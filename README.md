@@ -6,6 +6,11 @@
 <i>Votre IA. Vos règles. Votre maison.</i></p>
 
 <p align="center">
+  <a href="https://github.com/Holrigue/AVA/releases/latest/download/ava-kit.zip"><img src="docs/demo/bouton-telecharger.svg" alt="Télécharger Ava pour Windows" width="340"></a><br>
+  <sub>Gratuit, pour Windows 10 et 11. Ensuite, suivez l'<a href="#installation-rapide">installation rapide</a> : 6 étapes simples.</sub>
+</p>
+
+<p align="center">
   <img src="docs/demo/conversation.gif" alt="Une conversation avec Ava" width="860">
 </p>
 
@@ -25,37 +30,46 @@ Ava est bâtie sur [Ollama](https://ollama.com) et [Open WebUI](https://openwebu
 ## Installation rapide
 
 <p align="center">
-  <a href="https://github.com/Holrigue/AVA/releases/latest/download/ava-kit.zip"><b>⬇️&nbsp;&nbsp;Télécharger Ava pour Windows</b></a><br>
+  <a href="https://github.com/Holrigue/AVA/releases/latest/download/ava-kit.zip"><img src="docs/demo/bouton-telecharger.svg" alt="Télécharger Ava pour Windows" width="420"></a><br>
   <sub>Fichier <code>ava-kit.zip</code> (0,3 Mo). Le téléchargement commence tout de suite, sans compte GitHub.</sub>
 </p>
 
-**Avant de commencer**
+### Avant de commencer
+
 - Un ordinateur Windows 10 ou 11, avec 16 Go de mémoire (8 Go au minimum) et 30 Go d'espace libre.
 - Une carte graphique NVIDIA rend Ava plus rapide, mais n'est pas obligatoire.
 - Prévoyez de 20 à 60 minutes, surtout pour les téléchargements. Vous pouvez faire autre chose pendant ce temps.
 
-**1. Télécharger**
-Cliquez sur **Télécharger Ava pour Windows**, ci-dessus. Le fichier `ava-kit.zip` arrive dans votre dossier **Téléchargements**.
+### 1. Télécharger
 
-**2. Débloquer le fichier**
+Cliquez sur le bouton jaune **Télécharger Ava pour Windows**, ci-dessus. Le fichier `ava-kit.zip` arrive dans votre dossier **Téléchargements**.
+
+### 2. Débloquer le fichier
+
 Ouvrez le dossier **Téléchargements**. Faites un clic droit sur `ava-kit.zip`, puis choisissez **Propriétés**. Tout en bas de la fenêtre, cochez la case **Débloquer**, puis cliquez sur **OK**. Si la case n'apparaît pas, passez simplement à l'étape suivante.
 
-**3. Extraire**
+### 3. Extraire
+
 Faites un clic droit sur `ava-kit.zip`, choisissez **Extraire tout…**, puis cliquez sur **Extraire**. Un dossier `ava-kit` s'ouvre.
 
-**4. Lancer l'installation**
+### 4. Lancer l'installation
+
 Dans ce dossier, double-cliquez sur **Installer Ava**. Une fenêtre noire s'ouvre et vous guide, étape par étape.
 - Quand elle pose une question, appuyez sur **Entrée** pour répondre oui.
 - Si Windows affiche « Windows a protégé votre ordinateur », cliquez sur **Informations complémentaires**, puis sur **Exécuter quand même**.
 - Si Windows demande « Voulez-vous autoriser cette application à apporter des modifications ? », cliquez sur **Oui**.
 
-**5. Seulement si Docker Desktop vient d'être installé**
+### 5. Seulement si Docker Desktop vient d'être installé
+
 L'installateur s'arrête et vous le dit. Redémarrez l'ordinateur si Docker le demande, ouvrez **Docker Desktop** une première fois et acceptez ses conditions. Retournez ensuite dans le dossier `ava-kit` et double-cliquez de nouveau sur **Installer Ava** : l'installation reprend où elle s'était arrêtée.
 
-**6. Créer votre compte**
+### 6. Créer votre compte
+
 À la fin, votre navigateur s'ouvre sur Ava. Entrez votre nom, un courriel et un mot de passe. Ce premier compte devient l'**administrateur** de votre Ava : gardez son mot de passe en lieu sûr. Le courriel sert seulement à vous connecter ; rien n'est envoyé.
 
-**C'est prêt !** Pour revenir plus tard, double-cliquez sur l'icône **Ava** de votre Bureau.
+### C'est prêt !
+
+Pour revenir plus tard, double-cliquez sur l'icône **Ava** de votre Bureau.
 
 <details>
 <summary>Bon à savoir</summary>
