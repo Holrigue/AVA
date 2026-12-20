@@ -24,17 +24,48 @@ Ava est bâtie sur [Ollama](https://ollama.com) et [Open WebUI](https://openwebu
 
 ## Installation rapide
 
-Pour une première installation et utilisation locale, sur un seul ordinateur.
+<p align="center">
+  <a href="https://github.com/Holrigue/AVA/releases/latest/download/ava-kit.zip"><b>⬇️&nbsp;&nbsp;Télécharger Ava pour Windows</b></a><br>
+  <sub>Fichier <code>ava-kit.zip</code> (0,3 Mo). Le téléchargement commence tout de suite, sans compte GitHub.</sub>
+</p>
 
-**Il faut :** Windows 10 ou 11 (64 bits), 16 Go de mémoire (8 au minimum), 30 Go libres. Une carte graphique NVIDIA (8 Go ou plus) rend Ava beaucoup plus rapide, mais n'est pas obligatoire.
+**Avant de commencer**
+- Un ordinateur Windows 10 ou 11, avec 16 Go de mémoire (8 Go au minimum) et 30 Go d'espace libre.
+- Une carte graphique NVIDIA rend Ava plus rapide, mais n'est pas obligatoire.
+- Prévoyez de 20 à 60 minutes, surtout pour les téléchargements. Vous pouvez faire autre chose pendant ce temps.
 
-1. Téléchargez le kit [`ui/kit/ava-kit.zip`](ui/kit/ava-kit.zip) (bouton *Download raw file*).
-2. Clic droit sur le fichier → *Propriétés* → cochez *Débloquer* → *OK*. Puis clic droit → *Extraire tout*.
-3. Dans le dossier extrait, double-cliquez sur **Installer Ava**. L'installateur vérifie votre matériel, choisit le modèle d'IA qui lui convient (de Qwen3 1,7B à 14B), puis installe Ollama, Docker Desktop et Ava. Comptez 20 à 60 minutes, surtout des téléchargements (10 à 15 Go).
-4. Le navigateur s'ouvre sur `http://127.0.0.1:3000` : **créez votre compte**. Le premier compte devient l'administrateur ; gardez son mot de passe en lieu sûr.
-5. Discutez avec Ava. Pour revenir plus tard : l'icône **Ava** sur le Bureau.
+**1. Télécharger**
+Cliquez sur **Télécharger Ava pour Windows**, ci-dessus. Le fichier `ava-kit.zip` arrive dans votre dossier **Téléchargements**.
 
-Internet ne sert que pendant l'installation ; ensuite, Ava répond seulement sur cet ordinateur. Le kit installe le cœur d'Ava ; la recherche web, l'encadrement selon l'âge et les comptes de la famille demandent encore une configuration manuelle (leur installation automatique est à venir). Désinstaller : voir `LISEZMOI.txt` dans le kit.
+**2. Débloquer le fichier**
+Ouvrez le dossier **Téléchargements**. Faites un clic droit sur `ava-kit.zip`, puis choisissez **Propriétés**. Tout en bas de la fenêtre, cochez la case **Débloquer**, puis cliquez sur **OK**. Si la case n'apparaît pas, passez simplement à l'étape suivante.
+
+**3. Extraire**
+Faites un clic droit sur `ava-kit.zip`, choisissez **Extraire tout…**, puis cliquez sur **Extraire**. Un dossier `ava-kit` s'ouvre.
+
+**4. Lancer l'installation**
+Dans ce dossier, double-cliquez sur **Installer Ava**. Une fenêtre noire s'ouvre et vous guide, étape par étape.
+- Quand elle pose une question, appuyez sur **Entrée** pour répondre oui.
+- Si Windows affiche « Windows a protégé votre ordinateur », cliquez sur **Informations complémentaires**, puis sur **Exécuter quand même**.
+- Si Windows demande « Voulez-vous autoriser cette application à apporter des modifications ? », cliquez sur **Oui**.
+
+**5. Seulement si Docker Desktop vient d'être installé**
+L'installateur s'arrête et vous le dit. Redémarrez l'ordinateur si Docker le demande, ouvrez **Docker Desktop** une première fois et acceptez ses conditions. Retournez ensuite dans le dossier `ava-kit` et double-cliquez de nouveau sur **Installer Ava** : l'installation reprend où elle s'était arrêtée.
+
+**6. Créer votre compte**
+À la fin, votre navigateur s'ouvre sur Ava. Entrez votre nom, un courriel et un mot de passe. Ce premier compte devient l'**administrateur** de votre Ava : gardez son mot de passe en lieu sûr. Le courriel sert seulement à vous connecter ; rien n'est envoyé.
+
+**C'est prêt !** Pour revenir plus tard, double-cliquez sur l'icône **Ava** de votre Bureau.
+
+<details>
+<summary>Bon à savoir</summary>
+
+- Internet ne sert que pendant l'installation. Ensuite, Ava fonctionne seulement sur votre ordinateur.
+- Si Ava ne s'ouvre pas, ouvrez d'abord **Docker Desktop**, attendez qu'il soit prêt, puis double-cliquez sur l'icône **Ava**.
+- Le kit installe le cœur d'Ava. La recherche web, l'encadrement selon l'âge et les comptes de la famille demandent encore une configuration manuelle ; leur installation automatique est prévue.
+- Pour désinstaller, suivez le fichier `LISEZMOI.txt` du dossier `ava-kit`.
+
+</details>
 
 ## Les fonctions
 
