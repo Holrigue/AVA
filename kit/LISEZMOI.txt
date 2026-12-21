@@ -15,6 +15,10 @@ Vie privée : cette Ava ne fait aucune recherche sur le web. Si tu en ajoutes un
 ta maison sortiront vers les moteurs ; pour couper ce lien, fais passer la recherche par un RPV (VPN) ou par Tor.
 Détails : Boîte à outils d'Ava, fiches 33 (recherche web), 17 (RPV) et 15 (Tor).
 
+Mes sources : à ta première visite comme administrateur, Ava ajoute toute seule le mode « Ava – Mes sources ». Il répond
+seulement à partir des documents que tu lui donnes (PDF, Word, PowerPoint, texte), avec la source de chaque affirmation.
+Tes documents restent sur ce PC. Dans une conversation : choisis « Ava – Mes sources », puis tape # pour choisir tes documents.
+
 Mettre à jour : télécharge le nouveau ava-kit.zip, débloque-le et extrais-le comme ci-dessus, puis relance « Installer Ava ».
 Tes comptes et tes conversations sont gardés. Avec ton accord, Ava t'avertit dans l'appli quand une nouvelle version est
 publiée : une fois par jour, elle regarde la page publique du projet sur GitHub, sans rien envoyer sur toi ni sur ta famille.

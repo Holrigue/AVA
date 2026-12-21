@@ -21,6 +21,8 @@ services:
       - ./ui/ava-ui.js:/app/build/static/ava-ui.js:ro
       - ./ui/fonts:/app/build/static/fonts:ro
       - ./ui/kit/autodefense.json:/app/build/static/kit/autodefense.json:ro
+      # « Mes sources » (répondre seulement à partir de ses documents) : installé par l'interface, pour l'administrateur
+      - ./ui/kit/ava_sources.py:/app/build/static/kit/ava_sources.py:ro
       - ./branding:/app/build/static/branding:ro
       - ./branding/owui/favicon.png:/app/build/static/favicon.png:ro
       - ./branding/owui/favicon-96x96.png:/app/build/static/favicon-96x96.png:ro

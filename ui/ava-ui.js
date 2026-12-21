@@ -1,7 +1,8 @@
 /* Ava — chargé par loader.js (ava-ui.js?t=…, jamais servi depuis le cache). Rail de gauche, fond « liquide » et fenêtre Apparence, repris du dashboard média.
    Chargé par Open WebUI via /static/loader.js (monté par docker-compose.yml : ui/loader.js → /app/build/static/loader.js).
    Ne touche à aucune donnée : uniquement l'affichage, et des préférences d'affichage dans localStorage.
-   Exception en lecture seule : « Ava t'explique » envoie une demande d'explication au modèle (rien n'est enregistré dans la conversation). */
+   Exception en lecture seule : « Ava t'explique » envoie une demande d'explication au modèle (rien n'est enregistré dans la conversation).
+   Autre exception, pour l'administrateur seulement : l'installation automatique de « Mes sources » fournie par le kit (voir ce bloc). */
 (function () {
   if (window.__avaUi) return;
   window.__avaUi = true;
@@ -322,7 +323,7 @@
   // Dépôt GitHub d'Ava : un adulte peut AUSSI y publier son signalement (sujet public, rempli d'avance, sans conversation
   // ni nom de compte ; il faut un compte GitHub). Jamais proposé aux enfants ni aux ados. Modèle : .github/ISSUE_TEMPLATE/signalement.yml
   const AVA_DEPOT = 'https://github.com/Holrigue/AVA';
-  const AVA_VERSION = '0.1.2';
+  const AVA_VERSION = '0.1.3';
   function reportGithubUrl(kind, text, ctx) {
     const q = new URLSearchParams({ template: 'signalement.yml', title: `[${REPORT_KINDS[kind] || 'Observation'}] ${text.replace(/\s+/g, ' ').slice(0, 70)}`,
       description: text, contexte: `Version d'Ava : ${AVA_VERSION}\nType : ${REPORT_KINDS[kind] || kind}\nPage : ${ctx.page}\nÉcran : ${ctx.screen}, thème ${ctx.theme}\nLangue : ${ctx.lang}` });
@@ -442,6 +443,58 @@
     if (!choix) { majCarte('accord'); return; }
     const i = majDispo(), tard = majLire('ava-maj-tard');
     if (i && !(tard && tard.v === i.v && Date.now() - tard.t < MAJ_RAPPEL)) majCarte('maj');
+  }
+
+  // ---------- « Mes sources » : installé tout seul par le navigateur de l'administrateur (kit) ----------
+  // Le kit n'a aucune clé d'API. À la première visite de l'administrateur, son navigateur installe, avec sa propre
+  // session, la fonction « Mes sources » fournie par le kit (/static/kit/ava_sources.py), l'active et lui donne sa fiche :
+  // web, images et code coupés ; visible pour les mêmes personnes que l'Ava de la famille (sinon l'administrateur seul).
+  // Une fois par version d'Ava (mémoire de ce navigateur : ava-sources). Une version plus récente dans le kit remplace
+  // l'ancienne ; déjà installée et à jour, désactivée par l'administrateur, ou absente du kit : on n'y touche pas.
+  const SRC_FID = 'ava_sources', SRC_NOM = 'Ava – Mes sources', SRC_FAMILLE = ['ava-famille', 'ava:latest'];
+  const SRC_DESC = 'Répond seulement à partir de tes documents (tape « # » pour les choisir), avec une source pour chaque affirmation. Rien ne sort de la maison.';
+  const SRC_CAP = { file_upload: true, citations: true, web_search: false, image_generation: false, code_interpreter: false, vision: false, usage: false, file_context: false };
+  const fnVersion = (code) => ((/^\s*version:\s*([\d.]+)\s*$/m.exec(code || '') || [])[1] || '0').split('.').map(Number);
+  const fnPlusRecente = (a, b) => { for (let k = 0; k < Math.max(a.length, b.length); k++) { const x = a[k] || 0, y = b[k] || 0; if (x !== y) return x > y; } return false; };
+  let srcTente = false; // un essai par chargement de page au plus (un échec passager se reprend à la prochaine visite)
+  async function sourcesInstaller() {
+    if (srcTente || !me || !majAdmin() || get('ava-sources') === AVA_VERSION) return;
+    srcTente = true;
+    const api = (p, o = {}) => nativeFetch(p, { ...o, headers: { Authorization: 'Bearer ' + (get('token') || ''), 'Content-Type': 'application/json' } });
+    const fait = () => set('ava-sources', AVA_VERSION);
+    try {
+      const f = await nativeFetch('/static/kit/ava_sources.py', { cache: 'no-store' });
+      if (f.status === 404) return fait(); // cette installation ne fournit pas le fichier : rien à faire pour cette version
+      const code = f.ok ? await f.text() : '';
+      if (!/^class Pipe\b/m.test(code)) return;
+      const liste = await api('/api/v1/functions/'); if (!liste.ok) return;
+      if ((await liste.json()).some((x) => x.id === SRC_FID)) {
+        const c = await api(`/api/v1/functions/id/${SRC_FID}`); if (!c.ok) return;
+        const cur = await c.json();
+        if (fnPlusRecente(fnVersion(code), fnVersion(cur.content))) {
+          const r = await api(`/api/v1/functions/id/${SRC_FID}/update`, { method: 'POST', body: JSON.stringify({ id: SRC_FID, name: cur.name || SRC_NOM, content: code, meta: cur.meta || { description: SRC_DESC } }) });
+          if (!r.ok) return;
+          await api('/api/models'); // le serveur relit sa liste de modèles
+        }
+        return fait();
+      }
+      const r = await api('/api/v1/functions/create', { method: 'POST', body: JSON.stringify({ id: SRC_FID, name: SRC_NOM, content: code, meta: { description: SRC_DESC } }) });
+      if (!r.ok) return;
+      if (!(await r.json().catch(() => ({}))).is_active) await api(`/api/v1/functions/id/${SRC_FID}/toggle`, { method: 'POST' });
+      let grants = [], image = '';
+      for (const id of SRC_FAMILLE) { // les mêmes personnes que l'Ava de la famille y ont accès
+        const m = await api('/api/v1/models/model?id=' + encodeURIComponent(id)); if (!m.ok) continue;
+        const j = await m.json().catch(() => null); if (!j || !j.id) continue;
+        grants = (j.access_grants || []).map((g) => ({ principal_type: g.principal_type, principal_id: g.principal_id, permission: g.permission }));
+        image = (j.meta && j.meta.profile_image_url) || ''; break;
+      }
+      const meta = { description: SRC_DESC, capabilities: SRC_CAP, ...(image ? { profile_image_url: image } : {}) };
+      const existe = (await api('/api/v1/models/model?id=' + SRC_FID)).ok;
+      const fr = await api('/api/v1/models/' + (existe ? 'model/update?id=' + SRC_FID : 'create'), { method: 'POST', body: JSON.stringify({ id: SRC_FID, base_model_id: null, name: SRC_NOM, params: {}, meta, access_grants: grants }) });
+      if (!fr.ok) return;
+      await api('/api/models'); // le serveur relit sa liste de modèles : « Ava – Mes sources » répond tout de suite
+      fait();
+    } catch (e) {}
   }
   function buildReport() {
     buildVersion();
@@ -2736,6 +2789,7 @@
     if (location.hash === '#ava') openAvaDef();
     tourCheck();
     majTick();
+    sourcesInstaller();
     if (location.hash === '#famille') { if (!document.getElementById('ava-family')?.classList.contains('show')) openFamily(); } else closeFamily();
     if (!location.hash.startsWith('#outils')) closeTools(); else if (!document.getElementById('ava-tools')?.classList.contains('show')) openTools();
     if (location.pathname !== lastPath) { lastPath = location.pathname; loadChats(true); if (sidebarOpen()) toggleSidebar(); } // R6
