@@ -329,12 +329,119 @@
     return AVA_DEPOT + '/issues/new?' + q.toString();
   }
   // Mention discrète de la version (2026-12-20) : ordinateur, coin inférieur droit ; cellulaire, au bas du Menu
-  const AVA_VERSION_TXT = () => `Version préliminaire · v${AVA_VERSION}`;
+  // Pour l'administrateur, la mention signale aussi une nouvelle version publiée (voir « Mises à jour d'Ava » plus bas)
+  const AVA_VERSION_TXT = () => { const i = majDispo(); return `Version préliminaire · v${AVA_VERSION}` + (i ? ` · v${i.v} disponible` : ''); };
+  const AVA_VERSION_TIP = 'Ava est encore en développement : signale un problème ou une idée avec le drapeau.';
   function buildVersion() {
     if (document.getElementById('ava-version') || !document.body) return;
     const v = document.createElement('div'); v.id = 'ava-version'; v.textContent = AVA_VERSION_TXT();
-    v.title = 'Ava est encore en développement : signale un problème ou une idée avec le drapeau.';
+    v.title = AVA_VERSION_TIP;
+    const ouvrir = (e) => { if (!majDispo() || (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ')) return; e.preventDefault(); majCarte('maj'); };
+    v.addEventListener('click', ouvrir); v.addEventListener('keydown', ouvrir);
     document.body.appendChild(v);
+  }
+
+  // ---------- Mises à jour d'Ava (2026-12-21) : un avis dans l'appli quand une nouvelle version est publiée ----------
+  // Pour l'administrateur seulement : c'est lui qui installe. Vie privée : rien ne sort sans son accord. Ava lui demande
+  // d'abord la permission ; ensuite, au plus une fois par jour, le navigateur lit le numéro de la dernière version sur la
+  // page publique du projet (GitHub), sans témoin, sans référent, sans aucune information sur la famille.
+  // Hors ligne ou réponse inattendue : rien ne s'affiche, nouvel essai 6 h plus tard. « Plus tard » : rappel dans 7 jours.
+  // Changer d'avis : Réglages → Ava → Mises à jour (/?ava=maj). Mémoire de ce navigateur : ava-maj, ava-maj-info, ava-maj-tard.
+  // Publier une version : AVA_VERSION (ci-dessus) doit égaler l'étiquette de la release (ex. v0.1.2 → '0.1.2').
+  const MAJ_API = AVA_DEPOT.replace('https://github.com/', 'https://api.github.com/repos/') + '/releases/latest';
+  const MAJ_JOUR = 864e5, MAJ_RAPPEL = 7 * MAJ_JOUR, MAJ_REESSAI = 6 * 36e5;
+  const versionNum = (s) => { const m = /^v?(\d{1,4})\.(\d{1,4})\.(\d{1,4})$/.exec(String(s || '').trim()); return m ? m.slice(1).map(Number) : null; };
+  function plusRecente(a, b) { const x = versionNum(a), y = versionNum(b); if (!x || !y) return false; for (let k = 0; k < 3; k++) if (x[k] !== y[k]) return x[k] > y[k]; return false; }
+  const majLire = (k) => { try { const o = JSON.parse(get(k) || 'null'); return o && typeof o === 'object' ? o : null; } catch (e) { return null; } };
+  const majAdmin = () => !!(me && me.role === 'admin') && !doc.classList.contains('ava-auth');
+  function majDispo() { // la nouvelle version connue (pour l'administrateur qui a accepté), sinon null
+    if (!majAdmin() || get('ava-maj') !== 'oui') return null;
+    const i = majLire('ava-maj-info'); return i && plusRecente(i.v, AVA_VERSION) ? i : null;
+  }
+  const majPlusTard = (i) => { if (i) set('ava-maj-tard', JSON.stringify({ v: i.v, t: Date.now() })); };
+  let majEnCours = false;
+  async function majVerifier(force) {
+    const avant = majLire('ava-maj-info'), age = avant ? Date.now() - (Number(avant.t) || 0) : Infinity;
+    if (majEnCours || get('ava-maj') !== 'oui' || (!force && age >= 0 && age < (avant && avant.err ? MAJ_REESSAI : MAJ_JOUR))) return;
+    majEnCours = true;
+    const ac = new AbortController(), minuterie = setTimeout(() => ac.abort(), 8000);
+    try {
+      const r = await fetch(MAJ_API, { credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store', headers: { Accept: 'application/vnd.github+json' }, signal: ac.signal });
+      if (!r.ok) throw new Error(String(r.status));
+      const j = await r.json(), v = String((j && j.tag_name) || '').trim().replace(/^v/, '');
+      if (!versionNum(v)) throw new Error('version');
+      const url = typeof j.html_url === 'string' && j.html_url.startsWith(AVA_DEPOT + '/releases/') ? j.html_url : AVA_DEPOT + '/releases/latest';
+      set('ava-maj-info', JSON.stringify({ t: Date.now(), v, url }));
+    } catch (e) { // on garde ce qu'on savait déjà
+      set('ava-maj-info', JSON.stringify({ ...(avant && versionNum(avant.v) ? { v: avant.v, url: avant.url } : {}), t: Date.now(), err: 1 }));
+    } finally { clearTimeout(minuterie); majEnCours = false; }
+    const c = document.getElementById('ava-maj'); if (c && c.dataset.mode === 'reglage') majCarte('reglage');
+    majTick();
+  }
+  function majFermer() { document.getElementById('ava-maj')?.remove(); }
+  function majCarte(mode) {
+    let c = document.getElementById('ava-maj');
+    if (!c) {
+      c = document.createElement('div'); c.id = 'ava-maj'; c.className = 'ava-pop show';
+      c.setAttribute('role', 'dialog'); c.setAttribute('aria-labelledby', 'ava-maj-t');
+      c.addEventListener('click', majClic); document.body.appendChild(c);
+    }
+    c.dataset.mode = mode;
+    const i = majDispo(), info = majLire('ava-maj-info'), oui = get('ava-maj') === 'oui';
+    const x = '<button type="button" class="ava-maj-x" data-maj="fermer" aria-label="Fermer">×</button>';
+    const comment = 'Pour mettre à jour : télécharge le nouveau kit, extrais-le, puis relance «\u00a0Installer Ava\u00a0». Tes comptes et tes conversations sont gardés.';
+    const voir = (lbl) => `<a class="prim" data-maj="voir" href="${esc(i.url || AVA_DEPOT + '/releases/latest')}" target="_blank" rel="noopener noreferrer">${lbl}</a>`;
+    if (mode === 'accord') {
+      c.innerHTML = '<h4 id="ava-maj-t">Nouvelles versions d\'Ava</h4>' +
+        '<p>Veux-tu qu\'Ava t\'avertisse quand une nouvelle version est publiée ? Une fois par jour, elle regardera la page publique du projet sur GitHub. Rien sur toi ni sur ta famille n\'est envoyé.</p>' +
+        '<div class="ava-maj-row"><button type="button" class="prim" data-maj="oui">Oui, avertis-moi</button><button type="button" data-maj="non">Non merci</button></div>' +
+        '<small>Tu pourras changer d\'avis dans Réglages, section Ava, «\u00a0Mises à jour\u00a0».</small>';
+    } else if (mode === 'maj' && i) {
+      c.innerHTML = x + `<h4 id="ava-maj-t">Nouvelle version d'Ava : v${esc(i.v)}</h4><p>Tu as la v${AVA_VERSION}. ${comment}</p>` +
+        `<div class="ava-maj-row">${voir('Voir les nouveautés')}<button type="button" data-maj="tard">Plus tard</button></div>`;
+    } else if (mode === 'reglage') {
+      const quand = info && info.t ? `<small>Dernière vérification : ${esc(new Date(info.t).toLocaleString('fr-CA', { dateStyle: 'medium', timeStyle: 'short' }))}</small>` : '';
+      const etat = !oui ? '<p>Vérification désactivée : Ava ne contacte pas GitHub.</p>'
+        : i ? `<p><b>Nouvelle version disponible : v${esc(i.v)}.</b> ${comment}</p>`
+        : info && info.err ? '<p>Ava vérifie une fois par jour. La dernière vérification n\'a pas pu joindre GitHub (hors ligne ?) : nouvel essai dans quelques heures.</p>'
+        : info && info.v ? '<p>Ava vérifie une fois par jour. Tu as la dernière version.</p>' : '<p>Ava vérifie une fois par jour. Vérification en cours…</p>';
+      c.innerHTML = x + `<h4 id="ava-maj-t">Mises à jour d'Ava</h4><p>Ta version : v${AVA_VERSION}.</p>${etat}` +
+        `<div class="ava-maj-row">${oui ? (i ? voir('Voir les nouveautés') : '<button type="button" class="prim" data-maj="verifier">Vérifier maintenant</button>') + '<button type="button" data-maj="non">Ne plus vérifier</button>'
+          : '<button type="button" class="prim" data-maj="oui">Activer la vérification</button>'}</div>` + (oui ? quand : '');
+    } else { majFermer(); return; }
+    majVersion();
+  }
+  function majClic(e) {
+    const b = e.target.closest('[data-maj]'); if (!b) return;
+    const a = b.dataset.maj, mode = document.getElementById('ava-maj')?.dataset.mode;
+    if (a === 'voir') { majPlusTard(majDispo()); setTimeout(majFermer, 300); return; } // le lien s'ouvre dans un nouvel onglet
+    e.preventDefault();
+    if (a === 'oui') { set('ava-maj', 'oui'); if (mode === 'reglage') majCarte('reglage'); else majFermer(); majVerifier(true); }
+    else if (a === 'non') { set('ava-maj', 'non'); set('ava-maj-info', null); set('ava-maj-tard', null); if (mode === 'reglage') majCarte('reglage'); else majFermer(); }
+    else if (a === 'verifier') { b.disabled = true; b.textContent = 'Vérification…'; majVerifier(true); }
+    else if (a === 'tard' || a === 'fermer') { if (mode === 'maj') majPlusTard(majDispo()); majFermer(); }
+    majVersion();
+  }
+  function majVersion() { // la mention discrète du coin (ordinateur) devient un bouton quand une nouvelle version existe
+    const v = document.getElementById('ava-version'); if (!v) return;
+    const i = majDispo(), txt = AVA_VERSION_TXT();
+    if (v.textContent !== txt) v.textContent = txt; // seulement si le texte change : sinon l'observateur relancerait l'habillage
+    if (v.classList.contains('maj') === !!i) return;
+    v.classList.toggle('maj', !!i);
+    if (i) { v.setAttribute('role', 'button'); v.tabIndex = 0; v.title = 'Nouvelle version d\'Ava : voir comment mettre à jour'; }
+    else { v.removeAttribute('role'); v.removeAttribute('tabindex'); v.title = AVA_VERSION_TIP; }
+  }
+  function majTick() {
+    if (!majAdmin()) { majFermer(); majVersion(); return; }
+    if (/[?&]ava=maj\b/.test(location.search)) { history.replaceState(history.state, '', '/'); majCarte('reglage'); majVerifier(false); return; }
+    const choix = get('ava-maj');
+    if (choix === 'oui') majVerifier(false);
+    majVersion();
+    // Jamais par-dessus une autre fenêtre (visite guidée, mot d'accueil, « Quoi de neuf » d'Open WebUI…) : l'avis attend
+    if (document.getElementById('ava-maj') || document.getElementById('ava-tour') || document.getElementById('ava-welcome') || document.querySelector('[aria-modal="true"]')) return;
+    if (!choix) { majCarte('accord'); return; }
+    const i = majDispo(), tard = majLire('ava-maj-tard');
+    if (i && !(tard && tard.v === i.v && Date.now() - tard.t < MAJ_RAPPEL)) majCarte('maj');
   }
   function buildReport() {
     buildVersion();
@@ -579,6 +686,7 @@
     { href: '/?ava=importer', icon: 'download', label: 'Importer mes souvenirs', who: 'import' },
     { href: '/workspace/models', icon: 'sparkle', label: 'Modèles', who: 'admin' },
     { href: '/workspace/knowledge', icon: 'book', label: 'Bases de connaissances', who: 'kbAll' },
+    { href: '/?ava=maj', icon: 'download', label: 'Mises à jour', who: 'admin' },
   ];
   function settingsLinks() {
     const old = document.getElementById('ava-set-sec');
@@ -1002,6 +1110,7 @@
   ];
   const DR_ADMIN = [
     { act: 'family', icon: 'family', label: 'Ma famille' },
+    { href: '/?ava=maj', icon: 'download', label: 'Mises à jour' },
     { href: '/admin/settings', icon: 'gear', label: 'Réglages d\'administration' },
   ];
   const DR_ACTS = { tools: () => openTools(), family: () => openFamily() };
@@ -2623,6 +2732,7 @@
     t = null; buildRail(); buildDrawer(); buildReport(); markActive(); stripOwuiName(); syncSidebarState(); syncMenuButton(); clearBackdrops(); fixSidebar(); syncUser(); homeRecent(); homeHello(); authLogo(); workspaceHint(); avaExplique(); avaWork(); placeGuide(); settingsLinks(); syncSbMini(); fixTexts(); settingsFamily(); tidyUserMenu(); fixContinue(); tabsMenu(); allowZoom(); preheat(); searchPage(); notesPage();
     if (location.hash === '#ava') openAvaDef();
     tourCheck();
+    majTick();
     if (location.hash === '#famille') { if (!document.getElementById('ava-family')?.classList.contains('show')) openFamily(); } else closeFamily();
     if (!location.hash.startsWith('#outils')) closeTools(); else if (!document.getElementById('ava-tools')?.classList.contains('show')) openTools();
     if (location.pathname !== lastPath) { lastPath = location.pathname; loadChats(true); if (sidebarOpen()) toggleSidebar(); } // R6

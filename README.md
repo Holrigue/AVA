@@ -93,10 +93,16 @@ L'installateur s'arrête et vous le dit. Redémarrez l'ordinateur si Docker le d
 
 Pour revenir plus tard, double-cliquez sur l'icône **Ava** de votre Bureau.
 
+### Mettre Ava à jour
+
+Si vous l'acceptez, Ava avertit l'administrateur dans l'appli quand une nouvelle version est publiée. Une fois par jour, elle regarde la page publique du projet sur GitHub, sans rien envoyer sur vous ni sur votre famille. Vous pouvez changer d'avis dans **Réglages**, section **Ava**, **Mises à jour**.
+
+Pour mettre à jour, téléchargez le nouveau `ava-kit.zip` et refaites les étapes 2 à 4. Vos comptes et vos conversations sont gardés.
+
 <details>
 <summary>Bon à savoir</summary>
 
-- Internet ne sert que pendant l'installation. Ensuite, Ava fonctionne seulement sur votre ordinateur.
+- Internet ne sert que pendant l'installation (et, si vous l'acceptez, pour vérifier une fois par jour s'il existe une nouvelle version). Ensuite, Ava fonctionne seulement sur votre ordinateur.
 - Si Ava ne s'ouvre pas, ouvrez d'abord **Docker Desktop**, attendez qu'il soit prêt, puis double-cliquez sur l'icône **Ava**.
 - Le kit installe le cœur d'Ava. La recherche web, l'encadrement selon l'âge et les comptes de la famille demandent encore une configuration manuelle ; leur installation automatique est prévue.
 - Pour désinstaller, suivez le fichier `LISEZMOI.txt` du dossier `ava-kit`.

@@ -1,6 +1,7 @@
 ﻿<#
 Installateur du kit Ava : une IA privée qui tourne entièrement sur cet ordinateur.
 Lancé par « Installer Ava.cmd » (double-clic). Peut être relancé sans risque : il reprend là où il s'était arrêté.
+Mettre Ava à jour : relancer l'installateur d'un kit plus récent. Les comptes et les conversations sont gardés.
 
 Ce qu'il fait, dans l'ordre, en te demandant ton accord :
   1. vérifie l'ordinateur (Windows, mémoire, carte graphique, espace disque) et choisit le modèle d'IA adapté ;
@@ -108,12 +109,15 @@ Say '  Docker : OK' 'Green'
 Step 4 'Préparation d''Ava'
 $prenom = Read-Host '  Quel est ton prénom ? (Ava l''utilisera pour te parler)'
 if (-not $prenom) { $prenom = 'son utilisateur' }
+# copie:debut (vérifié par tests/kit/test_installateur.py : chaque fichier que docker-compose.yml monte doit exister)
 New-Item -ItemType Directory -Force $dest | Out-Null
 Copy-Item (Join-Path $kit 'docker-compose.yml') $dest -Force
 Copy-Item (Join-Path $kit 'ui') $dest -Recurse -Force
+Copy-Item (Join-Path $kit 'branding') $dest -Recurse -Force
 if (Test-Path (Join-Path $kit 'ava.ico')) { Copy-Item (Join-Path $kit 'ava.ico') $dest -Force }
 $mf = (Get-Content (Join-Path $kit 'Modelfile.ava.template') -Raw -Encoding UTF8).Replace('{{MODEL}}', $model).Replace('{{CTX}}', "$ctx").Replace('{{PRENOM}}', $prenom.Trim())
 [IO.File]::WriteAllText((Join-Path $dest 'Modelfile.ava'), $mf, (New-Object Text.UTF8Encoding $false))
+# copie:fin
 Say "  Dossier d'Ava : $dest" 'Green'
 
 Step 5 "Téléchargement du modèle $model (quelques Go, c'est l'étape la plus longue)"
@@ -124,7 +128,9 @@ if ($rc) { Stop-Kit 'La création du modèle « ava » a échoué.' }
 Say '  Modèle « ava » : prêt' 'Green'
 
 Step 6 'Démarrage de l''interface (premier lancement : téléchargement d''environ 4 Go)'
-Push-Location $dest; docker compose -p ava up -d; $rc = $LASTEXITCODE; Pop-Location
+# --force-recreate : après une mise à jour, l'interface relit les nouveaux fichiers d'Ava (copiés au démarrage).
+# Les comptes et les conversations restent dans le volume « ava-data », qui n'est jamais effacé ici.
+Push-Location $dest; docker compose -p ava up -d --force-recreate; $rc = $LASTEXITCODE; Pop-Location
 if ($rc) { Stop-Kit 'Docker n''a pas pu démarrer l''interface.' }
 $t0 = Get-Date; $ok = $false
 while (-not $ok -and ((Get-Date) - $t0).TotalMinutes -lt 10) {

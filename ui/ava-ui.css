@@ -1366,4 +1366,27 @@ html:not(.dark) #ava-guide-btn { background: var(--accent); color: var(--on-acce
   color: var(--text-faint); opacity: .7; white-space: nowrap; user-select: none; }
 html.ava-auth #ava-version { display: none; }
 @media (max-width: 767px), (max-height: 500px) and (pointer: coarse) { #ava-version { display: none; } }
+#ava-version.maj { color: var(--accent); opacity: 1; cursor: pointer; user-select: auto; }
+#ava-version.maj:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+/* Mises à jour d'Ava (2026-12-21) : avis à l'administrateur, au-dessus du drapeau (en haut sur cellulaire) */
+#ava-maj.ava-pop { left: auto; right: 18px; bottom: 120px; width: 330px; z-index: 66; }
+#ava-maj h4 { padding-right: 30px; }
+#ava-maj p { margin: 0 0 10px; }
+#ava-maj p b { color: var(--text); }
+#ava-maj small { display: block; margin-top: 10px; font-size: 11.5px; color: var(--text-faint); }
+#ava-maj .ava-maj-x { position: absolute; top: 12px; right: 12px; width: 30px; height: 30px; border: 0; border-radius: 50%; background: transparent;
+  color: var(--text-faint); font-size: 19px; line-height: 1; cursor: pointer; }
+#ava-maj .ava-maj-x:hover { background: var(--surface-2); color: var(--text); }
+#ava-maj .ava-maj-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+/* la règle générale « [role=dialog] > div » (verre et contour) ne s'applique pas à la rangée de boutons */
+html.ava-ui #ava-maj > .ava-maj-row { background: none !important; border: 0 !important; box-shadow: none !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
+#ava-maj .ava-maj-row > * { border: 1px solid var(--line); border-radius: 99px; padding: 8px 16px; font: inherit; font-size: 13px; font-weight: 700;
+  cursor: pointer; background: transparent; color: var(--text); text-decoration: none; }
+#ava-maj .ava-maj-row > .prim { border-color: transparent; background: var(--accent); color: var(--on-accent); }
+#ava-maj .ava-maj-row > *:disabled { opacity: .6; cursor: default; }
+#ava-maj :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+html.ava-auth #ava-maj { display: none !important; }
+@media (max-width: 767px), (max-height: 500px) and (pointer: coarse) {
+  #ava-maj.ava-pop { right: 50%; transform: translateX(50%); bottom: auto; top: calc(64px + env(safe-area-inset-top)); width: min(92vw, 360px); }
+}
 #ava-drawer .dr-ver { margin: 14px 4px 4px; font-size: 11.5px; font-weight: 600; color: var(--text-faint); text-align: center; }
