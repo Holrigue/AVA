@@ -328,7 +328,16 @@
       description: text, contexte: `Version d'Ava : ${AVA_VERSION}\nType : ${REPORT_KINDS[kind] || kind}\nPage : ${ctx.page}\nÉcran : ${ctx.screen}, thème ${ctx.theme}\nLangue : ${ctx.lang}` });
     return AVA_DEPOT + '/issues/new?' + q.toString();
   }
+  // Mention discrète de la version (2026-12-20) : ordinateur, coin inférieur droit ; cellulaire, au bas du Menu
+  const AVA_VERSION_TXT = () => `Version préliminaire · v${AVA_VERSION}`;
+  function buildVersion() {
+    if (document.getElementById('ava-version') || !document.body) return;
+    const v = document.createElement('div'); v.id = 'ava-version'; v.textContent = AVA_VERSION_TXT();
+    v.title = 'Ava est encore en développement : signale un problème ou une idée avec le drapeau.';
+    document.body.appendChild(v);
+  }
   function buildReport() {
+    buildVersion();
     if (document.getElementById('ava-report-btn') || !document.body) return;
     const b = document.createElement('button');
     b.id = 'ava-report-btn'; b.type = 'button'; b.setAttribute('aria-label', 'Signaler ou suggérer'); b.setAttribute('aria-expanded', 'false');
@@ -565,6 +574,7 @@
   }
   // Réglages : une section « Ava » (Modèles, Bases de connaissances, État du PC) sous les sections d'Open WebUI
   const SET_LINKS = [
+    { href: '/?ava=visite', icon: 'compass', label: 'Visite guidée', who: 'all' },
     { href: '/settings/personalization', icon: 'book', label: 'Mes souvenirs', who: 'mem' },
     { href: '/?ava=importer', icon: 'download', label: 'Importer mes souvenirs', who: 'import' },
     { href: '/workspace/models', icon: 'sparkle', label: 'Modèles', who: 'admin' },
@@ -575,7 +585,7 @@
     const first = location.pathname.startsWith('/settings') && document.querySelector('[role="tablist"][aria-label] > button[role="tab"]');
     if (!first || !me) { if (old && !first) old.remove(); return; }
     const tabs = first.closest('.tabs'), admin = me.role === 'admin';
-    const links = SET_LINKS.filter((x) => x.who === 'admin' ? admin : x.who === 'import' ? canImport() : x.who === 'mem' ? canMem() : admin || canKb());
+    const links = SET_LINKS.filter((x) => x.who === 'admin' ? admin : x.who === 'import' ? canImport() : x.who === 'mem' ? canMem() : x.who === 'all' ? true : admin || canKb());
     if (!tabs || !links.length || (old && old.parentElement === tabs && old.dataset.n === String(links.length))) return;
     if (old) old.remove();
     const off = [...tabs.querySelectorAll('button[role="tab"][aria-selected="false"]')][0] || first;
@@ -709,6 +719,116 @@
   }
 
 
+
+  // ---------- Visite guidée (première utilisation) : Ava montre ses fonctions une à une, avec des mots adaptés à l'âge ----------
+  // Une fois par compte et par appareil (ava-visite-vue:<id>) ; à revoir avec /?ava=visite (Paramètres → Ava, ou Menu → Outils).
+  // Les tests posent ava-visite-off pour ne pas être gênés. Aucune donnée n'est envoyée.
+  const TOUR_SEEN = () => 'ava-visite-vue:' + (me && me.id);
+  let tourState = null, tourForced = null;
+  const tourVisible = (el) => { if (!el) return false; const r = el.getBoundingClientRect(); const cs = getComputedStyle(el);
+    return r.width > 4 && r.height > 4 && cs.visibility !== 'hidden' && cs.display !== 'none' && +cs.opacity > 0.05 && r.bottom > 0 && r.top < innerHeight; };
+  const tourFind = (sels) => { for (const s of [].concat(sels || [])) { for (const el of document.querySelectorAll(s)) if (tourVisible(el)) return el; } return null; };
+  const MENU_SELS = ['#sidebar-toggle-button', '#ava-mnav'];
+  function tourSteps(p, admin) {
+    const kid = p === 'enfant', teen = p === 'ado', m = isMobile();
+    const prenom = me && me.name ? esc(me.name.split(' ')[0]) : '';
+    const viaMenu = (where) => m ? ` Sur cellulaire, tu le trouves en touchant <b>Menu</b>${where ? ', ' + where : ''}.` : '';
+    const s = [];
+    s.push({ title: kid ? `Salut${prenom ? ' ' + prenom : ''} ! Moi, c'est Ava.` : `Bienvenue dans Ava${prenom ? ', ' + prenom : ''} !`,
+      text: kid ? 'Je suis l\'IA de ta maison. Je vais te montrer comment je fonctionne. C\'est facile, promis !'
+        : teen ? 'Ava, c\'est ton IA, qui tourne ici, à la maison. Petit tour d\'une minute pour tout voir ?'
+        : 'Ava est ton IA privée : tes conversations restent à la maison. Voici l\'essentiel, en une minute.',
+      next: kid ? 'On y va !' : 'C\'est parti' });
+    s.push({ target: ['#chat-input'], up: 'form, .rounded-3xl', title: kid ? 'Ici, tu écris ta question' : 'Pose ta question ici',
+      text: kid ? 'Écris ce que tu veux savoir, puis touche la flèche pour l\'envoyer. Le micro 🎤 permet aussi de parler au lieu d\'écrire.'
+        : 'Écris ta question, puis appuie sur Entrée ou sur la flèche. Tu peux aussi dicter avec le micro.' });
+    s.push({ target: ['#ava-hello .ava-modes'], title: kid ? 'Choisis comment jaser avec moi' : 'Quatre façons de discuter',
+      text: '<ul class="t-list">' +
+        `<li><b>Ava</b> : ${kid ? 'pour poser des questions et apprendre.' : 'pour tout : questions, idées, rédaction, résumés.'}</li>` +
+        `<li><b>Web</b> : ${kid ? 'pour chercher sur Internet, avec un filtre pour les enfants.' : teen ? 'un moteur de recherche privé ; Ava résume les résultats et t\'aide à juger les sources.' : 'un moteur de recherche privé ; « Ava résume » les résultats avec les sources.'}</li>` +
+        `<li><b>Code</b> : ${kid ? 'pour créer des jeux et des histoires. Ava t\'explique ce qu\'elle fait.' : 'pour programmer ; « Ava t\'explique » ce qu\'elle a fait, en mots simples.'}</li>` +
+        (canTravail() ? '<li><b>Travail</b> : un espace à part, avec sa propre mémoire.</li>' : '') + '</ul>' });
+    s.push({ target: m ? MENU_SELS : ['#ava-rail a.item[href="/?ava=notes"]'], title: 'Tes notes',
+      text: (kid ? 'Note tes idées, tes listes et tes devoirs. Pour un devoir, Ava t\'aide à comprendre, mais c\'est toi qui le fais !'
+        : teen ? 'Listes, idées, devoirs. Pour un devoir, Ava t\'aide à comprendre sans faire l\'exercice à ta place.'
+        : 'Un carnet de notes : listes, idées, mise en page. Ava peut les organiser sans changer un mot de ce que tu as écrit.') + viaMenu('puis <b>Notes</b>') });
+    s.push({ target: m ? MENU_SELS : ['#ava-recent-btn'], title: kid ? 'Retrouve tes conversations' : 'Tes conversations',
+      text: (kid ? 'Toutes tes discussions avec Ava sont gardées ici. Tu peux en reprendre une quand tu veux.'
+        : 'Reprends une conversation, retrouve-la par un mot, archive-la ou supprime-la.') + viaMenu('section <b>Conversations</b>') });
+    s.push({ target: m ? MENU_SELS : ['#ava-tools-btn'], title: 'Autodéfense numérique',
+      text: (kid ? 'Des fiches pour être prudent sur Internet : les mots de passe, les inconnus, les arnaques.'
+        : 'Des fiches claires pour te protéger en ligne : arnaques, mots de passe, vie privée, réseaux sociaux. Avec « Demander à Ava » pour en discuter.') + viaMenu('section <b>Outils</b>') });
+    if (kid || teen) s.push({ title: kid ? 'Si quelque chose ne va pas' : 'Ta sécurité d\'abord',
+      text: kid ? 'Si quelque chose te fait peur ou te rend mal à l\'aise, parles-en tout de suite à un adulte de confiance. Et en ligne, ne donne jamais ton nom complet, ton adresse, ton école ni de photos de toi.'
+        : 'Si ça ne va pas, parles-en à un adulte de confiance, ou appelle Tel-jeunes au 1 800 263-2266. En ligne, garde pour toi ton adresse, tes photos et tes mots de passe.' });
+    if (admin) s.push({ target: m ? MENU_SELS : ['#ava-family-btn'], title: 'Ma famille',
+      text: 'Tu es l\'administrateur : ajoute les membres de ta famille et choisis leur rôle (Co-parent, Famille, Ado ou Enfant). Ava s\'adapte à l\'âge de chacun.' + viaMenu('section <b>Gestion</b>') });
+    s.push({ target: m ? MENU_SELS : ['#ava-report-btn'], title: kid ? 'Le drapeau : dis-nous tout !' : 'Un problème ? Une idée ?',
+      text: kid ? 'Touche le drapeau, écris ce que tu as remarqué, puis touche « Envoyer ». C\'est envoyé à ton parent. Seul ce que tu écris est envoyé, jamais ta conversation.' + viaMenu('puis le drapeau')
+        : 'Touche le drapeau, choisis Problème, Suggestion ou Observation, écris quelques mots, puis « Envoyer ». C\'est transmis à la personne qui gère ton Ava, sans ta conversation.' + viaMenu('puis le drapeau') +
+          (teen ? '' : '<span class="t-gh"><b>Pour aider l\'équipe d\'Ava :</b> après l\'envoi, touche « Publier aussi sur GitHub ». Le message est déjà écrit ; il faut un compte GitHub (gratuit). C\'est public : relis-le et retire tout ce qui est personnel avant de le publier.</span>') });
+    s.push({ title: kid ? 'Bravo, tu sais tout !' : 'C\'est tout !',
+      text: (kid ? 'Maintenant, pose-moi ta première question. ' : 'À toi de jouer : pose ta première question. ') +
+        `Pour revoir cette visite : ${m ? '<b>Menu</b>, section <b>Outils</b>' : '<b>Paramètres</b>, section <b>Ava</b>'}, puis « Visite guidée ».`, next: 'Terminer' });
+    return s;
+  }
+  function tourPlace() {
+    if (!tourState) return;
+    const { root, steps, i } = tourState, st = steps[i], spot = root.querySelector('.t-spot'), card = root.querySelector('.t-card');
+    let el = st.target ? tourFind(st.target) : null;
+    if (el && st.up) el = el.closest(st.up) || el; // toute la boîte (ex. la zone de texte avec ses boutons), pas seulement le champ
+    root.classList.toggle('free', !el);
+    if (!el) { spot.style.cssText = ''; card.style.cssText = ''; return; }
+    const r = el.getBoundingClientRect(), pad = 8;
+    spot.style.cssText = `left:${r.left - pad}px;top:${r.top - pad}px;width:${r.width + pad * 2}px;height:${r.height + pad * 2}px`;
+    const cw = card.offsetWidth, ch = card.offsetHeight, gap = 16, W = innerWidth, H = innerHeight;
+    let x, y;
+    if (isMobile()) { x = (W - cw) / 2; y = r.top + r.height / 2 < H / 2 ? Math.min(H - ch - 12, r.bottom + pad + gap) : Math.max(12, r.top - pad - gap - ch); }
+    else if (r.right + pad + gap + cw < W - 12) { x = r.right + pad + gap; y = Math.min(Math.max(12, r.top + r.height / 2 - ch / 2), H - ch - 12); }
+    else if (r.bottom + pad + gap + ch < H - 12) { x = Math.min(Math.max(12, r.left + r.width / 2 - cw / 2), W - cw - 12); y = r.bottom + pad + gap; }
+    else { x = Math.min(Math.max(12, r.left + r.width / 2 - cw / 2), W - cw - 12); y = Math.max(12, r.top - pad - gap - ch); }
+    card.style.cssText = `left:${Math.round(x)}px;top:${Math.round(y)}px`;
+  }
+  function tourShow(i) {
+    const { root, steps } = tourState; tourState.i = i; const st = steps[i], last = i === steps.length - 1;
+    root.querySelector('.t-card').innerHTML =
+      `<span class="t-kick">Visite guidée · ${i + 1} sur ${steps.length}</span><h3 id="ava-tour-t">${st.title}</h3><div class="t-text">${st.text}</div>` +
+      `<div class="t-dots" aria-hidden="true">${steps.map((_, k) => `<i class="${k === i ? 'on' : k < i ? 'done' : ''}"></i>`).join('')}</div>` +
+      `<div class="t-btns">${last ? '' : `<button type="button" class="t-skip" data-t="skip">${isMobile() ? 'Passer' : 'Passer la visite'}</button>`}<span></span>` +
+      `${i ? '<button type="button" class="t-prev" data-t="prev">Précédent</button>' : ''}<button type="button" class="t-next" data-t="next">${st.next || (last ? 'Terminer' : 'Suivant')}</button></div>`;
+    tourPlace(); root.querySelector('.t-next').focus({ preventScroll: true });
+  }
+  function tourEnd() {
+    if (!tourState) return; set(TOUR_SEEN(), new Date().toISOString());
+    clearInterval(tourState.timer); removeEventListener('resize', tourPlace); removeEventListener('keydown', tourKey, true);
+    tourState.root.remove(); tourState = null; document.querySelector('#chat-input')?.focus?.();
+  }
+  function tourKey(e) {
+    if (!tourState) return;
+    if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); tourEnd(); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); tourState.i < tourState.steps.length - 1 ? tourShow(tourState.i + 1) : tourEnd(); }
+    else if (e.key === 'ArrowLeft' && tourState.i) { e.preventDefault(); tourShow(tourState.i - 1); }
+  }
+  async function startTour(force) {
+    if (tourState || !me || !me.id || doc.classList.contains('ava-auth')) return;
+    if (!force && (get(TOUR_SEEN()) || get('ava-visite-off') || location.pathname !== '/' || /[?&]ava=/.test(location.search) || document.getElementById('ava-welcome'))) return;
+    tourState = { starting: true };
+    await exLoadProfil();
+    if (doc.classList.contains('ava-drawer-open')) closeDrawer?.();
+    const root = document.createElement('div'); root.id = 'ava-tour'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-labelledby', 'ava-tour-t');
+    root.innerHTML = '<div class="t-shade"></div><div class="t-spot" aria-hidden="true"></div><div class="t-card" aria-live="polite"></div>';
+    document.body.appendChild(root);
+    tourState = { root, steps: tourSteps(exProfil || 'ado', me.role === 'admin'), i: 0, timer: setInterval(tourPlace, 400) };
+    root.addEventListener('click', (e) => { const b = e.target.closest('[data-t]'); if (!b) return; const a = b.dataset.t;
+      if (a === 'skip') tourEnd(); else if (a === 'prev') tourShow(tourState.i - 1); else if (tourState.i < tourState.steps.length - 1) tourShow(tourState.i + 1); else tourEnd(); });
+    addEventListener('resize', tourPlace); addEventListener('keydown', tourKey, true); // fenêtre, phase de capture : avant Open WebUI
+    tourShow(0);
+  }
+  function tourCheck() {
+    if (/[?&]ava=visite\b/.test(location.search)) { history.replaceState(history.state, '', '/');
+      if (!tourForced) tourForced = setTimeout(() => { tourForced = null; startTour(true); }, 1200); return; }
+    if (!tourState && me && location.pathname === '/' && document.querySelector('#ava-hello .ava-modes')) setTimeout(() => startTour(false), 900);
+  }
 
   // ---------- Description secrète (œuf de Pâques) : taper « ava » hors d'un champ, triple-clic dans le vide du rail, ou #ava ----------
   const AVA_DEF = `<div class="card"><p class="mot">ava</p><p class="nat">adverbe / déterminant · adaptation inspirée du scots</p>
@@ -877,6 +997,7 @@
   const DR_TOOLS = [
     { act: 'tools', icon: 'shield', label: 'Autodéfense numérique' },
     { href: '/?ava=notes', icon: 'note', label: 'Notes', match: (u) => isNotesUrl(u) },
+    { href: '/?ava=visite', icon: 'compass', label: 'Visite guidée' },
     { href: '/workspace/knowledge', icon: 'book', label: 'Mes documents', who: 'kb' },
   ];
   const DR_ADMIN = [
@@ -967,6 +1088,7 @@
           : `<button type="button" class="dr-row dr-addp">${svg('plus')}<span class="dr-l">Nouveau projet</span></button>`) : '') +
       `<div class="dr-sec">Outils</div>${tools.map((x) => drRow(x, cur)).join('')}` +
       (adm.length ? `<div class="dr-sec">Gestion <span class="dr-tag">Parent</span></div>${adm.map((x) => drRow(x, cur)).join('')}` : '') +
+      `<div class="dr-ver">${AVA_VERSION_TXT()}</div>` +
       `<div class="dr-me"><button type="button" class="dr-who" data-act="account"><span class="dr-av">${esc(initials(me && me.name))}</span>` +
         `<span class="dr-id"><b>${esc((me && me.name) || 'Mon compte')}</b><small>${esc(roleLabel()) || 'Mon compte'}</small></span></button>` +
         `<span class="dr-acts"><button type="button" data-act="theme" aria-label="Thème clair ou sombre">${svg(isDark() ? 'sun' : 'moon')}</button>` +
@@ -1230,15 +1352,22 @@
     if (me && me.role === 'admin' && ['enfant', 'ado', 'adulte'].includes(get('ava-explique-profil'))) return get('ava-explique-profil'); // essais de l'admin
     return exProfil || 'adulte';
   }
-  async function exLoadProfil() {
-    if (exProfil || exProfilLoading || !get('token')) return;
+  // Une seule requête à la fois : les appels simultanés attendent la même réponse (sinon la visite guidée lisait un profil vide
+  // et montrait la version adulte à un enfant, 2026-12-20). En cas d'échec, le profil reste inconnu et on réessaiera.
+  let exProfilP = null;
+  function exLoadProfil() {
+    if (exProfil || !get('token')) return Promise.resolve();
+    if (exProfilP) return exProfilP;
     exProfilLoading = true;
-    try {
-      const r = await fetch('/api/v1/users/groups', { headers: { Authorization: 'Bearer ' + get('token') } });
-      const names = r.ok ? (await r.json()).map((g) => g.name) : [];
-      exGroups = names; exProfil = names.includes('Enfants') ? 'enfant' : names.includes('Ados') ? 'ado' : 'adulte';
-    } catch (e) { exProfil = 'adulte'; }
-    exProfilLoading = false;
+    exProfilP = (async () => {
+      try {
+        const r = await fetch('/api/v1/users/groups', { headers: { Authorization: 'Bearer ' + get('token') } });
+        if (r.ok) { const names = (await r.json()).map((g) => g.name);
+          exGroups = names; exProfil = names.includes('Enfants') ? 'enfant' : names.includes('Ados') ? 'ado' : 'adulte'; }
+      } catch (e) {}
+      exProfilLoading = false; exProfilP = null;
+    })();
+    return exProfilP;
   }
   const exStrip = (s) => String(s || '').replace(/<details[^>]*type="reasoning"[\s\S]*?<\/details>/g, '').replace(/<think>[\s\S]*?<\/think>/g, '').trim();
   const exIsTech = (txt) => /```|`[^`]+`/.test(txt) || ((txt.match(EX_TECH) || []).length >= 2);
@@ -1585,7 +1714,7 @@
   I.lock = '<path d="M12 3 5 6v5c0 4.5 3 8.3 7 9.5 4-1.2 7-5 7-9.5V6z"/><path d="m9 12 2 2 4-4"/>';
   let sr = null;
   const isSearchUrl = (u) => u.pathname === '/' && u.searchParams.get('ava') === 'recherche';
-  // Filtre de recherche (2026-12-18) : un adulte choisit (0 aucun, 1 modéré, 2 strict), mémorisé sur cet appareil. Enfants et ados : le relais impose strict.
+  // Filtre de recherche : adultes et ados choisissent (0 aucun, 1 modéré, 2 strict ; modéré par défaut), mémorisé sur cet appareil. Enfants : le relais impose strict.
   const SR_SAFE = [['1', 'modéré'], ['2', 'strict'], ['0', 'désactivé']];
   const srSafe = () => { const v = get('ava-sr-safe'); return v === '0' ? 0 : v === '2' ? 2 : 1; }; // attention : Number(null) vaut 0 (aucun filtre) : on compare le texte
   async function srFetch(q, cat, page, time) {
@@ -1651,8 +1780,8 @@
   function srRender() {
     const el = document.getElementById('ava-search'); if (!el || !sr) return;
     const kid = (sr.data && sr.data.profil === 'enfant') || exProfil === 'enfant';
-    const adulte = !!sr.data && sr.data.profil === 'adulte';
-    const safe = sr.data ? (sr.data.profil === 'enfant' ? 'Recherche protégée (enfant)' : sr.data.profil === 'ado' ? 'Filtre adulte : strict (ado)' : '') : '';
+    const adulte = !!sr.data && (sr.data.profil === 'adulte' || sr.data.profil === 'ado'); // filtre réglable : adultes et ados (2026-12-20)
+    const safe = sr.data ? (sr.data.profil === 'enfant' ? 'Recherche protégée (enfant)' : '') : '';
     const safeSel = adulte ? `<label class="sr-badge safe sr-safe${srSafe() === 0 ? ' off' : ''}" title="Filtre du contenu pour adultes (mémorisé sur cet appareil)">Filtre adulte :<select aria-label="Filtre du contenu pour adultes">${SR_SAFE.map(([v, l]) => `<option value="${v}"${String(srSafe()) === v ? ' selected' : ''}>${l}</option>`).join('')}</select></label>` : '';
     const brand = `<div class="sr-brand">${avaLogo('sr-logo')}<small>Recherche</small></div>`;
     const box = `<form class="sr-box" role="search">${svg('search')}<input name="q" value="${srEsc(sr.q)}" placeholder="Rechercher sur le Web" aria-label="Rechercher sur le Web" autocomplete="off" enterkeyhint="search">` +
@@ -2493,6 +2622,7 @@
   const tick = () => { if (t) return; t = setTimeout(() => {
     t = null; buildRail(); buildDrawer(); buildReport(); markActive(); stripOwuiName(); syncSidebarState(); syncMenuButton(); clearBackdrops(); fixSidebar(); syncUser(); homeRecent(); homeHello(); authLogo(); workspaceHint(); avaExplique(); avaWork(); placeGuide(); settingsLinks(); syncSbMini(); fixTexts(); settingsFamily(); tidyUserMenu(); fixContinue(); tabsMenu(); allowZoom(); preheat(); searchPage(); notesPage();
     if (location.hash === '#ava') openAvaDef();
+    tourCheck();
     if (location.hash === '#famille') { if (!document.getElementById('ava-family')?.classList.contains('show')) openFamily(); } else closeFamily();
     if (!location.hash.startsWith('#outils')) closeTools(); else if (!document.getElementById('ava-tools')?.classList.contains('show')) openTools();
     if (location.pathname !== lastPath) { lastPath = location.pathname; loadChats(true); if (sidebarOpen()) toggleSidebar(); } // R6

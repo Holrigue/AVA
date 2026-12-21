@@ -43,7 +43,7 @@ def context(b, slug, mobile=False, video=None, extra=None):
     if mobile:
         opts["device_scale_factor"] = 2
     ctx = b.new_context(**opts, locale="fr-CA", color_scheme="dark")
-    store = {"token": h.token(slug), "theme": "dark", "locale": "fr-CA", **(extra or {})}
+    store = {"token": h.token(slug), "theme": "dark", "locale": "fr-CA", "ava-visite-off": "1", **(extra or {})}
     ctx.add_init_script("(() => { const s = %s; for (const k in s) localStorage.setItem(k, s[k]); })()" % json.dumps(store))
     return ctx
 

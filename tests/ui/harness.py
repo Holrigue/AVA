@@ -32,7 +32,8 @@ def token(slug):
 def new_page(browser, slug, mobile=False, extra_storage=None):
     """Page connectée au compte de test (jeton déposé dans localStorage avant le chargement d'Open WebUI)."""
     ctx = browser.new_context(**(MOBILE if mobile else DESKTOP), locale="fr-CA", color_scheme="dark")
-    store = {"token": token(slug), "theme": "dark", "locale": "fr-CA", **(extra_storage or {})}
+    # ava-visite-off : la visite guidée de première utilisation ne gêne pas les tests (test_visite.py la teste à part)
+    store = {"token": token(slug), "theme": "dark", "locale": "fr-CA", "ava-visite-off": "1", **(extra_storage or {})}
     ctx.add_init_script("(() => { const s = %s; for (const k in s) localStorage.setItem(k, s[k]); })()" % json.dumps(store))
     page = ctx.new_page()
     page.on("console", lambda m: m.type == "error" and print("   [console]", m.text[:200]))

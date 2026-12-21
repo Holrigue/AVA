@@ -954,6 +954,8 @@ html.ava-ui #chat-input .is-editor-empty:first-child::before, html.ava-ui #chat-
 .sr-box { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; height: 50px; padding: 0 7px 0 18px; border-radius: 99px; margin: 0;
   background: var(--glass); border: 1px solid var(--glass-edge); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); box-shadow: 0 10px 30px -18px rgba(0,0,0,.5); color: var(--text-dim); }
 .sr-box input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--text); font: 600 16px "Manrope", system-ui, sans-serif; }
+/* 2026-12-20 : pas d'encadré blanc au clic dans la barre de recherche, seul le curseur de texte reste */
+html.ava-ui .sr-box input:focus, html.ava-ui .sr-box input:focus-visible { outline: none !important; box-shadow: none !important; }
 .sr-box .sr-go { width: 38px; height: 38px; border-radius: 50%; border: 0; background: var(--accent); color: var(--on-accent) !important; display: grid; place-items: center; cursor: pointer; flex-shrink: 0; }
 .sr-box .sr-x { border: 0; background: transparent; color: var(--text-faint) !important; cursor: pointer; display: grid; place-items: center; width: 34px; height: 34px; }
 .sr-menu { display: none; width: 42px; height: 42px; border-radius: 12px; border: 0; background: var(--accent); color: var(--on-accent) !important; place-items: center; flex-shrink: 0; }
@@ -1306,3 +1308,62 @@ html.ava-ui div.absolute:has(> button.hover-reveal:is([aria-label="Retirer le fi
   border: 1px solid var(--ava-lemon, #FFF238); color: inherit; text-decoration: none; font-weight: 600; }
 #ava-report .ava-report-gh a:hover, #ava-report .ava-report-gh a:focus-visible { background: var(--ava-lemon, #FFF238); color: #202918; }
 #ava-report .ava-report-gh small { opacity: .75; line-height: 1.4; }
+
+/* 2026-12-20 : visite guidée (première utilisation), adaptée à l'âge */
+#ava-tour { position: fixed; inset: 0; z-index: 2147483000; font-family: inherit; }
+/* La règle générale « [role=dialog] > div » (verre flouté) masquait toute la page et bouchait la mise en lumière : on l'annule ici */
+html.ava-ui #ava-tour > .t-shade, html.ava-ui #ava-tour > .t-spot { background: transparent !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+html.ava-ui #ava-tour > .t-shade { border: 0 !important; box-shadow: none !important; }
+html.ava-ui #ava-tour > .t-spot { border: 3px solid var(--accent) !important; box-shadow: 0 0 0 9999px rgba(8, 10, 6, .6), 0 0 26px 6px rgba(255, 242, 56, .45) !important; }
+html.ava-ui #ava-tour > .t-card { background: var(--panel) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+  border: 1px solid rgba(223, 233, 196, .16) !important; box-shadow: 0 18px 50px rgba(0, 0, 0, .45) !important; }
+html.ava-ui #ava-tour.free > .t-shade { background: rgba(8, 10, 6, .66) !important; -webkit-backdrop-filter: blur(2px) !important; backdrop-filter: blur(2px) !important; }
+#ava-tour .t-shade { position: absolute; inset: 0; background: transparent; }
+#ava-tour.free .t-shade { background: rgba(8, 10, 6, .66); backdrop-filter: blur(2px); }
+#ava-tour .t-spot { position: fixed; border-radius: 18px; border: 3px solid var(--accent); box-shadow: 0 0 0 9999px rgba(8, 10, 6, .6), 0 0 26px 6px rgba(255, 242, 56, .45);
+  pointer-events: none; transition: left .25s ease, top .25s ease, width .25s ease, height .25s ease; }
+#ava-tour .t-spot::after { content: ''; position: absolute; inset: -9px; border-radius: 24px; border: 2px solid var(--accent); opacity: 0; animation: ava-tour-pulse 1.8s ease-out infinite; }
+@keyframes ava-tour-pulse { 0% { opacity: .9; transform: scale(.97); } 100% { opacity: 0; transform: scale(1.06); } }
+#ava-tour.free .t-spot { display: none; }
+#ava-tour .t-card { position: fixed; width: min(380px, calc(100vw - 24px)); background: var(--panel); color: var(--on-panel); border: 1px solid rgba(223, 233, 196, .16);
+  border-radius: 20px; padding: 20px 20px 16px; box-shadow: 0 18px 50px rgba(0, 0, 0, .45); transition: left .25s ease, top .25s ease; }
+#ava-tour.free .t-card { left: 50% !important; top: 50% !important; transform: translate(-50%, -50%); width: min(440px, calc(100vw - 24px)); }
+#ava-tour .t-kick { display: block; font-size: 12px; letter-spacing: .04em; text-transform: uppercase; color: var(--accent); font-weight: 700; margin-bottom: 6px; }
+#ava-tour h3 { margin: 0 0 8px; font-size: 20px; line-height: 1.25; color: var(--on-panel); }
+#ava-tour .t-text { font-size: 15px; line-height: 1.5; color: var(--on-panel); }
+#ava-tour .t-text b { color: var(--on-panel); }
+#ava-tour .t-list { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 6px; }
+#ava-tour .t-gh { display: block; margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: var(--panel-2); font-size: 14px; }
+#ava-tour .t-dots { display: flex; gap: 6px; margin: 14px 0 12px; }
+#ava-tour .t-dots i { width: 8px; height: 8px; border-radius: 50%; background: rgba(223, 233, 196, .25); }
+#ava-tour .t-dots i.done { background: rgba(255, 242, 56, .5); }
+#ava-tour .t-dots i.on { background: var(--accent); width: 22px; border-radius: 8px; }
+#ava-tour .t-btns { display: flex; align-items: center; gap: 8px; }
+#ava-tour .t-btns > span { flex: 1; }
+#ava-tour .t-btns button { min-height: 40px; border-radius: 999px; padding: 0 16px; font: inherit; font-size: 14.5px; font-weight: 600; cursor: pointer; border: 1px solid transparent; }
+#ava-tour .t-skip { background: none; color: var(--on-panel-dim); padding: 0 6px !important; }
+#ava-tour .t-skip:hover { color: var(--on-panel); text-decoration: underline; }
+#ava-tour .t-prev { background: none; color: var(--on-panel); border-color: rgba(223, 233, 196, .25) !important; }
+#ava-tour .t-next { background: var(--accent); color: var(--on-accent); font-weight: 700 !important; }
+#ava-tour button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { #ava-tour .t-spot, #ava-tour .t-card { transition: none; } #ava-tour .t-spot::after { animation: none; opacity: .6; } }
+
+/* 2026-12-20 : sur les pages Notes et Recherche (z 55), le tiroir « Conversations récentes » passait DESSOUS (z 50) et les textes se mêlaient.
+   Il passe maintenant devant, avec un verre plus opaque. */
+html:is(.ava-search-on, .ava-notes-on).ava-ui #sidebar { z-index: 60 !important; background: var(--glass-strong) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(1.2); backdrop-filter: blur(22px) saturate(1.2); }
+/* Visite guidée, cellulaire : boutons sur une seule ligne */
+#ava-tour .t-btns button { white-space: nowrap; }
+@media (max-width: 480px) { #ava-tour .t-btns { gap: 6px; } #ava-tour .t-btns button { padding: 0 13px; font-size: 14px; } #ava-tour .t-skip { padding: 0 2px !important; } }
+/* 2026-12-20 : cellulaire, la pastille « Menu » dépassait derrière la Boîte à outils */
+html:has(#ava-tools.show) #ava-mnav { visibility: hidden; }
+/* 2026-12-20 : le bouton « ! » du guide est toujours jaune, pour attirer l'attention (thème clair : pastille jaune, le jaune seul y serait peu lisible) */
+#ava-guide-btn { color: var(--accent); opacity: 1; }
+html:not(.dark) #ava-guide-btn { background: var(--accent); color: var(--on-accent); border-radius: 50%; }
+#ava-guide-btn:hover { filter: brightness(1.12); }
+/* 2026-12-20 : « Version préliminaire · vX.Y.Z », écrit discrètement (ordinateur : coin inférieur droit ; cellulaire : au bas du Menu) */
+#ava-version { position: fixed; right: 18px; bottom: 12px; z-index: 64; font-size: 11px; font-weight: 600; letter-spacing: .02em;
+  color: var(--text-faint); opacity: .7; white-space: nowrap; user-select: none; }
+html.ava-auth #ava-version { display: none; }
+@media (max-width: 767px), (max-height: 500px) and (pointer: coarse) { #ava-version { display: none; } }
+#ava-drawer .dr-ver { margin: 14px 4px 4px; font-size: 11.5px; font-weight: 600; color: var(--text-faint); text-align: center; }

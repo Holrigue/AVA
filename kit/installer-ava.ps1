@@ -111,6 +111,7 @@ if (-not $prenom) { $prenom = 'son utilisateur' }
 New-Item -ItemType Directory -Force $dest | Out-Null
 Copy-Item (Join-Path $kit 'docker-compose.yml') $dest -Force
 Copy-Item (Join-Path $kit 'ui') $dest -Recurse -Force
+if (Test-Path (Join-Path $kit 'ava.ico')) { Copy-Item (Join-Path $kit 'ava.ico') $dest -Force }
 $mf = (Get-Content (Join-Path $kit 'Modelfile.ava.template') -Raw -Encoding UTF8).Replace('{{MODEL}}', $model).Replace('{{CTX}}', "$ctx").Replace('{{PRENOM}}', $prenom.Trim())
 [IO.File]::WriteAllText((Join-Path $dest 'Modelfile.ava'), $mf, (New-Object Text.UTF8Encoding $false))
 Say "  Dossier d'Ava : $dest" 'Green'
@@ -133,7 +134,9 @@ if (-not $ok) { Stop-Kit "L'interface ne répond pas encore. Attends quelques mi
 
 # Icône sur le Bureau
 $lnk = Join-Path ([Environment]::GetFolderPath('Desktop')) 'Ava.url'
-Set-Content $lnk -Value "[InternetShortcut]`r`nURL=$url/`r`n" -Encoding ASCII
+$ico = Join-Path $dest 'ava.ico'
+$icoLines = if (Test-Path $ico) { "IconFile=$ico`r`nIconIndex=0`r`n" } else { '' }
+Set-Content $lnk -Value "[InternetShortcut]`r`nURL=$url/`r`n$icoLines" -Encoding Default
 
 Say ''
 Say '  ✔ Ava est installée !' 'Green'

@@ -1,6 +1,6 @@
 """
 title: Ava – Recherche
-description: Relais privé vers SearXNG pour la page « Recherche » d'Ava (moteur de recherche). Reçoit une requête en JSON, renvoie les résultats en JSON. Filtre selon l'âge : strict pour les enfants et les ados, modéré pour les adultes. Les vignettes d'images sont téléchargées ici (le navigateur ne contacte pas les sites). Aucun modèle d'IA n'est utilisé ; rien n'est enregistré.
+description: Relais privé vers SearXNG pour la page « Recherche » d'Ava (moteur de recherche). Reçoit une requête en JSON, renvoie les résultats en JSON. Filtre selon l'âge : toujours strict pour les enfants ; modéré par défaut et réglable (strict ou désactivé) pour les ados et les adultes. Les vignettes d'images sont téléchargées ici (le navigateur ne contacte pas les sites). Aucun modèle d'IA n'est utilisé ; rien n'est enregistré.
 author: Ava (Claude, 2026-12-17)
 version: 1.0
 """
@@ -180,9 +180,10 @@ class Pipe:
         cat = req.get("cat") if req.get("cat") in CATS else "general"
         if profil == "enfant" and cat == "videos":
             cat = "general"
-        # Filtre : réglable par un adulte (0 aucun, 1 modéré, 2 strict ; modéré par défaut). Enfants et ados : toujours strict (2026-12-18).
+        # Filtre : réglable (0 aucun, 1 modéré, 2 strict ; modéré par défaut) pour les adultes ET les ados (2026-12-20).
+        # Enfants : toujours strict.
         safe = 2
-        if profil == "adulte":
+        if profil in ("adulte", "ado"):
             safe = req.get("safe") if req.get("safe") in (0, 1, 2) else 1
         out = {"q": q, "cat": cat, "profil": profil, "safe": safe, "results": [], "suggestions": [], "infobox": None, "answers": []}
         if not q:

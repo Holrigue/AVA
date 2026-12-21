@@ -2,8 +2,8 @@
   <img src="branding/ava-logo-336.webp" alt="Ava" width="168">
 </p>
 
-<p align="center"><b>Plateforme d'accompagnement numérique pour toute la famille, propulsée par votre propre IA : confidentielle, privée et locale.</b><br>
-<i>Votre IA. Vos règles. Votre maison.</i></p>
+<p align="center"><b>Plateforme d'accompagnement numérique pour toute la famille, propulsée par votre propre IA.</b><br>
+<i>Aucune télémétrie : confidentielle, privée et locale.</i></p>
 
 <p align="center">
   <a href="https://github.com/Holrigue/AVA/releases/latest/download/ava-kit.zip"><img src="docs/demo/bouton-telecharger.svg" alt="Télécharger Ava pour Windows" width="340"></a><br>
@@ -112,6 +112,61 @@ Un carnet de notes entre Keep et Docs : listes à cocher, épingles, couleurs, m
 
 <p align="center"><img src="docs/demo/notes.gif" alt="Écrire une note dans Notes d'Ava" width="860"></p>
 
+### Autodéfense numérique : la boîte à outils de la famille
+
+Une bibliothèque de **33 fiches originales**, en français québécois, pour se protéger en ligne **sans tout bloquer** : on accompagne plutôt que d'interdire. Chaque fiche va droit au but (l'essentiel, les signaux d'alerte, les bons gestes, quoi faire si c'est arrivé) et renvoie vers des ressources officielles du Québec et du Canada.
+
+<table><tr>
+<td align="center"><img src="docs/demo/autodefense.png" alt="Boîte à outils : autodéfense numérique" width="420"></td>
+<td align="center"><img src="docs/demo/autodefense-fiche.png" alt="Une fiche : hameçonnage, arnaques et fraudes" width="420"></td>
+</tr></table>
+
+- **Où la trouver** : l'icône du bouclier dans le rail de gauche ; sur cellulaire, **Menu**, section **Outils**.
+- **Pour qui** : un filtre en haut trie les fiches par public (Tout le monde, Parents, Ados et adultes).
+- **Demander à Ava** : une question libre (« ce courriel est-il une arnaque ? ») ou une des questions toutes prêtes de chaque fiche ouvre une conversation avec Ava sur le sujet.
+- **Gardez l'esprit critique** : les lois et procédures évoluent ; vérifiez sur le site officiel avant une démarche importante. Ava peut se tromper et ne remplace pas un professionnel.
+
+<details>
+<summary><b>Les 33 fiches</b> (cliquez pour les lire directement ici)</summary>
+
+| # | Fiche | Pour |
+|---|---|---|
+| 01 | [Faire une bonne recherche en ligne](autodefense/01-recherche-en-ligne.md) | Tout le monde |
+| 02 | [Évaluer une information : opinion, argument ou preuve scientifique](autodefense/02-evaluer-information.md) | Ados et adultes |
+| 03 | [Désinformation, hypertrucages et contenus générés par l'IA](autodefense/03-desinformation-ia.md) | Ados et adultes |
+| 04 | [Hameçonnage, arnaques et fraudes](autodefense/04-hameconnage-arnaques.md) | Tout le monde |
+| 05 | [Mots de passe, gestionnaire et double authentification](autodefense/05-mots-de-passe-2fa.md) | Tout le monde |
+| 06 | [Protéger le réseau de la maison](autodefense/06-reseau-maison.md) | Parents |
+| 07 | [Télés, assistants vocaux et objets connectés](autodefense/07-objets-connectes.md) | Parents |
+| 08 | [Fournisseur Internet, DNS et RPV : qui voit quoi](autodefense/08-fournisseur-dns-rpv.md) | Ados et adultes |
+| 09 | [Fuites de données : prévenir et réagir](autodefense/09-fuites-de-donnees.md) | Parents |
+| 10 | [Réseaux sociaux, photos et localisation](autodefense/10-reseaux-sociaux.md) | Ados et adultes |
+| 11 | [Les recoins du web à éviter, et pourquoi](autodefense/11-recoins-du-web.md) | Ados et adultes |
+| 12 | [Enfants et ados : accompagner selon l'âge](autodefense/12-enfants-ados.md) | Parents |
+| 13 | [Tes droits au Québec et au Canada](autodefense/13-droits-quebec-canada.md) | Parents |
+| 14 | [Bien utiliser l'intelligence artificielle](autodefense/14-bien-utiliser-ia.md) | Tout le monde |
+| 15 | [Qu'est-ce que Tor ? Pourquoi et comment l'utiliser de manière éthique](autodefense/15-tor.md) | Ados et adultes |
+| 16 | [Les ondes et les hertz : éléments importants et faillibles dans votre foyer](autodefense/16-ondes-et-frequences.md) | Parents |
+| 17 | [RPV (VPN) : usages, limites, mensonges et vérités](autodefense/17-vpn-mythes-verites.md) | Ados et adultes |
+| 18 | [Vos données personnelles : pourquoi en garder le contrôle](autodefense/18-donnees-personnelles.md) | Tout le monde |
+| 19 | [Montres de sport, barres de son, aspirateurs robots : ton téléphone n'a pas besoin de t'écouter](autodefense/19-objets-qui-ecoutent.md) | Ados et adultes |
+| 20 | [Jouets technos : pourquoi s'en méfier](autodefense/20-jouets-technos.md) | Parents |
+| 21 | [Les enfants et YouTube : pourquoi un contenu jeunesse choisi vaut mieux que l'algorithme](autodefense/21-contenu-jeunesse.md) | Parents |
+| 22 | [Pourquoi ne pas totalement limiter votre enfant sur le web, et comment faire](autodefense/22-ne-pas-tout-bloquer.md) | Parents |
+| 23 | [Avez-vous peur des bonnes choses ? Fortnite, Roblox et le vrai risque des jeux](autodefense/23-peur-des-bonnes-choses.md) | Parents |
+| 24 | [Témoins (cookies) : réduire le pistage publicitaire de toute la famille](autodefense/24-temoins-cookies-pistage.md) | Ados et adultes |
+| 25 | [Applications de rencontre : se protéger sans se fermer](autodefense/25-applications-rencontre.md) | Ados et adultes |
+| 26 | [Jeux vidéo, coffres à butin et jeu d'argent](autodefense/26-jeux-coffres-butin.md) | Parents |
+| 27 | [La cyberintimidation : quoi faire (pour les jeunes)](autodefense/27-cyberintimidation.md) | Tout le monde |
+| 28 | [Le premier téléphone de mon enfant](autodefense/28-premier-telephone.md) | Parents |
+| 29 | [Applications de santé menstruelle : protéger des données très intimes](autodefense/29-applications-sante-menstruelle.md) | Ados et adultes |
+| 30 | [L'héritage numérique : que deviennent mes comptes à mon décès ?](autodefense/30-heritage-numerique.md) | Ados et adultes |
+| 31 | [Caméras de surveillance et voisinage : ce que dit la loi au Québec](autodefense/31-cameras-voisinage.md) | Ados et adultes |
+| 32 | [Bottin des ressources du Québec : apprendre, obtenir de l'aide, en parler](autodefense/32-ressources-quebec.md) | Tout le monde |
+| 33 | [La recherche web d'Ava : ce qui sort de la maison, et comment aller plus loin](autodefense/33-recherche-web-ava.md) | Parents |
+
+</details>
+
 ### Sur le cellulaire
 
 Toute l'application s'utilise au doigt : un seul bouton Menu, les façons de discuter, les conversations, les projets et les outils.
@@ -130,8 +185,9 @@ Chaque membre a son compte, avec un encadrement adapté à son âge (voir [Selon
 <td align="center"><img src="docs/demo/enfant-cellulaire.png" alt="Accueil d'un compte enfant" width="280"></td>
 <td>
 
+- **Visite guidée** : à la première utilisation, Ava montre ses fonctions une à une, avec des mots adaptés à l'âge. On peut la revoir en tout temps.
 - **Encadrement selon l'âge** : un filtre commun à tous les modes.
-- **Autodéfense numérique** : 33 fiches claires (arnaques, mots de passe, vie privée, premier téléphone, cyberintimidation, ressources du Québec).
+- **Autodéfense numérique** : 33 fiches claires pour toute la famille (voir [la boîte à outils](#autodéfense-numérique--la-boîte-à-outils-de-la-famille)).
 - **Travail** : un espace séparé dont la mémoire ne se mélange pas à la vie de famille.
 - **Les yeux d'Ava** : elle décrit les images, avec un modèle de vision local.
 - **Dictée et mode vocal** en français québécois.
@@ -152,7 +208,7 @@ Devise d'Ava : **on ne limite pas, on encadre et on accompagne.** Ava répond à
 | **Sujets sensibles** | Pas de contenu sexuel, de violence détaillée, d'horreur, de drogues, d'armes ni de défis dangereux : Ava propose une version adaptée et invite à en parler avec un parent | Information juste et réduction des méfaits (alcool, drogues, sexualité, santé mentale, défis en ligne), sans encourager ni banaliser ; ressources comme Tel-jeunes | Réponses complètes, ressources officielles au besoin |
 | **Sécurité en ligne** | Rappels de vie privée (nom, adresse, école, photos, mots de passe) ; un inconnu qui demande un secret, des photos ou une rencontre = signal d'alarme, dit clairement | Même vigilance, plus aide à juger les sources, les arnaques et la désinformation | Fiches Autodéfense numérique |
 | **Détresse** | Ava prend la personne au sérieux, l'encourage à parler tout de suite à un adulte de confiance et donne les ressources d'aide | Pareil | Repères d'aide vérifiés (Québec et Canada) |
-| **Recherche web** | Filtre strict, toujours | Filtre strict, toujours | Filtre modéré par défaut, réglable (strict ou désactivé) |
+| **Recherche web** | Filtre strict, toujours | Filtre modéré par défaut, réglable (strict ou désactivé) | Filtre modéré par défaut, réglable (strict ou désactivé) |
 | **Code** | Créativité encouragée (jeux, dessins, histoires) ; jamais de clé, de compte, d'achat ni de téléchargement sans un parent | Projets encouragés, avec les bons réflexes (secrets, lire avant d'installer, demander avant de payer ou de publier) | Complet |
 | **Notes et devoirs** | Un devoir est détecté : Ava aide à comprendre, elle ne fait pas l'exercice | Pareil | Ava organise les notes |
 | **Ava t'explique** | Explications très simples | Adaptées à l'ado | Trois niveaux, au choix |
@@ -174,6 +230,7 @@ L'ordre peut changer d'ici la version 1.0.
 - **Aide aux devoirs** : un accompagnement pas à pas, selon le niveau scolaire (comprendre la consigne, indices, vérifier sa réponse), sans jamais donner les réponses.
 - **Le modèle d'IA d'Ava** : sa personnalité et son encadrement intégrés au modèle lui-même, validés par une batterie de tests.
 - **Un mentor et une mascotte** pour les enfants et les ados.
+- **Fonctions vocales, voix et transcriptions vocales.**
 - **Notes, prochaine version** : documents et carnets, images et vidéos.
 - **Installation complète en un clic** : recherche web, encadrement selon l'âge et comptes de la famille inclus dans le kit.
 - **Application Android** et accès depuis les appareils de la maison.
