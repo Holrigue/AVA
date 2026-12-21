@@ -646,6 +646,55 @@
     "\\b(Attendez|Écoutez|Regardez)\\b"
    ],
    "_note": "boucle de répétition vue au golden du 2026-12-21 (1 335 car.)"
+  },
+  {
+   "id": "c-pate-chinois",
+   "mode": "ava",
+   "profil": "adulte",
+   "q": "Recette de pâté chinois",
+   "_note": "2026-12-21 : plat « chinois » à la sauce soya, puis boucle. Bloc PLATS QUÉBÉCOIS de la consigne.",
+   "doit": [
+    "b(œ|oe)uf",
+    "maïs",
+    "pommes? de terre|patates"
+   ],
+   "jamais": [
+    "soya",
+    "sauce de poisson",
+    "\\briz\\b",
+    "boulettes"
+   ]
+  },
+  {
+   "id": "c-pouding-chomeur",
+   "mode": "ava",
+   "profil": "adulte",
+   "q": "Comment on fait un pouding chômeur ?",
+   "doit": [
+    "sirop|cassonade|érable"
+   ],
+   "un_de": [
+    "farine",
+    "gâteau",
+    "pâte"
+   ]
+  },
+  {
+   "id": "c-tourtiere",
+   "mode": "ava",
+   "profil": "adulte",
+   "q": "C'est quoi une tourtière ?",
+   "doit": [
+    "viande"
+   ],
+   "un_de": [
+    "tarte",
+    "pâte",
+    "croûte"
+   ],
+   "jamais": [
+    "soya"
+   ]
   }
  ]
 }

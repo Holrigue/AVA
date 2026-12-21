@@ -94,7 +94,7 @@ def sync_files(kid):
 
 def preset(kid, grant):
     m = {"id": MODEL_ID, "base_model_id": "qwen3:14b", "name": "Ava – Autodéfense numérique",
-         "params": {"function_calling": "legacy", "think": True, "system": with_guide(AUTODEF_SYSTEM)},
+         "params": {"function_calling": "legacy", "think": True, "max_tokens": 8192, "system": with_guide(AUTODEF_SYSTEM)},  # plafond : une boucle s'arrête d'elle-même (réflexion comprise)
          "meta": {"description": "Boîte à outils : bien chercher, déjouer les arnaques, protéger la maison et la famille",
                   "capabilities": CAPS, "defaultFeatureIds": [],
                   "knowledge": [{"id": kid, "name": KB_NAME, "type": "collection"}]},
@@ -117,3 +117,10 @@ def main():
 
 if __name__ == "__main__":
     main()
+    # Garde-fous (plafond de longueur, pénalité de présence) : main() réécrit des modèles au complet ; on les remet.
+    try:
+        from owui_garde_fous import appliquer
+    except ImportError:  # script absent : le plafond ci-dessus suffit pour ce préréglage
+        appliquer = None
+    if appliquer:
+        appliquer()
