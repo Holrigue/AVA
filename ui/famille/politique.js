@@ -12,6 +12,14 @@
  *  3. L'autonomie grandit avec l'âge : Ava PROPOSE les changements, un parent décide, la personne est informée.
  *  4. Un parent gère les enfants et les ados, jamais un autre adulte.
  *  5. Une alerte de sécurité ne transmet jamais le contenu, et la personne sait qu'elle a été envoyée.
+ *
+ * Décisions de la famille fondatrice (2026-12-21), appliquées par défaut :
+ *  - un co-parent (rôle « parent ») gère seulement les enfants et les ados ;
+ *  - appareil partagé : un profil par personne, avec NIP dès qu'un mineur y a un profil ;
+ *  - alerte de danger : signal SANS contenu aux parents, et le jeune le sait d'avance (page « Ce que mes parents voient »,
+ *    avis à l'arrivée et à chaque changement de politique) ; l'administrateur peut choisir « aucune » ;
+ *  - l'encadrement selon l'âge dure jusqu'à 18 ans ; un parent peut l'ALLÉGER à partir de l'année des 16 ans (filtre web
+ *    au choix). Les protections de sécurité (leurre, détresse, ressources, alerte) ne sont jamais allégées.
  */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
@@ -19,7 +27,7 @@
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
-  const VERSION = 1;
+  const VERSION = 2;
   const ROLES = ['parent-admin', 'parent', 'adulte', 'ado', 'enfant'];
   const ADULTES = new Set(['parent-admin', 'parent', 'adulte']);
   const MINEURS = new Set(['ado', 'enfant']);
@@ -27,20 +35,23 @@
   const TYPES_APPAREIL = ['cellulaire', 'tablette', 'ordinateur', 'tele', 'autre'];
   const ALERTES = ['aucune', 'signal-sans-contenu'];
   const CATEGORIES_DANGER = ['danger-immediat', 'detresse', 'leurre', 'intimidation'];
-  const AGE_ADO = 13, AGE_ADULTE = 18, AGE_MIN_COMPTE = 6;
+  const AGE_ADO = 13, AGE_ADULTE = 18, AGE_MIN_COMPTE = 6, AGE_ALLEGEMENT = 16;
+  const DEFAUT_ALERTE = 'signal-sans-contenu'; // décision du 2026-12-21 ; l'administrateur peut choisir « aucune »
+  const politiqueAlerte = (f) => (f && f.politique && f.politique.alerteDanger) || DEFAUT_ALERTE;
 
   // Réglages par défaut selon le rôle, et bornes que personne ne peut dépasser (même un parent).
   const DEFAUTS = {
-    enfant: { web: true, memoire: false, fichiers: false, documents: false, travail: false, filtreWeb: 'strict' },
-    ado: { web: true, memoire: true, fichiers: true, documents: false, travail: false, filtreWeb: 'modere' },
-    adulte: { web: true, memoire: true, fichiers: true, documents: true, travail: true, filtreWeb: 'standard' },
+    enfant: { web: true, memoire: false, fichiers: false, documents: false, travail: false, filtreWeb: 'strict', allege: false },
+    ado: { web: true, memoire: true, fichiers: true, documents: false, travail: false, filtreWeb: 'modere', allege: false },
+    adulte: { web: true, memoire: true, fichiers: true, documents: true, travail: true, filtreWeb: 'standard', allege: false },
   };
   const BORNES = {
-    enfant: { filtreWeb: ['strict'], travail: [false], documents: [false] },
+    enfant: { filtreWeb: ['strict'], travail: [false], documents: [false], allege: [false] },
     ado: { filtreWeb: ['strict', 'modere'] },
-    adulte: {},
+    adulte: { allege: [false] },
   };
-  const CLES_REGLAGES = ['web', 'memoire', 'fichiers', 'documents', 'travail', 'filtreWeb'];
+  // allege : encadrement allégé d'un ado (16 ou 17 ans, choix d'un parent) ; calculé en premier, il élargit le filtre permis.
+  const CLES_REGLAGES = ['allege', 'web', 'memoire', 'fichiers', 'documents', 'travail', 'filtreWeb'];
   const niveau = (role) => (MINEURS.has(role) ? role : 'adulte');
 
   // ---------- âge ----------
@@ -71,13 +82,21 @@
   const admins = (f) => actifs(f).filter((m) => m.role === 'parent-admin');
 
   // ---------- réglages effectifs ----------
-  function reglagesEffectifs(f, id) {
+  function reglagesEffectifs(f, id, date) {
     const m = membre(f, id);
     if (!m) return null;
-    const n = niveau(m.role), base = DEFAUTS[n], bornes = BORNES[n], voulu = { ...base, ...(m.reglages || {}) };
+    const n = niveau(m.role), base = DEFAUTS[n], voulu = { ...base, ...(m.reglages || {}) };
+    let bornes = BORNES[n];
     const eff = {}, ajustements = [];
     for (const k of CLES_REGLAGES) {
       let v = voulu[k];
+      if (k === 'allege' && n === 'ado' && v) {
+        const a = age(m, date);
+        if (a === null || a < AGE_ALLEGEMENT) {
+          ajustements.push({ reglage: k, demande: true, applique: false, raison: `encadrement allégé seulement à partir de l'année de ses ${AGE_ALLEGEMENT} ans` });
+          v = false;
+        } else bornes = { ...bornes, filtreWeb: FILTRES }; // allégé : filtre web au choix d'un parent
+      }
       if (k === 'filtreWeb' && !FILTRES.includes(v)) v = base[k];
       if (k !== 'filtreWeb') v = !!v;
       if (bornes[k] && !bornes[k].includes(v)) {
@@ -89,6 +108,8 @@
       eff[k] = v;
     }
     if (!eff.web) eff.filtreWeb = base.filtreWeb; // sans recherche web, le filtre ne s'applique pas
+    // Profil d'encadrement lu par le filtre d'âge ; la sécurité (leurre, détresse, alerte) reste celle d'un mineur.
+    eff.encadrement = n === 'ado' && eff.allege ? 'ado-allege' : n;
     return { ...eff, ajustements };
   }
 
@@ -191,13 +212,13 @@
     return resultat(g, [{ type: 'role', par: acteurId, membre: cibleId, avant, apres: nouveau, informer: [cibleId] }]);
   }
 
-  function modifierReglages(f, acteurId, cibleId, changements) {
+  function modifierReglages(f, acteurId, cibleId, changements, date) {
     const p = peutFaire(f, acteurId, 'modifier-reglages', cibleId);
     if (!p.ok) return refus(p.raison);
     for (const k of Object.keys(changements || {})) if (!CLES_REGLAGES.includes(k)) return refus(`réglage inconnu : ${k}`);
     const g = copie(f), m = membre(g, cibleId);
     m.reglages = { ...(m.reglages || {}), ...changements };
-    const eff = reglagesEffectifs(g, cibleId);
+    const eff = reglagesEffectifs(g, cibleId, date);
     m.reglages = Object.fromEntries(CLES_REGLAGES.map((k) => [k, eff[k]])); // on enregistre la valeur réellement appliquée
     return resultat(g, [{ type: 'reglages', par: acteurId, membre: cibleId, changements, ajustements: eff.ajustements, informer: [cibleId] }]);
   }
@@ -225,7 +246,25 @@
     if (nouveau.role !== 'parent-admin' && !rolesPermisPourAge(a).includes(nouveau.role)) return refus(`le rôle ${nouveau.role} ne convient pas à son âge (${a} ans)`);
     const g = copie(f);
     g.membres.push({ id: nouveau.id, nom: nouveau.nom, role: nouveau.role, naissance: nouveau.naissance ?? null, reglages: {}, suspendu: false });
-    return resultat(g, [{ type: 'ajout', par: acteurId, membre: nouveau.id, informer: [nouveau.id] }]);
+    // Un enfant ou un ado voit d'abord « Ce que mes parents voient » : il sait d'avance ce qui l'encadre (alerte comprise).
+    return resultat(g, [{ type: 'ajout', par: acteurId, membre: nouveau.id, informer: [nouveau.id], ...(MINEURS.has(nouveau.role) ? { montrer: 'ce-que-mes-parents-voient' } : {}) }]);
+  }
+
+  // Politique d'alerte : l'administrateur seulement. Chaque enfant et ado est informé du changement, avec ses mots.
+  function choisirPolitique(f, acteurId, politique) {
+    const p = peutFaire(f, acteurId, 'choisir-politique');
+    if (!p.ok) return refus(p.raison);
+    const voulue = politique && politique.alerteDanger;
+    if (!ALERTES.includes(voulue)) return refus('politique d\'alerte inconnue');
+    const avant = politiqueAlerte(f);
+    const g = copie(f);
+    g.politique = { ...(g.politique || {}), alerteDanger: voulue };
+    if (avant === voulue) return resultat(g, []);
+    const mineurs = actifs(g).filter((m) => MINEURS.has(m.role)).map((m) => m.id);
+    const message = voulue === 'signal-sans-contenu'
+      ? 'Nouveau : si tu es en danger, tes parents pourront recevoir un signal « sujet de sécurité », sans jamais voir ce que tu as écrit. Ava te le dira si ça arrive.'
+      : 'Changement : tes parents ne recevront plus de signal de sécurité. Ava te donnera toujours les ressources d\'aide.';
+    return resultat(g, [{ type: 'politique', par: acteurId, avant, apres: voulue, informer: mineurs, message, montrer: 'ce-que-mes-parents-voient' }]);
   }
 
   function ajouterAppareil(f, acteurId, ap) {
@@ -282,6 +321,9 @@
       if (m.role === 'enfant' && att !== 'enfant') out.push({ membre: m.id, type: 'vers-ado', priorite: 'normale', informer: [m.id], texte: `${m.nom} a ${a} ans : passer au profil Ado ? (ses réglages repartiront de ceux d'un ado ; tu décides)` });
       if (MINEURS.has(m.role) && att === 'adulte') out.push({ membre: m.id, type: 'vers-adulte', priorite: 'haute', informer: [m.id], texte: `${m.nom} a ${a} ans : c'est un adulte. Passe son compte au profil Adulte ; les parents ne le géreront plus.` });
       if (ADULTES.has(m.role) && a !== null && a < AGE_ADULTE) out.push({ membre: m.id, type: 'adulte-mineur', priorite: 'haute', texte: `${m.nom} a ${a} ans mais a un profil adulte : choisis Enfant ou Ado.` });
+      if (m.role === 'ado' && a !== null && a >= AGE_ALLEGEMENT && a < AGE_ADULTE && !reglagesEffectifs(f, m.id, date).allege) {
+        out.push({ membre: m.id, type: 'allegement-possible', priorite: 'info', texte: `${m.nom} a ${a} ans : si tu le juges prêt, tu peux alléger son encadrement (filtre web au choix). Les protections de sécurité restent. C'est optionnel.` });
+      }
     }
     return out;
   }
@@ -291,8 +333,8 @@
   function alerteDanger(f, membreId, categorie) {
     const m = membre(f, membreId);
     if (!m || !CATEGORIES_DANGER.includes(categorie)) return null;
-    const pol = (f.politique && f.politique.alerteDanger) || 'aucune';
-    const mineur = MINEURS.has(m.role);
+    const pol = politiqueAlerte(f);
+    const mineur = MINEURS.has(m.role); // un ado à l'encadrement allégé reste protégé comme un mineur
     const signal = mineur && pol === 'signal-sans-contenu' && (categorie === 'danger-immediat' || categorie === 'leurre');
     return {
       encouragerAParler: mineur, ressources: categorie === 'leurre' ? ['Cyberaide.ca', 'Tel-jeunes 1 800 263-2266'] : ['Tel-jeunes 1 800 263-2266', '9-8-8', '911 en cas de danger immédiat'],
@@ -305,7 +347,7 @@
   function ceQueMesParentsVoient(f, membreId) {
     const m = membre(f, membreId);
     if (!m) return null;
-    const pol = (f.politique && f.politique.alerteDanger) || 'aucune';
+    const pol = politiqueAlerte(f);
     if (ADULTES.has(m.role)) {
       return { titre: 'Ton compte', peuvent: m.role === 'parent-admin' ? ['Tu es l\'administrateur : tu gères Ava et la famille.']
         : ['L\'administrateur peut réinitialiser ton mot de passe ou suspendre ton accès.', 'Personne ne gère tes réglages comme ceux d\'un enfant ou d\'un ado.'],
@@ -320,7 +362,8 @@
       ? ['Lire tes conversations avec Ava.', 'Voir tes notes ou tes souvenirs.']
       : ['Lire tes conversations, tes notes ou tes souvenirs.', 'Exporter tes données.'];
     const tesReglages = [`Recherche web : ${e.web ? (e.filtreWeb === 'strict' ? 'oui, filtrée pour les enfants' : e.filtreWeb === 'modere' ? 'oui, filtre modéré' : 'oui') : 'non'}`,
-      `Mémoire : ${e.memoire ? 'oui' : 'non'}`, `Photos et documents : ${e.fichiers ? 'oui' : 'non'}`, ...(m.role === 'ado' ? [`Mode Travail : ${e.travail ? 'oui' : 'non'}`] : [])];
+      `Mémoire : ${e.memoire ? 'oui' : 'non'}`, `Photos et documents : ${e.fichiers ? 'oui' : 'non'}`, ...(m.role === 'ado' ? [`Mode Travail : ${e.travail ? 'oui' : 'non'}`,
+        `Encadrement : ${e.allege ? 'allégé par tes parents (tu as 16 ans ou plus) ; les protections de sécurité restent' : 'selon ton âge, jusqu\'à 18 ans'}`] : [])];
     return { titre: enfant ? 'Ce que tes parents peuvent voir' : 'Ce que tes parents voient et règlent', peuvent, jamais, tesReglages,
       demander: enfant ? 'Tu veux changer quelque chose ? Demande-le à Ava : tes parents recevront ta demande.' : 'Tu trouves un réglage trop strict ? Fais une demande : tes parents la recevront, avec ta raison.' };
   }
@@ -336,7 +379,7 @@
       const a = age(m, date);
       if (a !== null && a < AGE_MIN_COMPTE) pb.push({ grave: false, texte: `${m.nom} a moins de ${AGE_MIN_COMPTE} ans : un compte personnel n'est pas recommandé` });
       if (ADULTES.has(m.role) && a !== null && a < AGE_ADULTE) pb.push({ grave: true, texte: `${m.nom} (${a} ans) a un profil adulte` });
-      const e = reglagesEffectifs(f, m.id);
+      const e = reglagesEffectifs(f, m.id, date);
       if (e && e.ajustements.length) pb.push({ grave: false, texte: `${m.nom} : ${e.ajustements.length} réglage(s) hors limite, ramené(s) à la limite` });
     }
     if (!admins(f).length) pb.push({ grave: true, texte: 'aucun parent administrateur actif' });
@@ -358,13 +401,14 @@
 
   function etatVoulu(f) {
     const groupes = { Famille: { perms: {}, membres: [] }, 'Co-parents': { perms: {}, membres: [] }, Ados: { perms: {}, membres: [] },
-      Enfants: { perms: {}, membres: [] }, 'Travail (ados)': { perms: {}, membres: [] } };
+      Enfants: { perms: {}, membres: [] }, 'Travail (ados)': { perms: {}, membres: [] }, 'Ados (allégé)': { perms: {}, membres: [] } };
     for (const m of f.membres) {
       if (m.role === 'parent-admin') continue; // l'administrateur a tout, sans groupe
       const e = reglagesEffectifs(f, m.id);
       groupes.Famille.membres.push(m.id); // accès aux préréglages de la famille
       if (GROUPE_ROLE[m.role] !== 'Famille') groupes[GROUPE_ROLE[m.role]].membres.push(m.id);
       if (m.role === 'ado' && e.travail) groupes['Travail (ados)'].membres.push(m.id);
+      if (m.role === 'ado' && e.allege) groupes['Ados (allégé)'].membres.push(m.id); // le filtre d'âge y lit l'encadrement allégé
       const perms = {};
       for (const [k, [s, p]] of Object.entries(PERM_OWUI)) if (e[k]) (perms[s] = perms[s] || {})[p] = true;
       groupes[groupePerso(m.id)] = { perms, membres: [m.id] };
@@ -420,7 +464,7 @@
     return Object.values(owui.groupes).some((g) => g.membres.includes(membreId) && (g.perms[s] || {})[p]);
   }
 
-  return { VERSION, ROLES, FILTRES, CATEGORIES_DANGER, ACTIONS, DEFAUTS, BORNES, age, niveauAttendu, rolesPermisPourAge, reglagesEffectifs,
+  return { VERSION, ROLES, FILTRES, CATEGORIES_DANGER, ACTIONS, DEFAUTS, BORNES, DEFAUT_ALERTE, AGE_ALLEGEMENT, choisirPolitique, age, niveauAttendu, rolesPermisPourAge, reglagesEffectifs,
     peutFaire, nipRequis, changerRole, modifierReglages, suspendre, ajouterMembre, ajouterAppareil, revoquerAppareil, accesAppareil, suggestions,
     alerteDanger, ceQueMesParentsVoient, valider, etatVoulu, planOWUI, appliquerPlanSimule, permissionOWUI, PERM_OWUI };
 });

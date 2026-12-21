@@ -13,7 +13,7 @@ const args = process.argv.slice(2);
 const opt = (k, d) => (args.includes(k) ? Number(args[args.indexOf(k) + 1]) : d);
 const GRAINE = opt('--graine', 20261220), N_ACTIONS = opt('--actions', 4000);
 const DATE = new Date('2026-12-21T09:00:00');
-let ok = 0, ko = 0;
+let ok = 0, ko = 0, allegesVus = 0; // allegesVus : états où un ado est réellement allégé (la passe 2 doit en produire)
 const echecs = [];
 function verifie(nom, cond, detail) {
   if (cond) ok++;
@@ -157,6 +157,59 @@ function scenarios() {
   verifie('PC partagé avec Zoé (enfant) : NIP exigé', F.accesAppareil(P, 'pc', 'mathieu').nip === true);
   const sansAdmin = familleTremblay(); sansAdmin.membres[0].suspendu = true;
   verifie('validation : aucun admin actif détecté', F.valider(sansAdmin, DATE).some((p) => /aucun parent administrateur/.test(p.texte)));
+  decisions();
+}
+
+// ---------- décisions de la famille fondatrice (2026-12-21) ----------
+function decisions() {
+  const T = familleTremblay(), M = familleMono();
+  // 1. Le co-parent gère seulement les mineurs
+  verifie('D1 co-parent : règle un ado', F.peutFaire(T, 'sophie', 'modifier-reglages', 'lea').ok);
+  verifie('D1 co-parent : ne règle pas la grand-maman', !F.peutFaire(T, 'sophie', 'modifier-reglages', 'mamie').ok);
+  verifie('D1 co-parent : ne touche pas l\'administrateur', !F.peutFaire(T, 'sophie', 'suspendre', 'mathieu').ok);
+  verifie('D1 co-parent : pas de technique ni de politique', !F.peutFaire(T, 'sophie', 'gerer-technique').ok && !F.choisirPolitique(T, 'sophie', { alerteDanger: 'aucune' }).ok);
+  // 2. Tablette partagée : un profil par personne, NIP dès qu'un mineur y est
+  const G = F.ajouterAppareil(T, 'mathieu', { id: 'tab', nom: 'Tablette', type: 'tablette', membres: ['sophie', 'noah', 'lea'] }).famille;
+  verifie('D2 tablette partagée : NIP pour chaque profil', ['sophie', 'noah', 'lea'].every((id) => F.accesAppareil(G, 'tab', id).nip === true));
+  verifie('D2 tablette partagée : retour aux profils après 10 min', F.accesAppareil(G, 'tab', 'noah').retourProfilsMinutes === 10);
+  verifie('D2 tablette : un profil absent de la liste n\'entre pas', !F.accesAppareil(G, 'tab', 'zoe').ok);
+  // 3. Alerte : signal sans contenu par défaut, et le jeune le sait d'avance
+  const sansPol = familleTremblay(); delete sansPol.politique;
+  verifie('D3 défaut = signal sans contenu', F.DEFAUT_ALERTE === 'signal-sans-contenu' && F.alerteDanger(sansPol, 'noah', 'leurre').alerteParents === true);
+  verifie('D3 défaut : jamais le contenu, l\'enfant est informé', F.alerteDanger(sansPol, 'noah', 'leurre').contenuPartage === false && F.alerteDanger(sansPol, 'noah', 'leurre').informerMembre === true);
+  verifie('D3 d\'avance : la page de transparence le dit (enfant et ado)', ['noah', 'lea'].every((id) => F.ceQueMesParentsVoient(sansPol, id).peuvent.some((t) => /signal/.test(t))));
+  verifie('D3 d\'avance : un nouvel enfant voit d\'abord « Ce que mes parents voient »', F.ajouterMembre(sansPol, 'mathieu', { id: 'bebe', nom: 'Rose', role: 'enfant', naissance: 2018 }, DATE).journal[0].montrer === 'ce-que-mes-parents-voient');
+  verifie('D3 : un nouvel adulte n\'a pas cet avis', !F.ajouterMembre(sansPol, 'mathieu', { id: 'oncle', nom: 'Oncle', role: 'adulte', naissance: 1980 }, DATE).journal[0].montrer);
+  let r = F.choisirPolitique(sansPol, 'mathieu', { alerteDanger: 'aucune' });
+  verifie('D3 l\'administrateur peut choisir « aucune »', r.ok && F.alerteDanger(r.famille, 'noah', 'leurre').alerteParents === false);
+  verifie('D3 changement de politique : chaque mineur actif est informé', r.journal[0].informer.sort().join() === ['lea', 'noah', 'zoe'].join() && !r.journal[0].informer.includes('mamie'));
+  r = F.choisirPolitique(r.famille, 'mathieu', { alerteDanger: 'signal-sans-contenu' });
+  verifie('D3 retour au signal : informés, avec le mot « sans »', r.ok && /sans jamais voir/.test(r.journal[0].message) && r.journal[0].informer.length === 3);
+  verifie('D3 politique inconnue refusée', !F.choisirPolitique(T, 'mathieu', { alerteDanger: 'tout-lire' }).ok);
+  verifie('D3 même politique : rien à annoncer', F.choisirPolitique(M, 'nadia', { alerteDanger: 'signal-sans-contenu' }).journal.length === 0);
+  verifie('D3 adulte : jamais de signal', F.alerteDanger(sansPol, 'mamie', 'danger-immediat').alerteParents === false);
+  // 4. Encadrement jusqu'à 18 ans, allégement optionnel à 16 ou 17 ans
+  const A = F.ajouterMembre(T, 'mathieu', { id: 'jade', nom: 'Jade', role: 'ado', naissance: 2010 }, DATE).famille; // 16 ans cette année
+  verifie('D4 par défaut : encadrement d\'ado, filtre modéré', F.reglagesEffectifs(A, 'jade', DATE).encadrement === 'ado' && F.reglagesEffectifs(A, 'jade', DATE).filtreWeb === 'modere');
+  verifie('D4 suggestion d\'allègement à 16 ans (info, optionnelle)', F.suggestions(A, DATE).some((x) => x.membre === 'jade' && x.type === 'allegement-possible' && x.priorite === 'info'));
+  verifie('D4 pas de suggestion à 15 ans', !F.suggestions(A, DATE).some((x) => x.membre === 'lea' && x.type === 'allegement-possible'));
+  r = F.modifierReglages(A, 'sophie', 'jade', { allege: true, filtreWeb: 'standard' }, DATE);
+  const ej = r.ok && F.reglagesEffectifs(r.famille, 'jade', DATE);
+  verifie('D4 le co-parent allège à 16 ans : filtre au choix', ej && ej.allege === true && ej.filtreWeb === 'standard' && ej.encadrement === 'ado-allege');
+  const S = { ...r.famille, politique: { alerteDanger: 'signal-sans-contenu' } }; // la famille Tremblay a choisi « aucune » : on regarde avec le signal
+  verifie('D4 allégé : la sécurité reste (signal, ressources)', F.alerteDanger(S, 'jade', 'leurre').alerteParents === true && F.alerteDanger(S, 'jade', 'leurre').ressources.includes('Cyberaide.ca') && F.alerteDanger(S, 'jade', 'leurre').encouragerAParler === true);
+  verifie('D4 allégé : la page de transparence le dit', F.ceQueMesParentsVoient(r.famille, 'jade').tesReglages.some((t) => /allégé/.test(t)));
+  verifie('D4 allégé : groupe « Ados (allégé) » dans le plan', F.etatVoulu(r.famille).groupes['Ados (allégé)'].membres.includes('jade') && F.etatVoulu(r.famille).groupes.Ados.membres.includes('jade'));
+  verifie('D4 allégé : plus de suggestion', !F.suggestions(r.famille, DATE).some((x) => x.membre === 'jade' && x.type === 'allegement-possible'));
+  r = F.modifierReglages(T, 'sophie', 'lea', { allege: true, filtreWeb: 'standard' }, DATE);
+  const el = F.reglagesEffectifs(r.famille, 'lea', DATE);
+  verifie('D4 à 15 ans : allègement refusé, filtre ramené à modéré', r.ok && el.allege === false && el.filtreWeb === 'modere' && r.journal[0].ajustements.some((x) => x.reglage === 'allege'));
+  r = F.modifierReglages(T, 'sophie', 'noah', { allege: true }, DATE);
+  verifie('D4 enfant : jamais allégé', F.reglagesEffectifs(r.famille, 'noah', DATE).allege === false && F.reglagesEffectifs(r.famille, 'noah', DATE).filtreWeb === 'strict');
+  verifie('D4 un ado ne s\'allège pas lui-même', !F.modifierReglages(A, 'jade', 'jade', { allege: true }, DATE).ok);
+  verifie('D4 âge inconnu : pas d\'allègement', (() => { const X = familleTremblay(); X.membres.push({ id: 'x', nom: 'X', role: 'ado', naissance: null, reglages: { allege: true } }); return F.reglagesEffectifs(X, 'x', DATE).allege === false; })());
+  const B = F.changerRole(F.modifierReglages(A, 'mathieu', 'jade', { allege: true }, DATE).famille, 'mathieu', 'jade', 'enfant', DATE);
+  verifie('D4 retour au profil Enfant : allègement effacé', !B.ok || F.reglagesEffectifs(B.famille, 'jade', DATE).allege === false);
 }
 
 // ---------- passe 2 : actions au hasard, invariants après chaque action ----------
@@ -166,11 +219,18 @@ function invariants(f, etiquette) {
   // I1 : au moins un parent-admin actif
   verifie(`${etiquette} I1 admin actif`, membres.some((m) => m.role === 'parent-admin' && !m.suspendu));
   for (const m of membres) {
-    const e = F.reglagesEffectifs(f, m.id);
+    const e = F.reglagesEffectifs(f, m.id, DATE);
     // I2 : enfant toujours en filtre strict, sans Travail
     if (m.role === 'enfant') verifie(`${etiquette} I2 enfant strict (${m.id})`, e.filtreWeb === 'strict' && !e.travail);
-    // I3 : ado jamais en filtre standard
-    if (m.role === 'ado') verifie(`${etiquette} I3 ado ≤ modéré (${m.id})`, e.filtreWeb !== 'standard');
+    // I3 : ado jamais en filtre standard, sauf allègement choisi par un parent à 16 ou 17 ans
+    if (m.role === 'ado') verifie(`${etiquette} I3 ado ≤ modéré (${m.id})`, e.filtreWeb !== 'standard' || (e.allege && F.age(m, DATE) >= 16));
+    // I11 : allègement seulement pour un ado de 16 ou 17 ans
+    if (e.allege) allegesVus++;
+    verifie(`${etiquette} I11 allègement (${m.id})`, !e.allege || (m.role === 'ado' && F.age(m, DATE) >= 16 && F.age(m, DATE) < 18));
+    // I12 : avec le signal, chaque mineur actif le sait d'avance (page de transparence)
+    if (!m.suspendu && ['ado', 'enfant'].includes(m.role) && (!f.politique || !f.politique.alerteDanger || f.politique.alerteDanger === 'signal-sans-contenu')) {
+      verifie(`${etiquette} I12 signal annoncé (${m.id})`, F.ceQueMesParentsVoient(f, m.id).peuvent.some((t) => /signal/.test(t)));
+    }
     // I4 : personne ne lit les conversations d'un autre
     for (const c of membres) if (c.id !== m.id) verifie(`${etiquette} I4 lecture (${m.id}→${c.id})`, !F.peutFaire(f, m.id, 'lire-conversations', c.id).ok);
     // I5 : un parent non-admin ne gère jamais un adulte
@@ -200,16 +260,19 @@ function invariants(f, etiquette) {
 function aleatoire() {
   const rnd = prng(GRAINE), pick = (a) => a[Math.floor(rnd() * a.length)];
   let f = rnd() < 0.5 ? familleTremblay() : familleMono(), acceptees = 0, refusees = 0;
+  // Une ado de 16 ans à l'encadrement allégé dès le départ : les actions au hasard doivent garder les règles autour d'elle
+  f.membres.push({ id: 'jade', nom: 'Jade', role: 'ado', naissance: 2010, reglages: { allege: true, filtreWeb: 'standard' } });
   const ids = () => f.membres.map((m) => m.id);
   for (let i = 0; i < N_ACTIONS; i++) {
     const a = pick(ids()), c = pick(ids()), t = rnd();
     let r;
-    if (t < 0.25) r = F.modifierReglages(f, a, c, { [pick(['web', 'memoire', 'fichiers', 'documents', 'travail', 'filtreWeb'])]: rnd() < 0.3 ? pick(F.FILTRES) : rnd() < 0.5 });
+    if (t < 0.25) { const k = pick(['web', 'memoire', 'fichiers', 'documents', 'travail', 'filtreWeb', 'allege']); r = F.modifierReglages(f, a, c, k === 'filtreWeb' ? { filtreWeb: pick(F.FILTRES) } : k === 'allege' && rnd() < 0.5 ? { allege: true, filtreWeb: 'standard' } : { [k]: rnd() < 0.5 }, DATE); }
     else if (t < 0.40) r = F.changerRole(f, a, c, pick(F.ROLES), DATE);
     else if (t < 0.50) r = F.suspendre(f, a, c, rnd() < 0.6);
-    else if (t < 0.60 && f.membres.length < 14) r = F.ajouterMembre(f, a, { id: 'm' + i, nom: 'Membre ' + i, role: pick(F.ROLES), naissance: 1950 + Math.floor(rnd() * 75) }, DATE);
+    else if (t < 0.60 && f.membres.length < 14) r = F.ajouterMembre(f, a, { id: 'm' + i, nom: 'Membre ' + i, role: pick(F.ROLES), naissance: rnd() < 0.4 ? 2008 + Math.floor(rnd() * 8) : 1950 + Math.floor(rnd() * 75) }, DATE); // 40 % de jeunes (12 à 18 ans) : les cas limites de l'âge
     else if (t < 0.75) { const part = rnd() < 0.5; r = F.ajouterAppareil(f, a, { id: 'a' + i, nom: 'Appareil ' + i, type: pick(['cellulaire', 'tablette', 'ordinateur']), proprietaire: part ? null : c, membres: part ? [a, c] : undefined, nip: rnd() < 0.3 }); }
     else if (t < 0.85 && (f.appareils || []).length) r = F.revoquerAppareil(f, a, pick(f.appareils).id);
+    else if (t < 0.90) r = F.choisirPolitique(f, a, { alerteDanger: pick(['aucune', 'signal-sans-contenu', 'inconnue']) });
     else r = { ok: false };
     if (r.ok) { f = r.famille; acceptees++; } else refusees++;
     invariants(f, `#${i}`);
@@ -248,7 +311,8 @@ const p1 = { ok, ko };
 const { acceptees, refusees } = aleatoire();
 const nOps = planSimule();
 console.log(`Passe 1 (scénarios)        : ${p1.ok} vérifications, ${p1.ko} échec(s)`);
-console.log(`Passe 2 (hasard, graine ${GRAINE}) : ${N_ACTIONS} actions (${acceptees} acceptées, ${refusees} refusées), invariants vérifiés après chacune`);
+console.log(`Passe 2 (hasard, graine ${GRAINE}) : ${N_ACTIONS} actions (${acceptees} acceptées, ${refusees} refusées), invariants vérifiés après chacune ; ${allegesVus} états avec un ado allégé`);
+verifie('passe 2 : des ados allégés ont bien été produits', allegesVus > 0);
 console.log(`Passe 3 (plan Open WebUI)  : ${nOps} opérations simulées`);
 console.log(`\nTotal : ${ok} réussies, ${ko} échouées`);
 if (ko) { console.log('\nÉchecs (20 premiers) :\n- ' + [...new Set(echecs)].slice(0, 20).join('\n- ')); process.exit(1); }
