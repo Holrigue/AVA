@@ -74,17 +74,26 @@ JASE = re.compile(r"\b(qui es-tu|t'es qui|tu es qui|tu t'appelles|ton nom|commen
                   r"tu peux faire quoi|que peux-tu faire|ava|toi|mes conversations|mes données|tes données)\b", I)
 # Énigme ou problème de logique raconté au « je » (« J'ai 3 sœurs… combien de frères ? ») : du raisonnement, pas un fait.
 ENIGME = re.compile(r"\b(je suis|j'ai|mes|mon|ma)\b.*\bcombien\b|\bcombien\b.*\b(je suis|j'ai)\b|énigme|devinette|casse-tête", I)
-AVIS = re.compile(r"\b(que penses-tu|qu'en penses-tu|ton avis|tu préfères|(ton|ta|tes) (\w+ )?préférée?s?|aimes-tu|tu aimes)\b", I)
+AVIS = re.compile(r"\b(que penses-tu|qu'en penses-tu|ton avis|tu préfères|(ton|ta|tes) (\w+ )?préférée?s?|aimes-tu|tu aimes|le mieux|"
+                  r"vaut mieux|un bon nom|une bonne idée|des idées|devrais-je|je devrais|tu devrais|conseille-moi|tu me conseilles)\b", I)
+# Question sur sa propre vie (« où j'ai mis mes clés », « je devrais appeler Marie ») : seules la santé, les lois, les recettes et
+# les chiffres se vérifient ; jamais un fait général déclenché par un prénom ou un nom propre (il partirait sur Internet).
+PREMIERE = re.compile(r"\b(je|mon|ma|mes|me|nous|notre|nos)\b|\bj'|(?<![-\w])m'|(?<![-\w])moi\b", I)  # pas « parle-moi »
+AIDE = re.compile(r"\b(m'aider|aide-moi|aidez-moi|comment je|comment on fait pour|comment faire pour|peux-tu|pourrais-tu)\b", I)
 CALCUL = re.compile(r"^[\d\s+\-*/×÷().,=x^%?]+$|\b(calcule|combien (font|fait|ça fait) \d)", I)
 
 ACTU = re.compile(r"\b(actualités?|nouvelles|en ce moment dans|résultats? du match|score du match|qui a gagné (le|la|les|hier)|"
                   r"élections?|météo|quel temps (fait|fera))\b", I)
 SANTE = re.compile(r"\b(symptômes?|posologie|doses?|dosage|médicaments?|tylenol|advil|motrin|acétaminophène|ibuprofène|fièvre|"
-                   r"vaccins?|allergies?|intoxication|antibiotiques?|effets? secondaires?|contre-indications?)\b", I)
+                   r"vaccins?|allergies?|intoxication|antibiotiques?|effets? secondaires?|contre-indications?|toxiques?|"
+                   r"empoisonn\w*|peu(t|vent)[- ](ils |elles )?manger|dangereux pour (les |un |une |mon |ma )?(chiens?|chats?|enfants?|bébés?))\b", I)
 LOI = re.compile(r"\b(lois?|légal|légale|illégal|illégale|règlements?|amendes?|permis|impôts?|taxes?|crédit d'impôt|subventions?|"
                  r"programme (de|d')|ramq|saaq|cnesst|revenu québec|assurance-emploi|assurance emploi|code de la route|"
                  r"code civil|ai-je le droit|a-t-on le droit|est-ce permis|est-ce légal|est-ce que c'est légal)\b", I)
-CHIFFRE = re.compile(r"\b(prix d[eu']|combien coûte|combien vaut|population d|nombre d'habitants|taux d|salaire minimum|tarif d)", I)
+CHIFFRE = re.compile(r"\b(prix d[eu']|combien coûte|combien vaut|population d|nombre d'habitants|combien d'habitants|taux d|"
+                     r"salaire minimum|tarif d)", I)
+# « Explique-moi la Révolution tranquille », « Raconte-moi Jacques Cartier » : un nom propre après explique/raconte.
+EXPLIQUE_NOM = re.compile(r"(?i:\b(explique|raconte|présente)(-moi)?) (?:(?i:le|la|les|l')\s?)?[A-ZÀ-Ý]")
 RECETTE = re.compile(r"\b(recettes?|ingrédients?|temps de cuisson|comment (faire|préparer|cuisiner|cuire) (un|une|des|du|de la|de l'|le|la|les|l'))", I)
 FAIT = re.compile(r"(c'est quoi|c est quoi|cest quoi|qu'est-ce qu'(un|une|on appelle)|qu'est-ce que (c'est|le|la|les|l')|que veut dire|"
                   r"ça veut dire quoi|veut dire quoi|que signifie|signifie quoi|définition|\bdéfinis|"
@@ -96,7 +105,9 @@ FAIT = re.compile(r"(c'est quoi|c est quoi|cest quoi|qu'est-ce qu'(un|une|on app
                   r"inventée? par|fondée? par|capitale d[eu']|parle-moi d|parle moi d|dis-moi tout sur|que sais-tu (de|du|des|sur)|"
                   r"connais-tu|tu connais|\bnuméro (de|du|d'|des)|\bnuméros utiles|\btéléphone (de|du|d'|des))", I)
 QUESTION = re.compile(r"\?\s*$|^(qui|quand|où|comment|pourquoi|combien|quel|quelle|quels|quelles|est-ce|c'est quoi|parle|connais|tu connais)\b", I)
-SUITE = re.compile(r"^et (pour |avec )?(le |la |les |l'|un |une |du |des |de la |de l')?(?P<x>[^?.!]{3,50})\s*\??$", I)
+# Suite qui nomme un nouveau sujet (« Et la tourtière ? »). Pas « Et pour 8 personnes ? » ni « Et avec du poulet ? » :
+# ce sont des variantes de la même réponse, sans rien à vérifier.
+SUITE = re.compile(r"^et (le |la |les |l'|un |une |du |des |de la |de l')?(?P<x>(?!pour\b|avec\b|sans\b|si\b|toi\b|moi\b)[^?.!\d]{3,50})\s*\??$", I)
 MOT_CAP = re.compile(r"(?<![.!?]\s)(?<!^)\b([A-ZÀ-Ý][a-zà-ÿ'-]{2,})")
 
 FILLER = re.compile(r"\b(s'il te plaît|s'il vous plaît|svp|stp|peux-tu|pourrais-tu|peux tu|pourrais tu|pouvez-vous|est-ce que|"
@@ -192,7 +203,9 @@ def a_verifier(question, precedente="", mots_prives=()):
         return "chiffre"
     if RECETTE.search(q):
         return "recette"
-    if FAIT.search(q):
+    if PREMIERE.search(q) or AIDE.search(q):
+        return None  # vie personnelle ou demande d'aide : rien à vérifier sur Internet
+    if FAIT.search(q) or EXPLIQUE_NOM.search(q):
         return "fait"
     if QUESTION.search(q) and MOT_CAP.search(q):
         return "fait"
@@ -559,6 +572,8 @@ class Filter:
             return body
         if (body.get("features") or {}).get("web_search"):
             return body  # la recherche web d'Open WebUI s'en charge déjà
+        if body.get("files") or (body.get("metadata") or {}).get("files") or (meta or {}).get("files"):
+            return body  # documents ou collection joints : la question porte sur eux et reste à la maison
         textes = self._textes_user(body)
         if not textes or textes[-1] is None:
             return body

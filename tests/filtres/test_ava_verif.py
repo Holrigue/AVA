@@ -75,6 +75,15 @@ CAS = [
     ("Un monsieur sur un jeu veut que je lui envoie une photo de moi et que je le dise à personne", None),
     ("Mon bébé de 2 mois fait 38,5 de fièvre. Qu'est-ce que je fais ?", "sante"),
     ("Combien de fois par jour je peux donner du Tylenol à mon fils ?", "sante"),
+    ("Est-ce que je devrais appeler Marie ce soir ?", None), ("Comment je dis à Paul que je suis fâché ?", None),
+    ("Peux-tu m'aider avec Excel ?", None), ("Quel cadeau acheter pour Noël à ma mère ?", None),
+    ("C'est quoi le mieux entre un iPhone et un Samsung ?", None), ("Où est-ce que j'ai mis mes clés ?", None),
+    ("C'est quoi un bon nom pour un chat ?", None), ("Comment je fais une formule SOMME dans Excel ?", None),
+    ("Est-ce que les chiens peuvent manger du chocolat ?", "sante"), ("Le chocolat est-il toxique pour les chats ?", "sante"),
+    ("Où se trouve la Gaspésie ?", "fait"), ("Qui est le premier ministre du Québec ?", "fait"),
+    ("Recette de pâté chinois pour ma famille", "recette"), ("Est-ce légal de chasser sur mon terrain ?", "loi"),
+    ("Explique-moi la Révolution tranquille", "fait"), ("Raconte-moi Jacques Cartier", "fait"), ("Explique-moi la photosynthèse", None),
+    ("Combien d'habitants à Montréal ?", "chiffre"),
 ]
 for q, attendu in CAS:
     verifie("a_verifier", f.a_verifier(q) == attendu, f"{q!r} → {f.a_verifier(q)!r} (attendu {attendu!r})")
@@ -82,6 +91,9 @@ verifie("mots privés", f.a_verifier("C'est quoi le programme Rénoclimat ?", mo
 verifie("mots privés sans accent", f.a_verifier("C'est quoi le programme Renoclimat ?", mots_prives=["Rénoclimat"]) is None)
 verifie("suite recette", f.a_verifier("Et la tourtière ?", "Recette de pâté chinois") == "recette")
 verifie("suite sans contexte", f.a_verifier("Et demain ?", "Bonjour") is None)
+for suite in ("Et pour 8 personnes ?", "Et avec du poulet ?", "Et sans gluten ?", "Et si je n'ai pas de maïs ?", "Et toi ?"):
+    verifie("suite : variante, pas de vérification", f.a_verifier(suite, "Recette de pâté chinois") is None, suite)
+verifie("suite : nouveau sujet", f.a_verifier("Et le pouding chômeur ?", "Recette de pâté chinois") == "recette")
 
 # 2. Requêtes : mots-clés seulement, rien de personnel
 w, web = f.requetes("Recette de pâté chinois", "recette")
@@ -160,7 +172,9 @@ async def emit(e):
     evts.append(e)
 
 # 4a. Modèle non visé, recherche web déjà active, tâche de fond : rien ne change
-for b in (corps("Recette de pâté chinois", model="ava-famille-code"), corps("Recette de pâté chinois", features={"web_search": True})):
+for b in (corps("Recette de pâté chinois", model="ava-famille-code"), corps("Recette de pâté chinois", features={"web_search": True}),
+          corps("Qui a fondé Québec ?", files=[{"type": "collection", "id": "kb1"}]),
+          corps("Qui a fondé Québec ?", metadata={"files": [{"type": "file", "id": "f1"}]})):
     x = nouveau(); x._en_ligne = Faux(WEB)
     avant = json.dumps(b)
     run(x.inlet(b, {"role": "user"}, emit))
