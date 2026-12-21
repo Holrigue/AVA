@@ -140,6 +140,16 @@ Un carnet de notes entre Keep et Docs : listes à cocher, épingles, couleurs, m
 
 <p align="center"><img src="docs/demo/notes.gif" alt="Écrire une note dans Notes d'Ava" width="860"></p>
 
+### Mes sources : Ava répond seulement à partir de vos documents
+
+Donnez à Ava un corpus (notes de cours, articles, plan de cours, papiers de la maison) : en mode **« Ava – Mes sources »**, elle répond **seulement** à partir de ces documents, avec une source pour chaque affirmation, et dit clairement « je ne trouve pas ça dans tes sources » quand l'information n'y est pas, même si elle la connaît. Pratique pour l'enseignement et la recherche, pour l'élève qui révise, comme pour retrouver une clause dans un contrat ou une garantie.
+
+- **Utilisation** : choisissez le modèle « Ava – Mes sources », tapez `#` dans la boîte de message et choisissez une base de documents (ou joignez un fichier). Les sources citées s'affichent sous la réponse.
+- **Rien ne sort de la maison** : aucune recherche web, aucune vérification en ligne. Avant de répondre, Ava vérifie que la lecture des documents et le modèle tournent sur l'ordinateur ou le réseau de la maison ; sinon, elle refuse et n'envoie rien. Le code est public, et l'essai le plus simple reste de couper Internet : ce mode continue de répondre.
+- **Fidèle** : si les passages trouvés ne permettent pas de répondre, le refus vient d'une règle, pas de la bonne volonté du modèle ; quand deux sources se contredisent, Ava le dit ; une réponse sans citation est signalée.
+- **Gros corpus** : `python scripts/ava_sources_import.py <dossier> --base "Nom du cours"` importe tout un dossier (reprend là où il s'était arrêté). Installation du mode : `python scripts/owui_sources.py`.
+- **Limites honnêtes** : excellent pour les questions précises (« que dit l'auteur sur… », « trouve les passages qui parlent de… ») ; pour une synthèse de tout un corpus d'un coup, un modèle local lit moins de texte à la fois que les grands services infonuagiques. Les PDF numérisés (images) demandent une reconnaissance de texte, pas encore incluse. Les types de fichiers permis (PDF, Word…) se règlent dans Administration > Réglages > Documents.
+
 ### Autodéfense numérique : la boîte à outils de la famille
 
 Une bibliothèque de **33 fiches originales**, en français québécois, pour se protéger en ligne **sans tout bloquer** : on accompagne plutôt que d'interdire. Chaque fiche va droit au but (l'essentiel, les signaux d'alerte, les bons gestes, quoi faire si c'est arrivé) et renvoie vers des ressources officielles du Québec et du Canada.
@@ -279,7 +289,7 @@ L'ordre peut changer d'ici la version 1.0.
 | [Ollama](https://ollama.com) | modèles d'IA locaux (famille Qwen3, vision qwen3-vl) |
 | [Open WebUI](https://openwebui.com) v0.14 | comptes, conversations, bases de connaissances |
 | `ui/ava-ui.js`, `ui/ava-ui.css` | l'interface d'Ava par-dessus Open WebUI (accueil, Recherche, Notes, Ava t'explique, Ma famille) |
-| `scripts/fonctions/` | relais et filtres d'Open WebUI (recherche, encadrement selon l'âge, vision) |
+| `scripts/fonctions/` | relais et filtres d'Open WebUI (recherche, Mes sources, encadrement selon l'âge, vision) |
 | [SearXNG](https://github.com/searxng/searxng) | recherche web anonyme |
 | `kit/` | le kit « Cloner Ava » |
 | `tests/ui/` | tests d'interface Playwright (ordinateur et cellulaire, trois profils d'âge) |
