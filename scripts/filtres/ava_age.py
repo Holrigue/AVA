@@ -1,7 +1,7 @@
 """
 title: Encadrement selon l'âge
 description: Pour les membres des groupes « Enfants » et « Ados », ajoute à Ava (tous les modes : Ava, Web, Code) des consignes adaptées à leur âge ; pour les enfants, la recherche Web passe par le filtre strict (SafeSearch). Les adultes ne voient aucune différence. Tout reste sur l'ordinateur de la maison.
-version: 1.4.0
+version: 1.4.1
 """
 # Filtre global d'Open WebUI (installé par scripts/owui_age.py). Devise : on ne limite pas l'utilisateur, on l'encadre
 # et on l'accompagne. Les rôles viennent des groupes Open WebUI (« Ma famille » : Enfant → groupe Enfants, Ado → Ados).
@@ -144,7 +144,8 @@ class Filter:
                 async with s.get(self.valves.searxng_url, params=params) as r:
                     data = await r.json(content_type=None)
             for x in data.get("results", []):
-                if x.get("url") and x.get("content"):
+                # Liens chiffrés de Google et Brave (« http:///url?… ») : SearXNG les rend cassés, jamais montrés (2026-12-21).
+                if x.get("content") and str(x.get("url") or "").startswith(("http://", "https://")) and urlparse(x["url"]).netloc:
                     res.append(x)
                 if len(res) >= self.valves.results:
                     break

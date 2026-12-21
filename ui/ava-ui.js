@@ -1973,7 +1973,10 @@
     const style = profil === 'enfant' ? '2 ou 3 phrases très simples, comme pour un enfant de 8 ans, sans mot compliqué ; tutoie l\'enfant.'
       : profil === 'ado' ? '2 ou 3 phrases claires, puis au plus 3 puces courtes ; tutoie.'
       : '2 ou 3 phrases, puis au plus 4 puces courtes avec les chiffres, étapes ou montants utiles ; tutoie.';
-    return `Tu es Ava, l'assistante de la famille. Nous sommes le ${jour}.\nRecherche : « ${q} »\nRésultats (numérotés) :\n` +
+    // Encadré « En bref » (savoir local d'Ava ou Wikipédia, 2026-12-21) : contexte sûr, sans numéro (les numéros renvoient aux résultats).
+    const ib = sr && sr.data && sr.data.infobox && sr.data.infobox.title ? sr.data.infobox : null;
+    const bref = ib ? `En bref (contexte sûr, ne le cite pas) : ${ib.title} : ${String(ib.content || '').slice(0, 600)}\n` : '';
+    return `Tu es Ava, l'assistante de la famille. Nous sommes le ${jour}.\nRecherche : « ${q} »\n${bref}Résultats (numérotés) :\n` +
       items.map((x, i) => `[${i + 1}] ${x.title} — ${x.host}${x.date ? ' — ' + String(x.date).slice(0, 10) : ''} : ${x.content}`).join('\n') +
       `\n\nRédige « Ava résume » : la réponse utile à cette recherche, en français québécois, en t'appuyant UNIQUEMENT sur ces résultats.\n` +
       `- Après chaque fait, mets le numéro de sa source entre crochets, ex. [2].\n- ${style}\n- Mets en **gras** les mots clés. Pas de titre, pas d'introduction, pas de conclusion.\n` +

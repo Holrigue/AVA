@@ -1,8 +1,8 @@
 """
 title: Ava – Recherche
-description: Relais privé vers SearXNG pour la page « Recherche » d'Ava (moteur de recherche). Reçoit une requête en JSON, renvoie les résultats en JSON. Filtre selon l'âge : toujours strict pour les enfants ; modéré par défaut et réglable (strict ou désactivé) pour les ados et les adultes. Les vignettes d'images sont téléchargées ici (le navigateur ne contacte pas les sites). Aucun modèle d'IA n'est utilisé ; rien n'est enregistré.
+description: Relais privé vers SearXNG pour la page « Recherche » d'Ava (moteur de recherche). Reçoit une requête en JSON, renvoie les résultats en JSON. Filtre selon l'âge : toujours strict pour les enfants ; modéré par défaut et réglable (strict ou désactivé) pour les ados et les adultes. Les vignettes d'images sont téléchargées ici (le navigateur ne contacte pas les sites). Encadré « En bref » tiré du savoir local d'Ava ou de Wikipédia ; hors ligne, le savoir local répond. Aucun témoin, aucun modèle d'IA ; rien n'est enregistré.
 author: Ava (Claude, 2026-12-17)
-version: 1.0
+version: 1.1
 """
 # Installé par scripts/owui_recherche.py. Appel : POST /api/chat/completions, model « ava_recherche », dernier message =
 # {"q": "...", "cat": "general|news|images|videos", "page": 1, "time": ""|"day"|"week"|"month"|"year"}.
@@ -27,6 +27,8 @@ STOP = {"comment", "pourquoi", "quoi", "quel", "quelle", "quels", "quelles", "co
 # Moteurs préférés (2026-12-18) : à pertinence égale, leurs résultats passent devant ceux de Google et Bing.
 PREFERES = ("brave", "duckduckgo")
 CACHE_S = 600  # une même recherche dans les 10 minutes ne réinterroge pas les moteurs (moins de blocages de Brave et DuckDuckGo)
+SAVOIR_FILE = "/app/backend/data/cache/ava-savoir-local.json"  # savoir local partagé avec le filtre « Ava vérifie » (2026-12-21)
+UA = "AvaVerif/1.0 (https://github.com/Holrigue/AVA)"  # politique de Wikimédia : agent identifiable (la page du projet)
 DICO = ("dictionnaire", "dictionary", "definition", "définition", "d%c3%a9finition", "usito", "wiktionary", "larousse.fr/dictionnaires")
 
 
@@ -99,6 +101,24 @@ async def _lire(r, limite):
     return bytes(buf)
 
 
+def _plat(t):
+    import unicodedata
+    return "".join(c for c in unicodedata.normalize("NFD", (t or "").lower()) if unicodedata.category(c) != "Mn")
+
+
+def _cles(t):
+    """Mots porteurs (sans accents, au singulier approché), pour comparer une requête et un titre."""
+    import re
+    return {_plat(w).rstrip("s") for w in re.findall(r"[\wÀ-ÿœŒ-]+", (t or "").replace("'", " ")) if len(w) > 2 and _plat(w) not in STOP}
+
+
+def _meme_sujet(q, titre):
+    """L'encadré doit parler exactement du sujet cherché : le titre (sans précision entre parenthèses) est contenu dans la
+    requête et en couvre l'essentiel (« pâté chinois » → Pâté chinois ; « restaurants à Laval » → rien)."""
+    mq, mt = _cles(q), _cles(titre.split(" (")[0])
+    return bool(mq and mt and mt <= mq and (len(mt) / len(mq) > 0.5 or (len(mt) >= 2 and len(mt) / len(mq) >= 0.5)))
+
+
 def _dico_inutile(u, q):
     low = unquote(u).lower()
     if not any(k in low for k in DICO) or len(q.split()) < 3:
@@ -114,11 +134,58 @@ class Pipe:
         groupe_enfants: str = Field(default="Enfants")
         groupe_ados: str = Field(default="Ados")
         vignettes_max: int = Field(default=60, description="Vignettes d'images téléchargées par page (16 à la fois)")
+        wikipedia: str = Field(default="fr", description="Encadré « En bref » tiré de Wikipédia (langue ; vide : jamais)")
+        proxy: str = Field(default="", description="Sortie RPV/Tor pour Wikipédia (http://hôte:port), la même que celle de SearXNG")
 
     def __init__(self):
         self.valves = self.Valves()
         self._cache = {}
         self._res = {}  # mémoire des recherches : clé -> (heure, réponse)
+        self._savoir = (None, [])
+
+    def _fiches(self, q):
+        """Fiches du savoir local dont le nom (ou un autre nom) est le sujet de la requête."""
+        import os
+        try:
+            mt = os.path.getmtime(SAVOIR_FILE)
+            if self._savoir[0] != mt:
+                with open(SAVOIR_FILE, encoding="utf-8") as f:
+                    d = json.load(f)
+                self._savoir = (mt, d.get("fiches", d) if isinstance(d, dict) else d)
+        except Exception:
+            return []
+        out = []
+        for f in self._savoir[1]:
+            noms = [f.get("title", "")] + list(f.get("alias") or [])
+            if any(_meme_sujet(q, n) for n in noms):
+                out.append(f)
+        return sorted(out, key=lambda f: -len(_cles(f.get("title", ""))))[:3]
+
+    @staticmethod
+    def _bref_de(f):
+        return {"title": f["title"].split(" (")[0] if f.get("host") != "savoir local" else f["title"],
+                "content": (f.get("text") or "")[:600], "url": f.get("url") or "", "attributes": []}
+
+    async def _wiki_bref(self, s, q):
+        """Encadré « En bref » de Wikipédia (SearXNG n'en donne plus : son moteur Wikipédia ne se charge pas)."""
+        if not self.valves.wikipedia:
+            return None
+        try:
+            params = {"action": "query", "format": "json", "formatversion": "2", "generator": "search", "gsrsearch": q,
+                      "gsrlimit": "3", "gsrnamespace": "0", "prop": "extracts|info", "exintro": "1", "explaintext": "1",
+                      "exlimit": "3", "inprop": "url", "redirects": "1"}
+            async with s.get(f"https://{self.valves.wikipedia}.wikipedia.org/w/api.php", params=params,
+                             headers={"User-Agent": UA, "Api-User-Agent": UA}, proxy=self.valves.proxy.strip() or None,
+                             timeout=aiohttp.ClientTimeout(total=4)) as r:
+                d = await r.json(content_type=None)
+            for p in sorted((d.get("query") or {}).get("pages") or [], key=lambda p: p.get("index", 99)):
+                ext = (p.get("extract") or "").strip()
+                if len(ext) > 80 and "peut désigner" not in ext[:300] and _meme_sujet(q, p.get("title", "")):
+                    return {"title": p["title"].split(" (")[0], "content": ext[:600].rsplit(" ", 1)[0] + "…" if len(ext) > 600 else ext,
+                            "url": p.get("fullurl") or "", "attributes": []}
+        except Exception:
+            return None
+        return None
 
     async def _profil(self, user):
         if not user or user.get("role") == "admin" or Groups is None:
@@ -197,10 +264,19 @@ class Pipe:
                   "pageno": max(1, min(int(req.get("page") or 1), 10))}
         if req.get("time") in ("day", "week", "month", "year"):
             params["time_range"] = req["time"]
+        locales = self._fiches(q) if cat == "general" and params["pageno"] == 1 else []
+        bref = None
         try:
-            async with aiohttp.ClientSession(trust_env=True) as s:
-                async with s.get(self.valves.searxng_url, params=params, timeout=aiohttp.ClientTimeout(total=15)) as r:
-                    d = await r.json(content_type=None)
+            # Aucun témoin gardé ni envoyé (2026-12-21) : les sites ne peuvent pas relier deux recherches.
+            async with aiohttp.ClientSession(trust_env=True, cookie_jar=aiohttp.DummyCookieJar()) as s:
+                wiki = (asyncio.create_task(self._wiki_bref(s, q)) if cat == "general" and params["pageno"] == 1 and not locales
+                        and len(_cles(q)) >= 1 else None)
+                try:
+                    async with s.get(self.valves.searxng_url, params=params, timeout=aiohttp.ClientTimeout(total=15)) as r:
+                        d = await r.json(content_type=None)
+                finally:
+                    if wiki:
+                        bref = await wiki
                 res = []
                 for x in d.get("results", []):
                     u = x.get("url") or ""
@@ -248,8 +324,19 @@ class Pipe:
                 if ib:
                     out["infobox"] = {"title": ib.get("infobox", ""), "content": (ib.get("content") or "")[:600],
                                       "url": ib.get("id") or "", "attributes": [{"label": a.get("label", ""), "value": str(a.get("value", ""))[:80]} for a in (ib.get("attributes") or [])[:5]]}
+                elif locales:
+                    out["infobox"] = self._bref_de(locales[0])
+                elif bref:
+                    out["infobox"] = bref
         except Exception as e:
-            out["error"] = f"La recherche n'a pas abouti ({type(e).__name__})."
+            if locales:  # hors ligne ou moteur en panne : le savoir local répond quand même
+                out["infobox"] = self._bref_de(locales[0])
+                out["results"] = [{"title": f["title"], "url": f.get("url") or "", "host": (f.get("host") or "savoir local").removeprefix("www."),
+                                   "path": "", "content": (f.get("text") or "")[:420], "date": "", "engine": "savoir local", "pref": False,
+                                   "thumb": "", "length": "", "author": ""} for f in locales]
+                out["hors_ligne"] = True
+            else:
+                out["error"] = f"La recherche n'a pas abouti ({type(e).__name__})."
         out["ms"] = int((time.time() - t0) * 1000)
         if not out.get("error") and out["results"]:
             if len(self._res) > 40:  # les pages d'images pèsent quelques Mo : on garde les plus récentes
