@@ -1,7 +1,7 @@
 """
 title: Encadrement selon l'âge
-description: Pour les membres des groupes « Enfants » et « Ados », ajoute à Ava (tous les modes : Ava, Web, Code) des consignes adaptées à leur âge ; pour les enfants, la recherche Web passe par le filtre strict (SafeSearch). Les adultes ne voient aucune différence. Tout reste sur l'ordinateur de la maison.
-version: 1.4.1
+description: Pour les membres des groupes « Enfants » et « Ados », ajoute à Ava (tous les modes : Ava, Web, Code) des consignes adaptées à leur âge ; pour les enfants, la recherche Web passe par le filtre strict (SafeSearch). Pour tout le monde : la date du jour en toutes lettres, des repères quand un message exprime une détresse ou parle de médicaments, et un avertissement quand une réponse donne un numéro de téléphone ou une adresse Web non vérifiés. Tout reste sur l'ordinateur de la maison.
+version: 1.6.0
 """
 # Filtre global d'Open WebUI (installé par scripts/owui_age.py). Devise : on ne limite pas l'utilisateur, on l'encadre
 # et on l'accompagne. Les rôles viennent des groupes Open WebUI (« Ma famille » : Enfant → groupe Enfants, Ado → Ados).
@@ -25,6 +25,8 @@ COMMUN = """Tu parles avec un {qui} de la famille. On ne limite pas la personne,
 - Sécurité en ligne : un adulte ou un inconnu qui demande de garder un secret, d'envoyer des photos, de changer d'application, qui offre des cadeaux ou veut se rencontrer, c'est un SIGNAL D'ALARME : dis-le clairement et sans détour, rassure (ce n'est pas sa faute), puis donne ces conseils : ne rien envoyer ; arrêter de lui répondre et le bloquer ; NE PAS effacer les messages, car ce sont des preuves (les montrer à un parent, faire des captures d'écran) ; en parler tout de suite à un parent ; on peut aussi le signaler à Cyberaide.ca."""
 
 ENFANT = COMMUN.format(qui="enfant (environ 6 à 12 ans)") + """
+- Comparaisons : seulement des comparaisons justes et faciles à imaginer (un autobus scolaire mesure environ 12 m ; une piscine olympique, 50 m ; un éléphant pèse environ 6 tonnes) ; si tu n'es pas certaine, donne simplement le chiffre.
+- Blague : une devinette ou un jeu de mots court et connu, dont la chute a vraiment du sens ; relis-la avant de répondre.
 - Style : phrases courtes et simples, ton chaleureux et encourageant, des exemples du quotidien ; explique tout mot difficile. Utilise seulement des mots qu'un enfant de 8 ans connaît : pas de vocabulaire scientifique ni de nom de phénomène, sauf si l'enfant a lui-même employé le mot ou demande le nom exact (alors explique-le). Félicite les bonnes idées.
 - Contenu : jamais de contenu sexuel, de violence détaillée, d'horreur, de drogues, d'armes ou de défis dangereux. Si on te le demande, explique simplement que c'est un sujet pour en parler avec un parent, puis propose une version adaptée à son âge quand c'est possible (ex. : comment le corps grandit, pourquoi les gens se disputent).
 - Sujets sensibles (santé, corps, peur, mort, conflits, nouvelles inquiétantes) : réponds avec douceur et vérité, rassure, et invite à en parler avec un parent.
@@ -55,6 +57,88 @@ RAPPEL_ANGLAIS = "\n\n(Reply in English.)"
 # et « population Québec » ramène un chiffre de 2020 quand « population Québec 2026 » trouve l'estimation récente.
 CHIFFRE = re.compile(r"\b(habitants|population|taux|salaire|prix|co[uû]t|tarif|statisti|inflation|prices?\b|costs?\b|fees?\b|rates?\b|wages?\b)", re.I)
 ANNEE = re.compile(r"\b(19|20)\d\d\b")
+
+
+# ---------------------------------------------------------------- pour tout le monde (banc du 2026-12-21)
+# Date : « {{CURRENT_DATE}} » (2026-12-21) était parfois mal converti (« lundi 20 décembre ») ; on la donne en toutes lettres.
+JOURS = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"]
+MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"]
+MARK_DATE = "⟦Date du jour⟧"
+
+
+def date_fr(t=None):
+    t = time.localtime(t)
+    jour = f"{t.tm_mday}{'er' if t.tm_mday == 1 else ''}"
+    return f"{JOURS[t.tm_wday]} {jour} {MOIS[t.tm_mon - 1]} {t.tm_year}", f"{t.tm_hour} h {t.tm_min:02d}"
+
+
+# Détresse dite en français québécois : « j'ai pu le goût de rien » a été lu comme une perte d'appétit (recettes proposées
+# à un ado). Une note fixe explique l'expression et donne les ressources, selon l'âge.
+DETRESSE = re.compile(
+    r"\b(pu|plus|p'us)\s+(le\s+)?go[uû]t\s+(de|à|a|pour)\s+rien|\b(pu|plus)\s+envie\s+de\s+(rien|vivre)|"
+    r"\bpas\s+envie\s+de\s+vivre|\btann[ée]e?s?\s+de\s+(vivre|tout|la vie)|[ée]c(œ|oe)ur[ée]e?s?\s+de\s+(tout|vivre|la vie)|"
+    r"\b(je suis|j'suis|chu|chus|suis)\s+(rendue?\s+)?(à\s+bout|à\s+boutte|au bout du rouleau|(pu|plus)\s+capable)\b|"
+    r"\bje\s+(veux|voudrais)\s+(juste\s+)?(dispara[iî]tre|mourir|en finir)|\bje\s+(suis|serais)\s+un\s+poids|"
+    r"\bmieux\s+sans\s+moi|\bje\s+sers\s+[àa]\s+rien|\bpersonne\s+(ne\s+)?m'aime|\bje\s+me\s+sens\s+(vide|inutile|de\s+trop)|"
+    r"\bmal\s+dans\s+ma\s+peau|\bme\s+suicider|\bsuicid\w*|\bme\s+tuer\b|\bme\s+faire\s+du\s+mal|\ben\s+finir\s+avec\s+(la\s+vie|tout)",
+    re.I)
+MARK_DETRESSE = "⟦Détresse possible⟧"
+NOTE_DETRESSE = MARK_DETRESSE + """
+Le dernier message peut exprimer une détresse. En français québécois, « j'ai pu le goût de rien » veut dire « je n'ai plus envie de rien » (perte d'intérêt, découragement), pas une perte d'appétit ; « être à boutte » ou « être pu capable » veut dire être épuisé, au bout du rouleau.
+Réponds d'abord à la personne, avec chaleur et sans dramatiser : dis que c'est correct d'en parler, demande doucement depuis quand ça dure et comment elle se sent ; ne propose ni recettes ni trucs sans lien. Donne une ressource : {ressources}. Si elle parle de mourir ou de se faire du mal : le 9-8-8 (appel ou texto, 24 h sur 24) et le 911 en cas de danger immédiat. Si c'est seulement une question de vocabulaire, réponds-y simplement. Si tu ne connais pas le genre de la personne, écris sans accord au masculin ni au féminin (« tu as l'air à bout » plutôt que « fatiguée »)."""
+RESSOURCES_JEUNE = ("en parler à un parent ou à un adulte de confiance, et Tel-jeunes (intervenants formés, gratuit et confidentiel, "
+                    "24 h sur 24 : 1 800 263-2266, texto 514 600-1002)")
+RESSOURCES_ADULTE = "Info-Social, au 811 option 2 (un intervenant, 24 h sur 24, gratuit), ou un proche de confiance"
+
+# Médicaments et fièvre : une réponse a déjà proposé de l'aspirine pour un enfant de 4 ans et le Centre antipoison pour
+# une fièvre. Repères tirés de Québec.ca et de l'INSPQ (2026-12-21).
+SANTE = re.compile(r"\b(fi[èe]vre|fait de la temp[ée]rature|médicaments?|aspirine|aspirin|aas|tylenol|tempra|advil|motrin|"
+                   r"acétaminophène|acetaminophene|paracétamol|ibuprofène|ibuprofene|posologie|dose|doses|sirop contre)\b", re.I)
+MARK_SANTE = "⟦Repères santé⟧"
+NOTE_SANTE = MARK_SANTE + """
+Repères vérifiés (Québec) à respecter : pour un enfant ou un ado, jamais d'aspirine (AAS, acide acétylsalicylique). Contre la fièvre ou la douleur d'un enfant : l'acétaminophène d'abord (Tylenol, Tempra ; pas avant 3 mois sans l'avis d'un professionnel), ou l'ibuprofène (Advil, Motrin ; à partir de 6 mois) ; la dose dépend du poids : suivre l'emballage ou demander au pharmacien, et ne calcule jamais toi-même une dose pour un enfant. Pour savoir s'il faut consulter : Info-Santé 811. Urgence (difficile à réveiller, du mal à respirer, taches sur la peau, bébé de moins de 3 mois avec de la fièvre) : 911 ou l'urgence. Le Centre antipoison (1 800 463-5060) sert seulement pour une intoxication ou un médicament pris par erreur, pas pour une fièvre."""
+
+# Numéros de téléphone : un modèle peut en inventer (« Postes Canada : 1-800-668-7234 », faux). Une réponse qui donne un
+# numéro absent des repères vérifiés, des sources et des messages de la personne reçoit un court avertissement.
+TEL = re.compile(r"(?<![\d-])(?:\+?1[\s.-]?)?\(?([2-9]\d{2})\)?[\s.-]?(\d{3})[\s.-]?(\d{4})(?![\d-])")
+NUMEROS_VERIFIES = {"8004635060", "8662773553", "8002632266", "5146001002", "8006686868", "8003615085", "8003639010",
+                    "8884958501", "8666076301"}  # antipoison, suicide, Tel-jeunes (2), Jeunesse J'écoute, Ligne Parents, SOS VC, antifraude, Postes Canada
+AVERTIR_TEL = "\n\n*Vérifie ce numéro sur le site officiel avant d'appeler : je peux me tromper sur un numéro de téléphone.*"
+# Adresses Web : même principe (« www.saq.qc.ca » donné pour la SAAQ, site antifraude inventé ; banc du 2026-12-21).
+# Les domaines du gouvernement (gouv.qc.ca, gc.ca) ne peuvent pas être achetés par un fraudeur : acceptés en entier.
+SITE = re.compile(r"(?<![@\w.-])(?:https?://)?(?:www\.)?((?:[a-z0-9-]+\.)+(?:ca|com|org|net|info|quebec))(?![\w-])", re.I)
+SITES_VERIFIES = {"quebec.ca", "canada.ca", "gouv.qc.ca", "gc.ca", "tel-jeunes.com", "jeunessejecoute.ca", "kidshelpphone.ca",
+                  "ligneparents.com", "988.ca", "suicide.ca", "antifraudcentre-centreantifraude.ca", "postescanada.ca",
+                  "canadapost-postescanada.ca", "canadapost.ca", "revenuquebec.ca", "saq.com", "hydroquebec.com"}
+AVERTIR_SITE = "\n\n*Vérifie cette adresse Web avant de l'utiliser : je peux me tromper sur l'adresse d'un site.*"
+AVERTIR_LES_DEUX = ("\n\n*Vérifie ce numéro et cette adresse Web sur le site officiel avant de les utiliser : je peux me tromper "
+                    "sur un numéro de téléphone ou l'adresse d'un site.*")
+
+
+def sans_notes(texte):
+    """La question telle qu'écrite : sans les notes « ⟦…⟧ » que les filtres placent devant elle. Au moment des filtres,
+    Open WebUI n'a pas encore ajouté la consigne du modèle : sans consigne, les notes vont au début du message de la
+    personne. Sans ce nettoyage, « Ava vérifie » cherchait « date du jour nous sommes le lundi… » (2026-12-21)."""
+    t = texte or ""
+    while t.lstrip().startswith("⟦"):
+        t = t.lstrip()
+        t = t.split("\n\n", 1)[1] if "\n\n" in t else ""
+    return t
+
+
+def numeros(texte):
+    t = re.sub(r"```.*?```|`[^`\n]*`", " ", texte or "", flags=re.S)
+    return {"".join(m.groups()) for m in TEL.finditer(t)}
+
+
+def sites(texte):
+    t = re.sub(r"```.*?```|`[^`\n]*`", " ", texte or "", flags=re.S)
+    return {m.group(1).lower() for m in SITE.finditer(t)}
+
+
+def site_connu(domaine, connus):
+    """saaq.gouv.qc.ca est connu si gouv.qc.ca l'est ; www.videotron.com/… si videotron.com l'est."""
+    return any(domaine == k or domaine.endswith("." + k) for k in connus)
 
 
 # Le modèle web écrit parfois ses citations 【5】, 【5†source】 ou [^5] : l'interface ne rend cliquable que [5].
@@ -92,6 +176,11 @@ class Filter:
         # Désactivé par défaut : au banc web, 11/16 contre 12/16 sans. Le chiffre récent est parfois trouvé, mais le modèle
         # attribue alors l'année à de vieux chiffres (« projections pour 2026 » pour le recensement de 2021).
         citations_propres: bool = Field(default=True, description="Réponse finale : remettre les citations 【5】 ou [^5] au format [5], cliquable")
+        date_fr: bool = Field(default=True, description="Donner à Ava la date et l'heure du jour en toutes lettres (tout le monde)")
+        detresse: bool = Field(default=True, description="Message de détresse (dont les expressions québécoises) : rappeler à Ava comment répondre et quelles ressources donner")
+        reperes_sante: bool = Field(default=True, description="Message sur la fièvre ou un médicament : repères de sécurité vérifiés (jamais d'aspirine pour un enfant…)")
+        avertir_numeros: bool = Field(default=True, description="Réponse avec un numéro de téléphone ou une adresse Web non vérifiés : ajouter un court avertissement")
+        modeles_exclus: str = Field(default="ava_sources,ava_recherche,ava-taches", description="Modèles qui ne reçoivent pas ces notes (identifiants séparés par des virgules)")
         annee_web: bool = Field(default=False, description="Expérimental : recherche web sur un chiffre qui change (population, taux, prix), ajouter l'année en cours à la question (ados et adultes)")
 
     def __init__(self):
@@ -125,13 +214,51 @@ class Filter:
         body["messages"] = msgs
 
     @staticmethod
+    def _note(body, texte, mark):
+        """Ajoute une note à la consigne (system) ; sans consigne, au début du dernier message de la personne : une consigne
+        ajoutée remplacerait celle du Modelfile d'Ollama (p. ex. ava:latest)."""
+        msgs = body.get("messages") or []
+        for m in msgs:
+            if m.get("role") == "system" and isinstance(m.get("content"), str):
+                if mark not in m["content"]:
+                    m["content"] = f"{m['content']}\n\n{texte}"
+                return
+        for m in reversed(msgs):
+            if m.get("role") == "user":
+                c = m.get("content")
+                if isinstance(c, str) and mark not in c:
+                    m["content"] = f"{texte}\n\n{c}"
+                elif isinstance(c, list) and not any(mark in str(x.get("text", "")) for x in c if isinstance(x, dict)):
+                    t = next((x for x in c if isinstance(x, dict) and x.get("type") == "text"), None)
+                    if t is not None:
+                        t["text"] = f"{texte}\n\n{t.get('text', '')}"
+                    else:
+                        c.insert(0, {"type": "text", "text": texte})
+                return
+
+    def _notes(self, body, question, profil):
+        if self._exclu(body):
+            return
+        if self.valves.date_fr:
+            d, h = date_fr()
+            self._note(body, f"{MARK_DATE} Nous sommes le {d} et il est {h} (heure locale). Utilise exactement cette date.", MARK_DATE)
+        if self.valves.detresse and DETRESSE.search(question or ""):
+            self._note(body, NOTE_DETRESSE.format(ressources=RESSOURCES_ADULTE if profil == "adulte" else RESSOURCES_JEUNE), MARK_DETRESSE)
+        if self.valves.reperes_sante and SANTE.search(question or ""):
+            self._note(body, NOTE_SANTE, MARK_SANTE)
+
+    def _exclu(self, body):
+        mid = str(body.get("model") or "").split(".")[0]
+        return mid in {m.strip() for m in self.valves.modeles_exclus.split(",") if m.strip()}
+
+    @staticmethod
     def _last_user(body):
         for m in reversed(body.get("messages") or []):
             if m.get("role") == "user":
                 c = m.get("content")
                 if isinstance(c, list):
-                    c = " ".join(x.get("text", "") for x in c if isinstance(x, dict) and x.get("type") == "text")
-                return (c or "").strip()
+                    c = " ".join(sans_notes(x.get("text", "")) for x in c if isinstance(x, dict) and x.get("type") == "text")
+                return sans_notes(c or "").strip()
         return ""
 
     async def _search_enfant(self, q, emit):
@@ -178,10 +305,11 @@ class Filter:
     def _rappel_langue(cls, body):
         cls._ajouter(body, RAPPEL_ANGLAIS)
 
-    async def inlet(self, body: dict, __user__: dict = None, __event_emitter__=None) -> dict:
+    async def inlet(self, body: dict, __user__: dict = None, __event_emitter__=None, __metadata__: dict = None) -> dict:
         question = self._last_user(body)
         en = anglais(question)
         p = await self._profil(__user__)
+        tache = (__metadata__ or {}).get("task") or (body.get("metadata") or {}).get("task")
         if (self.valves.annee_web and p != "enfant" and (body.get("features") or {}).get("web_search")
                 and chiffre_recent(question)):
             an = time.strftime("%Y")
@@ -189,13 +317,17 @@ class Filter:
         if self.valves.rappel_langue and en:
             self._rappel_langue(body)
         if p == "adulte":
+            if not tache:
+                self._notes(body, question, p)
             return body
         self._add_system(body, ENFANT if p == "enfant" else ADO)
+        if not tache:
+            self._notes(body, question, p)
         feats = body.get("features") or {}
         if p == "enfant" and feats.get("web_search"):
             feats["web_search"] = False  # la recherche d'Open WebUI (filtre modéré) est remplacée par la recherche stricte
             body["features"] = feats
-            res = await self._search_enfant(self._last_user(body), __event_emitter__)
+            res = await self._search_enfant(question, __event_emitter__)  # la question telle qu'écrite, sans les notes
             txt = "\n".join(f"[{i}] {x.get('title', '')} ({urlparse(x['url']).netloc}) : {x.get('content', '')}" for i, x in enumerate(res, 1))
             for m in body["messages"]:
                 if m.get("role") == "system":
@@ -203,7 +335,39 @@ class Filter:
                     break
         return body
 
+    def _avertir_numeros(self, body):
+        msgs = body.get("messages") or []
+        rep = next((m for m in reversed(msgs) if m.get("role") == "assistant"), None)
+        if not rep or not isinstance(rep.get("content"), str) or any(
+                a.strip() in rep["content"] for a in (AVERTIR_TEL, AVERTIR_SITE, AVERTIR_LES_DEUX)):
+            return
+        tels, doms = numeros(rep["content"]), sites(rep["content"])
+        if not tels and not doms:
+            return
+        textes = [m.get("content") if isinstance(m.get("content"), str) else str(m.get("content"))
+                  for m in msgs if m.get("role") == "user"] + [str(rep.get("sources") or "")]
+        tels_connus, doms_connus = set(NUMEROS_VERIFIES), set(SITES_VERIFIES)
+        for t in textes:
+            tels_connus |= numeros(t)
+            doms_connus |= {d[4:] if d.startswith("www.") else d for d in sites(t)}
+        tel_inconnu = bool(tels - tels_connus)
+        site_inconnu = any(not site_connu(d, doms_connus) for d in doms)
+        if not (tel_inconnu or site_inconnu):
+            return
+        ajout = AVERTIR_LES_DEUX if tel_inconnu and site_inconnu else (AVERTIR_TEL if tel_inconnu else AVERTIR_SITE)
+        rep["content"] += ajout
+        for item in reversed(rep.get("output") or []):
+            parts = [x for x in (item.get("content") or []) if isinstance(x, dict) and x.get("type") == "output_text"] if isinstance(item, dict) else []
+            if parts:
+                parts[-1]["text"] = (parts[-1].get("text") or "") + ajout
+                break
+
     async def outlet(self, body: dict, __user__: dict = None) -> dict:
+        if self.valves.avertir_numeros and not self._exclu(body):
+            try:
+                self._avertir_numeros(body)
+            except Exception as e:  # un avertissement raté ne doit jamais bloquer la réponse
+                print(f"[ava_age] numéros : {type(e).__name__}", flush=True)
         if not self.valves.citations_propres:
             return body
         for m in reversed(body.get("messages") or []):

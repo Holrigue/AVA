@@ -6,9 +6,53 @@ Without limiting other conditions in the License, the grant of rights under the 
 
 For purposes of the foregoing, "Sell" means practicing any or all of the rights granted to you under the License to provide to third parties, for a fee or other consideration (including without limitation fees for hosting or consulting/ support services related to the Software), a product or service whose value derives, entirely or substantially, from the functionality of the Software. Any license notice or attribution required by the License must also include this Commons Clause License Condition notice.
 
+-------------------------------------------------------------------------------
+
+Ava Additional Condition: No Monetization (v1.0)
+
+In addition to the Commons Clause above, the grant of rights under the License does not include the right to
+Monetize the Software, any copy of it, any clone of it (including a clone made with the "Cloner Ava" kit) or any
+fork or derivative work of it.
+
+"Monetize" means obtaining, directly or indirectly, money or any other consideration in connection with the
+Software, including by: selling, reselling, renting or licensing it; charging for its download, installation,
+configuration, cloning, access, accounts, hosting, updates, features or support; offering it through a paid
+subscription or membership; placing advertising, sponsored content or affiliate links in it or in its
+distribution; selling or sharing data collected through it; or including it in a product or service sold for a
+price when the Software is part of what the buyer pays for.
+
+Installing and using the Software are free of charge and must remain so: anyone who receives a copy, a clone or
+a fork must be able to install and use it without paying. This condition does not restrict using the Software for
+one's own needs, at home, at work or within an organization. Any copy, clone or fork must include this LICENSE
+file in full, including the Commons Clause and this condition. Where this condition and another term of the
+License differ, the more restrictive one applies. The English and French versions have equal value.
+
+Condition supplémentaire d'Ava : aucune monétisation (v1.0)
+
+En plus de la Commons Clause ci-dessus, les droits accordés par la Licence ne comprennent pas le droit de
+Monétiser le Logiciel, une copie du Logiciel, un clone du Logiciel (y compris un clone fait avec le kit
+« Cloner Ava ») ni un fork ou une œuvre dérivée du Logiciel.
+
+« Monétiser » signifie obtenir, directement ou indirectement, de l'argent ou toute autre contrepartie en lien avec
+le Logiciel, notamment : le vendre, le revendre, le louer ou en céder une licence ; faire payer son
+téléchargement, son installation, sa configuration, son clonage, son accès, des comptes, son hébergement, ses mises
+à jour, des fonctions ou du soutien ; l'offrir par un abonnement ou une adhésion payants ; y placer, ou placer dans
+sa distribution, de la publicité, du contenu commandité ou des liens d'affiliation ; vendre ou partager des données
+recueillies par son entremise ; ou l'inclure dans un produit ou un service vendu, lorsque le Logiciel fait partie de
+ce que l'acheteur paie.
+
+L'installation et l'utilisation du Logiciel sont gratuites et doivent le rester : toute personne qui reçoit une
+copie, un clone ou un fork doit pouvoir l'installer et l'utiliser sans rien payer. Cette condition ne limite pas
+l'utilisation du Logiciel pour ses propres besoins, à la maison, au travail ou dans une organisation. Toute copie,
+tout clone et tout fork doivent inclure ce fichier LICENSE au complet, y compris la Commons Clause et cette
+condition. Si cette condition et une autre disposition de la Licence diffèrent, la plus restrictive s'applique. Les
+versions anglaise et française ont la même valeur.
+
+-------------------------------------------------------------------------------
+
 Software: Ava (https://github.com/Holrigue/AVA)
 
-License: Apache License, Version 2.0
+License: Apache License, Version 2.0, with the Commons Clause and the Ava Additional Condition: No Monetization
 
 Licensor: The Ava authors (https://github.com/Holrigue/AVA)
 

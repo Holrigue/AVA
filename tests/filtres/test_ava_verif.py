@@ -34,6 +34,8 @@ f.SAVOIR_FILE = str(TMP / "savoir.json")
      "text": "La poutine est un plat de la cuisine québécoise composé de frites, de fromage en grains et de sauce brune."},
     {"title": "Numéros utiles au Québec", "alias": ["centre antipoison", "info-santé", "numéros utiles"], "url": "", "host": "savoir local",
      "text": "Urgence : 911. Info-Santé : 811. Centre antipoison du Québec : 1 800 463-5060."},
+    {"title": "Premier ministre du Québec", "alias": [], "url": "https://fr.wikipedia.org/wiki/Premier_ministre_du_Qu%C3%A9bec",
+     "host": "fr.wikipedia.org", "text": "Le premier ministre du Québec est le chef du gouvernement au Québec."},
     {"title": "Érable à sucre", "alias": [], "url": "https://fr.wikipedia.org/wiki/%C3%89rable_%C3%A0_sucre", "host": "fr.wikipedia.org",
      "text": "L'érable à sucre est un arbre d'Amérique du Nord dont la sève sert à faire le sirop d'érable ; ses feuilles rougissent à l'automne."},
 ]}, ensure_ascii=False), encoding="utf-8")
@@ -80,7 +82,14 @@ CAS = [
     ("C'est quoi le mieux entre un iPhone et un Samsung ?", None), ("Où est-ce que j'ai mis mes clés ?", None),
     ("C'est quoi un bon nom pour un chat ?", None), ("Comment je fais une formule SOMME dans Excel ?", None),
     ("Est-ce que les chiens peuvent manger du chocolat ?", "sante"), ("Le chocolat est-il toxique pour les chats ?", "sante"),
-    ("Où se trouve la Gaspésie ?", "fait"), ("Qui est le premier ministre du Québec ?", "fait"),
+    ("Où se trouve la Gaspésie ?", "fait"), ("Qui est le premier ministre du Québec ?", "recent"),
+    # 2026-12-21 : un poste occupé en ce moment va sur le Web (jamais au savoir local) ; le passé reste un fait stable.
+    ("Qui est le premier ministre du Québec en ce moment ?", "recent"), ("Qui est le maire de Montréal ?", "recent"),
+    ("Qui a été le premier premier ministre du Québec ?", "fait"), ("Qui était premier ministre en 1960 ?", "fait"),
+    ("C'est quoi un ministre ?", "fait"),
+    # « avant impôts » dans un calcul personnel : pas une question de loi
+    ("Si je gagne 52 000 $ par année, combien je reçois par paie aux deux semaines, avant impôts ?", None),
+    ("Est-ce légal de faire un feu dans ma cour ?", "loi"),
     ("Recette de pâté chinois pour ma famille", "recette"), ("Est-ce légal de chasser sur mon terrain ?", "loi"),
     ("Explique-moi la Révolution tranquille", "fait"), ("Raconte-moi Jacques Cartier", "fait"), ("Explique-moi la photosynthèse", None),
     ("Combien d'habitants à Montréal ?", "chiffre"),
@@ -179,6 +188,45 @@ for b in (corps("Recette de pâté chinois", model="ava-famille-code"), corps("R
     avant = json.dumps(b)
     run(x.inlet(b, {"role": "user"}, emit))
     verifie("non visé : inchangé", json.dumps(b) == avant and not x._en_ligne.appels)
+# Poste occupé en ce moment (2026-12-21) : jamais la fiche locale générale ; le Web, et sans source, une note de prudence
+x = nouveau(); x._en_ligne = Faux([])
+b = corps("Qui est le premier ministre du Québec en ce moment ?"); run(x.inlet(b, {}, emit))
+s_ = b["messages"][0]["content"]
+verifie("poste : recherche en ligne de type recent", x._en_ligne.appels and x._en_ligne.appels[0][0] == "recent", x._en_ligne.appels)
+verifie("poste : fiche locale générale jamais donnée", "chef du gouvernement" not in s_, s_[-300:])
+verifie("poste sans source : note de prudence", "peuvent être dépassées" in s_, s_[-300:])
+x = nouveau(); x._en_ligne = Faux([{"title": "Agenda public du premier ministre du Québec - 11 décembre 2026", "url": "https://www.quebec.ca/x",
+                                    "host": "quebec.ca", "text": "Le premier ministre, M. Paul St-Pierre Plamondon, tiendra un point de presse."}])
+b = corps("Qui est le premier ministre du Québec en ce moment ?"); run(x.inlet(b, {}, emit))
+s_ = b["messages"][0]["content"]
+verifie("poste avec source : extrait + consigne « seulement les extraits »", "St-Pierre Plamondon" in s_ and "réponds seulement avec ce que disent les extraits" in s_, s_[-400:])
+x = nouveau(); x._en_ligne = Faux([])
+b = corps("Qui a été le premier premier ministre du Québec ?"); run(x.inlet(b, {}, emit))
+verifie("passé : pas de note de prudence", "peuvent être dépassées" not in b["messages"][0]["content"])
+
+# Notes d'un autre filtre devant la question (pas de consigne au moment des filtres) : la question lue reste la vraie
+verifie("sans_notes", f.sans_notes("⟦Date du jour⟧ Nous sommes le lundi.\n\n⟦Repères santé⟧\nRepères…\n\nRecette de pâté chinois") == "Recette de pâté chinois")
+x = nouveau(); x._en_ligne = Faux(WEB)
+b = corps("⟦Date du jour⟧ Nous sommes le lundi 21 décembre 2026 et il est 17 h 26 (heure locale). Utilise exactement cette date.\n\nRecette de pâté chinois pour 4 personnes", systeme=False)
+run(x.inlet(b, {}, emit))
+c_ = b["messages"][-1]["content"]
+verifie("note de date devant : savoir local trouvé, rien en ligne", "[1] Pâté chinois" in c_ and not x._en_ligne.appels, c_[:300])
+verifie("note de date devant : question gardée à la fin", c_.endswith("Recette de pâté chinois pour 4 personnes"))
+
+# Base jointe d'office au modèle (Ava de l'administrateur, « Projets ») : ce n'est pas un document de la personne (2026-12-21)
+MODELE_KB = {"info": {"meta": {"knowledge": [{"id": "kb-projets", "name": "Projets"}]}}}
+x = nouveau(); x._en_ligne = Faux(WEB)
+b = corps("Recette de pâté chinois", model="ava:latest", systeme=False, files=[{"id": "kb-projets", "name": "Projets", "type": "collection"}])
+run(x.inlet(b, {"role": "admin"}, emit, None, MODELE_KB))
+verifie("base du modèle : vérifié quand même", f.MARK in b["messages"][-1]["content"], b["messages"][-1]["content"][:200])
+verifie("base du modèle : aucune consigne ajoutée", not any(m["role"] == "system" for m in b["messages"]))
+x = nouveau(); x._en_ligne = Faux(WEB)
+b = corps("Recette de pâté chinois", model="ava:latest", files=[{"id": "kb-projets"}, {"type": "collection", "id": "mes-notes"}])
+avant = json.dumps(b); run(x.inlet(b, {"role": "admin"}, emit, None, MODELE_KB))
+verifie("base du modèle + collection de la personne : inchangé", json.dumps(b) == avant)
+x = nouveau(); x._en_ligne = Faux(WEB)
+b = corps("Recette de pâté chinois", files=[{"id": "vieille", "legacy": True}]); run(x.inlet(b, {}, emit))
+verifie("base ancienne (legacy) du modèle : vérifié quand même", f.MARK in b["messages"][0]["content"])
 x = nouveau(); x._en_ligne = Faux(WEB)
 b = corps("Recette de pâté chinois"); run(x.inlet(b, {}, emit, {"task": "title_generation"}))
 verifie("tâche de fond : ignorée", f.MARK not in json.dumps(b, ensure_ascii=False) and not x._en_ligne.appels)

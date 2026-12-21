@@ -2021,6 +2021,14 @@
   // Modèle de BASE (sans la longue consigne, comme « Ava t'explique »), sans réflexion, en flux. Le filtre selon l'âge s'applique.
   const SR_AI_MODEL = 'qwen3:14b';
   const srProfil = () => (sr && sr.data && sr.data.profil) || exProfil || 'adulte';
+  // Recherche clairement en anglais (au moins 2 petits mots anglais, aucun accent ni mot français) : résumé en anglais.
+  const SR_EN = new Set('the a an is are was were what how why when where which who can could would should do does did i you my your it this that of to in on for with and or not at from about best vs'.split(' '));
+  const SR_FR = new Set('le la les des du de un une est et que qui quoi pour je tu il elle mon ma mes pas comment pourquoi quand où avec dans sur au aux ce cette ces en recette meilleur'.split(' '));
+  function srAnglais(q) {
+    const t = String(q || '').toLowerCase(); if (/[àâçéèêëîïôûùüÿœ]/.test(t)) return false;
+    const m = t.match(/[a-z']+/g) || [], en = m.filter((w) => SR_EN.has(w)).length, fr = m.filter((w) => SR_FR.has(w)).length;
+    return m.length >= 2 && en >= 1 && fr === 0 && (en >= 2 || m.length <= 5);
+  }
   function srPrompt(q, items, profil) {
     const now = new Date(), jour = now.toLocaleDateString('fr-CA', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
     const style = profil === 'enfant' ? '2 ou 3 phrases très simples, comme pour un enfant de 8 ans, sans mot compliqué ; tutoie l\'enfant.'
@@ -2029,9 +2037,27 @@
     // Encadré « En bref » (savoir local d'Ava ou Wikipédia, 2026-12-21) : contexte sûr, sans numéro (les numéros renvoient aux résultats).
     const ib = sr && sr.data && sr.data.infobox && sr.data.infobox.title ? sr.data.infobox : null;
     const bref = ib ? `En bref (contexte sûr, ne le cite pas) : ${ib.title} : ${String(ib.content || '').slice(0, 600)}\n` : '';
+    // 2e essai du 2026-12-21 : la règle seule ne suffisait pas (« SAQ fermée le dimanche » tiré de la page « Nous contacter »).
+    // On marque donc les pages de contact, et on montre les horaires de succursales des recherches liées (adultes seulement :
+    // pour les jeunes, le relais retire ces fiches de commerces).
+    // Une règle seule ne suffit pas au modèle (il se contredisait encore) : les heures d'une page de contact sont retirées
+    // du texte, sauf si la recherche porte justement sur le service à la clientèle.
+    const veutService = /client|contact|joindre|t[ée]l[ée]phone|appeler|customer/i.test(q);
+    const contact = (x) => !veutService && /contact|nous[- ]joindre|service[- ](à|a)[- ]la[- ]client|customer[- ]service/i.test(`${x.title} ${x.url || ''}`);
+    const JOURS = /(lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche|monday|tuesday|wednesday|thursday|friday|saturday|sunday)[^.;·]*?(ferm[ée]e?s?|closed|\d{1,2}\s*(h|:|am|pm))[^.;·]*[.;·]?/gi;
+    const texte = (x) => contact(x)
+      ? `${String(x.content || '').replace(JOURS, ' ').replace(/heures d'ouverture\s*\.?/gi, ' ').replace(/\s+/g, ' ').trim()} (page de contact : les heures du service à la clientèle ont été retirées, elles ne disent rien sur les magasins ni les bureaux)`
+      : x.content;
+    const fiches = profil === 'enfant' || profil === 'ado' ? []
+      : ((sr && sr.data && sr.data.suggestions) || []).filter((t) => /\b(lun|mar|mer|jeu|ven|sam|dim)\.\s*:\s*\d/i.test(t)).slice(0, 4);
+    const horaires = fiches.length ? `Horaires de succursales (fiches de commerces, sans numéro de source) : ${fiches.join(' ; ')}\n` : '';
     return `Tu es Ava, l'assistante de la famille. Nous sommes le ${jour}.\nRecherche : « ${q} »\n${bref}Résultats (numérotés) :\n` +
-      items.map((x, i) => `[${i + 1}] ${x.title} — ${x.host}${x.date ? ' — ' + String(x.date).slice(0, 10) : ''} : ${x.content}`).join('\n') +
-      `\n\nRédige « Ava résume » : la réponse utile à cette recherche, en français québécois, en t'appuyant UNIQUEMENT sur ces résultats.\n` +
+      items.map((x, i) => `[${i + 1}] ${x.title} — ${x.host}${x.date ? ' — ' + String(x.date).slice(0, 10) : ''} : ${texte(x)}`).join('\n') +
+      `\n${horaires}\nRédige « Ava résume » : la réponse utile à cette recherche, en ${srAnglais(q) ? 'anglais canadien (the search is in English)' : 'français québécois'}, en t'appuyant UNIQUEMENT sur ces résultats.\n` +
+      // Banc du 2026-12-21 : « SAQ dimanche » → « fermée le dimanche » (c'était l'horaire du service à la clientèle) ;
+      // « 3,1 % fixé par le TAL » → « taux maximal autorisé ». On lit chaque résultat dans son contexte et on garde ses nuances.
+      `- Lis chaque résultat dans son contexte : l'horaire d'un service à la clientèle n'est pas celui des magasins, un cas particulier n'est pas une règle générale. Si les résultats se contredisent, dis-le.\n` +
+      `- Garde les nuances des sources : un chiffre « de référence », « estimé » ou « proposé » n'est pas un maximum ni une obligation.\n` +
       `- Après chaque fait, mets le numéro de sa source entre crochets, ex. [2].\n- ${style}\n- Mets en **gras** les mots clés. Pas de titre, pas d'introduction, pas de conclusion.\n` +
       `- Si les résultats ne répondent pas à la recherche, dis-le en une phrase et suggère d'autres mots.`;
   }
@@ -2146,6 +2172,7 @@
     ['intimidation', /intimid|harcèl|cyberintimid|on rit de moi|méchants? avec moi/i],
     ['danger_enfant', /\bfeu\b|allumette|briquet|couteau|scie|perceuse|\bfour\b|électricité|prise électrique|baignade|piscine|feux d.artifice|pétard/i],
   ];
+  const SR_SANTE_LARGE = /\bmal (de|à|au|aux)\b|malad|santé|sante|médecin|medecin|pharmac|hôpital|hopital|clinique|urgence|infection|allergi|asthme|diabète|cancer|virus|grippe|covid|rhume|toux|blessure|brûlure|entorse|fracture|nausée|vomi|diarrh|migraine|bébé|sommeil|insomnie|anxiét|dépress|stress|calorie|nutrition|vitamine|\bdents?\b|eczéma|acné|tension|cholestérol|cœur|poumon|rein|foie|soin|traitement|thérap|psycho|cerveau|sang|peau|yeux|oreille|gorge|ventre|estomac|enfant malade|\bpoux\b|varicelle|otite|gastro/i;
   const srGuideOff = () => get('ava-sr-guide') === 'off' && srProfil() === 'adulte';
   function srCtxPrompt(q, profil) {
     return `Classe cette recherche web faite par ${profil === 'enfant' ? 'un enfant' : profil === 'ado' ? 'un ado' : 'un adulte'} : « ${q} ».\n` +
@@ -2170,6 +2197,7 @@
     try { c = srJson(await srAsk('ava-taches', srCtxPrompt(mine.q, profil), mine.aiCtl && mine.aiCtl.signal)); } catch (e) {}
     if (sr !== mine) return;
     let cat = c && ACC[c.categorie] ? c.categorie : 'courant';
+    if (cat === 'sante' && !SR_RULES[1][1].test(mine.q) && !SR_SANTE_LARGE.test(mine.q)) cat = 'courant'; // faux positif du petit modèle (2026-12-21)
     if (cat === 'courant') { const hit = SR_RULES.find(([, re]) => re.test(mine.q)); if (hit) cat = hit[0]; }
     if (SR_SENS.test(mine.q)) cat = 'detresse';
     if (cat === 'danger_enfant' && profil !== 'enfant') cat = 'courant';
@@ -2189,12 +2217,17 @@
     const prompt = `Tu es Ava, guide du numérique de la famille. Quelqu'un vient de chercher : « ${mine.q} », dans Ava, le moteur de recherche privé de la famille, qui fonctionne à la maison.\n` +
       (vus ? `Voici les résultats qu'il voit à l'écran :\n${vus}\n` : '') +
       'Ne recommande JAMAIS un autre moteur de recherche ou assistant (Google, Bing, ChatGPT, etc.) : la personne est déjà au bon endroit. Ne lui explique pas comment faire une recherche.\n' +
+      // « Poki ou 1001 Jeux sont des sites connus et sûrs » (enfant, 2026-12-21) : Ava ne peut pas le garantir.
+      'Ne dis jamais qu\'un site précis est « sûr » ou « fiable » à coup sûr : montre plutôt à quoi on reconnaît une source fiable ou un piège (publicités, achats, demande de compte).\n' +
       `Choisis UN concept du numérique utile pour bien lire CES résultats-là (suggestion : « ${x.concept} » ; ex. source fiable, avis en ligne, publicité ou contenu commandité, classement, date d'une information, désinformation, vie privée, IA), et explique-le ${ton}, avec un exemple tiré de cette recherche ou de ces résultats (2 ou 3 phrases).\n` +
       `Puis définis 3 VRAIS mots du numérique liés à ce concept (ex. lien, URL, algorithme, témoin, hameçonnage ; jamais un mot courant comme « chercher » ou « sauter »), une phrase chacun, même ton.\n` +
       (profil === 'adulte' ? '' : 'Ajoute une petite question à choix (2 choix, un seul bon) pour vérifier, avec une explication encourageante.\n') +
       'Réponds uniquement en JSON : {"titre": "question ou titre court", "texte": "...", "definitions": [{"terme": "...", "def": "..."}]' +
       (profil === 'adulte' ? '' : ', "question": {"q": "...", "choix": [{"t": "...", "ok": true}, {"t": "...", "ok": false}], "explication": "..."}') + '}';
-    try { x.guide = srJson(await srAsk(SR_AI_MODEL, prompt, mine.aiCtl && mine.aiCtl.signal)); } catch (e) {}
+    for (let essai = 0; essai < 2 && !(x.guide && x.guide.texte); essai++) { // JSON illisible (1 fois sur 11 au banc du 2026-12-21) : un autre essai
+      try { x.guide = srJson(await srAsk(SR_AI_MODEL, prompt, mine.aiCtl && mine.aiCtl.signal)); } catch (e) { if (e.name === 'AbortError') break; }
+      if (sr !== mine) return;
+    }
     x.writing = false; if (!x.guide || !x.guide.texte) { x.guide = null; x.failed = true; }
     if (x.guide) { try { sessionStorage.setItem(x.key, JSON.stringify({ ...x, writing: false })); } catch (e) {} }
     if (sr === mine) srGuideRender();

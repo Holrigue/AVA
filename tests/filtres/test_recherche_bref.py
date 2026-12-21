@@ -82,5 +82,15 @@ verifie("hors ligne, rien de local : message d'erreur", d.get("error") and not d
 d = cherche("pâté chinois", "images")
 verifie("images : pas de savoir local", d.get("error"), d)
 
+# Banc du 2026-12-21 : réseaux sociaux retirés pour les enfants ; fiches de commerces retirées des recherches liées des jeunes
+mod = r  # module chargé plus haut
+for h_, attendu in [("www.reddit.com", True), ("m.facebook.com", True), ("fr.reddit.com", True), ("x.com", True),
+                    ("box.com", False), ("www.alloprof.qc.ca", False), ("nationalgeographic.fr", False)]:
+    verifie("social enfant", mod._social(h_) == attendu, h_)
+for s_, attendu in [("Capt'n Vape Joliette 4,5 (46) Magasin ⋅ 373 Rue Notre Dame Ouvert · Ferme à 22 h 00", True),
+                    ("SAQ Berthierville, QC dim. : 11 h 00–17 h 00", False), ("argentinosaurus", False),
+                    ("vapoteuse dangers poumons", False), ("Popavape Rawdon | Vape Shop 4,8 (41)", True)]:
+    verifie("fiche de commerce", bool(mod.FICHE_COMMERCE.search(s_)) == attendu, s_)
+
 print(f"{ok} réussis, {ko} échecs")
 sys.exit(1 if ko else 0)

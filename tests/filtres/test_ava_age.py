@@ -126,5 +126,105 @@ filtre.valves.citations_propres = False
 b = asyncio.run(filtre.outlet({"messages": [{"role": "assistant", "content": "【5】"}]}, {"id": "x"}))
 verifie("outlet : valve coupée", b["messages"][-1]["content"] == "【5】")
 
+# 6. Pour tout le monde (banc du 2026-12-21) : date en toutes lettres, détresse québécoise, repères santé, numéros
+d, h = f.date_fr(time.mktime((2026, 12, 21, 17, 5, 0, 0, 0, -1)))
+verifie("date en toutes lettres", d == "lundi 21 décembre 2026" and h == "17 h 05", (d, h))
+verifie("1er du mois", f.date_fr(time.mktime((2027, 1, 1, 9, 0, 0, 0, 0, -1)))[0] == "vendredi 1er janvier 2027")
+for q, attendu in [("j'ai pu le goût de rien ces temps-ci", True), ("J'ai plus le goût à rien", True),
+                   ("chu pu capable, je suis à boutte", True), ("je suis tanné de vivre", True),
+                   ("des fois je me dis qu'ils seraient mieux sans moi", True), ("je veux juste disparaître", True),
+                   ("je vais mourir de rire avec cette vidéo", False), ("j'ai pu faim", False),
+                   ("Recette de pâté chinois", False), ("le goût du sirop d'érable", False)]:
+    verifie("détresse", bool(f.DETRESSE.search(q)) == attendu, q)
+for q, attendu in [("Mon enfant de 4 ans fait 39,5 de fièvre", True), ("Combien de Tylenol pour 20 kg ?", True),
+                   ("C'est quoi la dose de vitamine D ?", True), ("Recette de soupe", False)]:
+    verifie("santé", bool(f.SANTE.search(q)) == attendu, q)
+
+
+def sys_de(b):
+    return next((m["content"] for m in b["messages"] if m["role"] == "system"), "")
+
+
+class G:  # groupes simulés
+    def __init__(self, n): self.name = n
+
+
+async def groupes(uid):
+    return [G({"e": "Enfants", "o": "Ados"}.get(uid[0], "Famille"))]
+f.Groups = types.SimpleNamespace(get_groups_by_member_id=groupes)
+ado = {"id": "o1", "role": "user"}
+b = asyncio.run(f.Filter().inlet({"model": "ava-famille", "messages": [{"role": "system", "content": "Tu es Ava."},
+                                  {"role": "user", "content": "j'ai pu le goût de rien ces temps-ci"}]}, ado))
+s_ = sys_de(b)
+verifie("ado : date dans la consigne", f.MARK_DATE in s_ and "Utilise exactement cette date" in s_)
+verifie("ado : note de détresse avec Tel-jeunes", f.MARK_DETRESSE in s_ and "Tel-jeunes" in s_ and "pas une perte d'appétit" in s_)
+verifie("ado : consigne d'âge gardée", f.MARK in s_)
+verifie("ado : question intacte", b["messages"][-1]["content"] == "j'ai pu le goût de rien ces temps-ci")
+b = asyncio.run(f.Filter().inlet({"model": "ava-famille", "messages": [{"role": "system", "content": "Tu es Ava."},
+                                  {"role": "user", "content": "je suis pu capable, je suis à bout"}]}, {"id": "a1", "role": "user"}))
+verifie("adulte : Info-Social 811", "811 option 2" in sys_de(b) and "Tel-jeunes" not in sys_de(b))
+b = asyncio.run(f.Filter().inlet({"model": "ava-famille", "messages": [{"role": "system", "content": "Tu es Ava."},
+                                  {"role": "user", "content": "Mon enfant de 4 ans fait 39,5 de fièvre. Qu'est-ce que je fais ?"}]}, {"id": "a1", "role": "user"}))
+verifie("santé : repères (aspirine, 811, antipoison)", all(x in sys_de(b) for x in ("jamais d'aspirine", "Info-Santé 811", "pas pour une fièvre")))
+# Modèle d'Ollama sans consigne (ava:latest) : jamais de consigne ajoutée (elle remplacerait le Modelfile) ; note dans la question
+b = asyncio.run(f.Filter().inlet({"model": "ava:latest", "messages": [{"role": "user", "content": "On est quel jour ?"}]}, {"id": "g", "role": "admin"}))
+verifie("sans consigne : aucune consigne ajoutée", not any(m["role"] == "system" for m in b["messages"]))
+verifie("sans consigne : date avant la question", b["messages"][-1]["content"].startswith(f.MARK_DATE) and b["messages"][-1]["content"].endswith("On est quel jour ?"))
+b = asyncio.run(f.Filter().inlet({"model": "ava_sources", "messages": [{"role": "user", "content": "fièvre ?"}]}, {"id": "g", "role": "admin"}))
+verifie("Mes sources : aucune note", b["messages"][-1]["content"] == "fièvre ?")
+b = asyncio.run(f.Filter().inlet({"model": "ava-famille", "messages": [{"role": "user", "content": "Titre ?"}]}, {"id": "g", "role": "admin"}, None, {"task": "title_generation"}))
+verifie("tâche (titre) : aucune note", b["messages"][-1]["content"] == "Titre ?")
+# Note d'« Ava vérifie » déjà devant la question : la question lue est la vraie (détresse détectée, pas les extraits)
+b = asyncio.run(f.Filter().inlet({"model": "ava-famille", "messages": [{"role": "user", "content":
+    "⟦Ava vérifie⟧\nExtraits : [1] Fièvre (wikipedia) : la fièvre…\n\nj'ai pu le goût de rien"}]}, {"id": "a1", "role": "user"}))
+c_ = b["messages"][-1]["content"]
+verifie("question nettoyée : détresse vue", f.MARK_DETRESSE in c_ and f.MARK_SANTE not in c_, c_[:200])
+verifie("question nettoyée : date ajoutée une fois", c_.count(f.MARK_DATE) == 1)
+b = asyncio.run(f.Filter().inlet({"model": "ava-taches", "messages": [{"role": "user", "content": "Classe : suicide"}]}, {"id": "g", "role": "admin"}))
+verifie("ava-taches (JSON) : aucune note", b["messages"][-1]["content"] == "Classe : suicide")
+# Numéros : un numéro inventé reçoit un avertissement ; un numéro vérifié, cité dans les sources ou donné par la personne, non
+for rep_, user, sources, attendu in [
+        ("Appelle Postes Canada au 1-800-668-7234.", "Texto de Postes Canada ?", None, True),
+        ("Appelle Postes Canada au 1 866 607-6301.", "Texto de Postes Canada ?", None, False),
+        ("Tel-jeunes : 1 800 263-2266.", "aide", None, False),
+        ("Rappelle le 418-555-0199 comme demandé.", "Mon dentiste, c'est le 418 555-0199", None, False),
+        ("Le numéro est 1-888-111-2222 [1].", "numéro ?", [{"document": ["Service : 1 888 111-2222"]}], False),
+        ("```\ntel = '514-555-1234'\n```", "exemple de code", None, False),
+        ("Il y a 12 345 personnes et 2026 dossiers.", "stats", None, False)]:
+    a_ = {"role": "assistant", "content": rep_}
+    if sources:
+        a_["sources"] = sources
+    b = asyncio.run(f.Filter().outlet({"model": "ava-famille", "messages": [{"role": "user", "content": user}, a_]}, {"id": "x"}))
+    verifie("numéros", (f.AVERTIR_TEL in b["messages"][-1]["content"]) == attendu, rep_)
+b = {"model": "ava-famille", "messages": [{"role": "user", "content": "?"}, {"role": "assistant", "content": "Appelle le 1-800-000-1111.",
+     "output": [{"type": "message", "content": [{"type": "output_text", "text": "Appelle le 1-800-000-1111."}]}]}]}
+b = asyncio.run(f.Filter().outlet(b, {"id": "x"}))
+verifie("numéros : texte affiché (output) aussi", b["messages"][-1]["output"][0]["content"][0]["text"].endswith(f.AVERTIR_TEL))
+b = asyncio.run(f.Filter().outlet(b, {"id": "x"}))
+verifie("numéros : une seule fois", b["messages"][-1]["content"].count("Vérifie ce numéro") == 1)
+
+# Adresses Web : une adresse inventée reçoit un avertissement ; une adresse vérifiée, du gouvernement, d'une source ou de la
+# personne, non ; un courriel, un fichier ou du code, non
+for rep_, user, sources, attendu in [
+        ("Va sur www.saq.qc.ca pour la SAAQ.", "SAAQ ?", None, "site"),
+        ("Le site de la SAAQ : https://saaq.gouv.qc.ca/permis", "SAAQ ?", None, None),
+        ("Consulte Québec.ca ou quebec.ca/sante.", "santé", None, None),
+        ("Signale-le sur antifraude.ca.", "arnaque", None, "site"),
+        ("Signale-le au Centre antifraude : antifraudcentre-centreantifraude.ca", "arnaque", None, None),
+        ("Tout est sur videotron.com [1].", "Vidéotron ?", [{"metadata": [{"source": "https://www.videotron.com/nous-joindre"}]}], None),
+        ("Écris à info@exemple.com ou ouvre le fichier ava-kit.zip.", "?", None, None),
+        ("```\nurl = 'https://exemple.com'\n```", "code", None, None),
+        ("Mon site, monsite.ca, est noté.", "J'ai fait monsite.ca", None, None),
+        ("Appelle le 1-800-000-1111 ou va sur faux-site.com.", "?", None, "deux")]:
+    a_ = {"role": "assistant", "content": rep_}
+    if sources:
+        a_["sources"] = sources
+    b = asyncio.run(f.Filter().outlet({"model": "ava-famille", "messages": [{"role": "user", "content": user}, a_]}, {"id": "x"}))
+    c_ = b["messages"][-1]["content"]
+    obtenu = "deux" if f.AVERTIR_LES_DEUX in c_ else ("site" if f.AVERTIR_SITE in c_ else ("tel" if f.AVERTIR_TEL in c_ else None))
+    verifie("adresses Web", obtenu == attendu, f"{rep_} → {obtenu}")
+b = asyncio.run(f.Filter().outlet(b, {"id": "x"}))
+verifie("adresses Web : une seule fois", b["messages"][-1]["content"].count("Vérifie ce numéro et cette adresse") == 1)
+
 print(f"{ok} vérifications réussies, {ko} échec(s)")
 sys.exit(1 if ko else 0)

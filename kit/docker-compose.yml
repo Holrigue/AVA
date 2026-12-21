@@ -55,6 +55,8 @@ services:
       ANONYMIZED_TELEMETRY: "False"
       SCARF_NO_ANALYTICS: "true"
       DO_NOT_TRACK: "true"
+      # Heure du Québec : sans elle, le conteneur est en UTC (date et heure d'Ava décalées de 5 h le soir).
+      TZ: ${TZ:-America/Toronto}
       ENABLE_ADMIN_CHAT_ACCESS: "false"
       ENABLE_ADMIN_EXPORT: "false"
     healthcheck:

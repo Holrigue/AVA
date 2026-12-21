@@ -25,3 +25,6 @@ publiée : une fois par jour, elle regarde la page publique du projet sur GitHub
 
 Désinstaller : dans le dossier %USERPROFILE%\Ava, « docker compose -p ava down -v » (efface aussi les conversations),
 puis désinstaller Ollama et Docker Desktop depuis les Paramètres de Windows.
+
+Licence : l'installation d'Ava est gratuite. La vente et la revente sont interdites, y compris pour les
+clones d'Ava et les forks du projet : aucune monétisation n'est permise. Voir NOTE-LICENCE.md et LICENSE.

@@ -299,15 +299,18 @@ Identité visuelle : [`branding/BRAND_GUIDELINES.md`](branding/BRAND_GUIDELINES.
 
 ## Licence
 
-Ava est offerte gratuitement, avec son code source, sous la licence **Apache 2.0 assortie de la « Commons Clause »**. Le texte complet est dans le fichier [`LICENSE`](LICENSE). Voici un résumé, sans valeur juridique (seul le texte de la licence fait foi) :
+**L'installation d'Ava est gratuite, et la vente comme la revente sont interdites, y compris pour les clones d'Ava et les forks du projet : aucune monétisation n'est permise.** Note complète : [`NOTE-LICENCE.md`](NOTE-LICENCE.md).
+
+Ava est offerte avec son code source, sous la licence **Apache 2.0 assortie de la « Commons Clause » et de la condition « aucune monétisation »**. Le texte complet est dans le fichier [`LICENSE`](LICENSE), en anglais et en français pour la condition d'Ava. Voici un résumé, sans valeur juridique (seul le texte de la licence fait foi) :
 
 | Permis | Interdit |
 |---|---|
-| Utiliser Ava, à la maison comme au travail | **Vendre ou revendre Ava**, une copie d'Ava ou un fork d'Ava |
-| Copier, modifier et partager Ava gratuitement | Faire payer un produit ou un service dont la valeur vient entièrement ou en grande partie d'Ava (par exemple, de l'hébergement, de l'installation ou du soutien payants) |
-| Créer un fork et le publier | Retirer la licence ou les mentions de droits d'auteur |
+| Installer et utiliser Ava gratuitement, à la maison comme au travail | **Vendre ou revendre Ava**, une copie d'Ava, un clone fait avec « Cloner Ava » ou un fork d'Ava |
+| Copier, modifier et partager Ava gratuitement | Faire payer l'installation, le clonage, l'accès, l'hébergement, les mises à jour, des fonctions ou du soutien |
+| Créer un fork gratuit et le publier | Toute autre monétisation : abonnement, publicité, contenu commandité, liens d'affiliation, vente de données, inclusion dans un produit ou un service vendu |
+| | Retirer la licence ou les mentions de droits d'auteur |
 
-- Toute copie et tout fork doivent garder le fichier `LICENSE` au complet, Commons Clause comprise, et indiquer les fichiers modifiés.
+- Toute copie, tout clone et tout fork doivent garder le fichier `LICENSE` au complet, Commons Clause et condition « aucune monétisation » comprises, et indiquer les fichiers modifiés. Le kit d'installation et les clones contiennent ce fichier et la note.
 - Ava est fournie « telle quelle », sans garantie.
-- Comme la vente est interdite, Ava n'est pas « open source » au sens strict de l'Open Source Initiative : son code est public et libre d'usage, mais pas de commerce.
+- Comme la vente et la monétisation sont interdites, Ava n'est pas « open source » au sens strict de l'Open Source Initiative : son code est public et libre d'usage, mais pas de commerce.
 - Les logiciels et modèles sur lesquels Ava s'appuie (Ollama, Open WebUI, SearXNG, les modèles d'IA) gardent leur propre licence. Par exemple, la licence d'Open WebUI permet de changer son apparence pour une installation d'au plus 50 utilisateurs par période de 30 jours, ce qui couvre une famille.

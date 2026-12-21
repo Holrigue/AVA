@@ -2,13 +2,14 @@
 title: Ava – Recherche
 description: Relais privé vers SearXNG pour la page « Recherche » d'Ava (moteur de recherche). Reçoit une requête en JSON, renvoie les résultats en JSON. Filtre selon l'âge : toujours strict pour les enfants ; modéré par défaut et réglable (strict ou désactivé) pour les ados et les adultes. Les vignettes d'images sont téléchargées ici (le navigateur ne contacte pas les sites). Encadré « En bref » tiré du savoir local d'Ava ou de Wikipédia ; hors ligne, le savoir local répond. Aucun témoin, aucun modèle d'IA ; rien n'est enregistré.
 author: Ava (Claude, 2026-12-17)
-version: 1.1
+version: 1.2
 """
 # Installé par scripts/owui_recherche.py. Appel : POST /api/chat/completions, model « ava_recherche », dernier message =
 # {"q": "...", "cat": "general|news|images|videos", "page": 1, "time": ""|"day"|"week"|"month"|"year"}.
 import asyncio
 import base64
 import json
+import re
 import time
 from urllib.parse import unquote, urlparse
 
@@ -26,6 +27,19 @@ STOP = {"comment", "pourquoi", "quoi", "quel", "quelle", "quels", "quelles", "co
         "where", "when", "which", "the", "sont", "faire", "peut", "dans", "pour", "avec", "sur"}
 # Moteurs préférés (2026-12-18) : à pertinence égale, leurs résultats passent devant ceux de Google et Bing.
 PREFERES = ("brave", "duckduckgo")
+# Banc du 2026-12-21. Enfants : les réseaux sociaux et forums (Reddit, Facebook…) ne sont pas faits pour eux, même avec
+# le filtre strict. Enfants et ados : les fiches de commerces que Google glisse dans les « Recherches liées »
+# (« Capt'n Vape Joliette 4,5 (46) Magasin… Ouvert ») sont retirées ; les adultes les gardent (heures d'ouverture utiles).
+SOCIAUX_ENFANT = ("reddit.com", "facebook.com", "fb.com", "instagram.com", "tiktok.com", "x.com", "twitter.com", "threads.net",
+                  "discord.com", "discord.gg", "4chan.org", "snapchat.com", "tumblr.com", "pinterest.com", "quora.com", "kick.com", "twitch.tv")
+FICHE_COMMERCE = re.compile(r"\b(ouvert|fermé|ferme à|ouvre à|ouvert 24 h)\b|\d,\d\s*\(\d+\)|⋅|·\s*(magasin|boutique|bar|restaurant)", re.I)
+
+
+def _social(host):
+    h = (host or "").lower().removeprefix("www.").removeprefix("m.")
+    return any(h == d or h.endswith("." + d) for d in SOCIAUX_ENFANT)
+
+
 CACHE_S = 600  # une même recherche dans les 10 minutes ne réinterroge pas les moteurs (moins de blocages de Brave et DuckDuckGo)
 SAVOIR_FILE = "/app/backend/data/cache/ava-savoir-local.json"  # savoir local partagé avec le filtre « Ava vérifie » (2026-12-21)
 UA = "AvaVerif/1.0 (https://github.com/Holrigue/AVA)"  # politique de Wikimédia : agent identifiable (la page du projet)
@@ -317,8 +331,13 @@ class Pipe:
                 else:
                     for r_ in res:
                         r_["thumb"] = ""
+                if profil == "enfant":
+                    res = [r_ for r_ in res if not _social(r_["host"])]
                 out["results"] = res
-                out["suggestions"] = (d.get("suggestions") or [])[:8]
+                sugg = [x for x in (d.get("suggestions") or []) if isinstance(x, str)]
+                if profil in ("enfant", "ado"):
+                    sugg = [x for x in sugg if not FICHE_COMMERCE.search(x)]
+                out["suggestions"] = sugg[:8]
                 out["answers"] = [a if isinstance(a, str) else a.get("answer", "") for a in (d.get("answers") or [])][:2]
                 ib = (d.get("infoboxes") or [None])[0]
                 if ib:
