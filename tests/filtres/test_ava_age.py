@@ -104,5 +104,27 @@ parts = b["messages"][-1]["content"]
 verifie("liste : image gardée", parts[0]["type"] == "image_url")
 verifie("liste : texte complété", parts[1]["text"].endswith(f"(chiffres récents, {an})"), repr(parts[1]["text"]))
 
+# 5. Citations : 【5】, 【5†source】 et [^5] deviennent [5] ; le code et les définitions de notes restent intacts
+for avant, apres in [("Le taux est de 2,75 % 【5】.", "Le taux est de 2,75 % [5]."),
+                     ("Selon 【3†source】 et [^2][^8].", "Selon [3] et [2][8]."),
+                     ("[^2]: Gouvernement du Canada", "[^2]: Gouvernement du Canada"),
+                     ("Regex : `[^2]` puis ```\nre.sub(r'[^0-9]', '', x)  # [^2]\n```", "Regex : `[^2]` puis ```\nre.sub(r'[^0-9]', '', x)  # [^2]\n```"),
+                     ("Déjà [1][2].", "Déjà [1][2].")]:
+    verifie("citations", f.citations(avant) == apres, repr(f.citations(avant)))
+b = {"messages": [{"role": "user", "content": "Taux ? 【1】"}, {"role": "assistant", "content": "C'est 2,75 % 【5】."}]}
+b = asyncio.run(f.Filter().outlet(b, {"id": "x"}))
+verifie("outlet : réponse corrigée", b["messages"][-1]["content"] == "C'est 2,75 % [5].", b["messages"][-1]["content"])
+verifie("outlet : question intacte", b["messages"][0]["content"] == "Taux ? 【1】")
+b = {"messages": [{"role": "assistant", "content": "Taux 【5】.", "output": [{"type": "message", "role": "assistant", "content": [
+    {"type": "output_text", "text": "Taux 【5】."}]}, {"type": "reasoning", "content": [{"type": "reasoning_text", "text": "【5】"}]}]}]}
+b = asyncio.run(f.Filter().outlet(b, {"id": "x"}))
+o = b["messages"][-1]["output"]
+verifie("outlet : texte affiché (output) corrigé", o[0]["content"][0]["text"] == "Taux [5].", o[0]["content"][0]["text"])
+verifie("outlet : raisonnement intact", o[1]["content"][0]["text"] == "【5】")
+filtre = f.Filter()
+filtre.valves.citations_propres = False
+b = asyncio.run(filtre.outlet({"messages": [{"role": "assistant", "content": "【5】"}]}, {"id": "x"}))
+verifie("outlet : valve coupée", b["messages"][-1]["content"] == "【5】")
+
 print(f"{ok} vérifications réussies, {ko} échec(s)")
 sys.exit(1 if ko else 0)

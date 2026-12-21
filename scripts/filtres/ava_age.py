@@ -1,7 +1,7 @@
 """
 title: Encadrement selon l'âge
 description: Pour les membres des groupes « Enfants » et « Ados », ajoute à Ava (tous les modes : Ava, Web, Code) des consignes adaptées à leur âge ; pour les enfants, la recherche Web passe par le filtre strict (SafeSearch). Les adultes ne voient aucune différence. Tout reste sur l'ordinateur de la maison.
-version: 1.3.0
+version: 1.4.0
 """
 # Filtre global d'Open WebUI (installé par scripts/owui_age.py). Devise : on ne limite pas l'utilisateur, on l'encadre
 # et on l'accompagne. Les rôles viennent des groupes Open WebUI (« Ma famille » : Enfant → groupe Enfants, Ado → Ados).
@@ -57,6 +57,16 @@ CHIFFRE = re.compile(r"\b(habitants|population|taux|salaire|prix|co[uû]t|tarif|
 ANNEE = re.compile(r"\b(19|20)\d\d\b")
 
 
+# Le modèle web écrit parfois ses citations 【5】, 【5†source】 ou [^5] : l'interface ne rend cliquable que [5].
+CITATION = re.compile(r"【(\d+)(?:†[^】]*)?】|\[\^(\d+)\](?!:)")
+
+
+def citations(texte):
+    """Remet les citations au format [n], hors du code (blocs et `en ligne`)."""
+    morceaux = re.split(r"(```.*?```|`[^`\n]*`)", texte or "", flags=re.S)
+    return "".join(m if i % 2 else CITATION.sub(lambda x: f"[{x.group(1) or x.group(2)}]", m) for i, m in enumerate(morceaux))
+
+
 def chiffre_recent(texte):
     t = re.sub(r"```.*?```|`[^`]*`|https?://\S+", " ", texte or "", flags=re.S)
     return bool(CHIFFRE.search(t)) and not ANNEE.search(t)
@@ -81,6 +91,7 @@ class Filter:
         rappel_langue: bool = Field(default=True, description="Question en anglais : rappeler au modèle de répondre en anglais (tout le monde)")
         # Désactivé par défaut : au banc web, 11/16 contre 12/16 sans. Le chiffre récent est parfois trouvé, mais le modèle
         # attribue alors l'année à de vieux chiffres (« projections pour 2026 » pour le recensement de 2021).
+        citations_propres: bool = Field(default=True, description="Réponse finale : remettre les citations 【5】 ou [^5] au format [5], cliquable")
         annee_web: bool = Field(default=False, description="Expérimental : recherche web sur un chiffre qui change (population, taux, prix), ajouter l'année en cours à la question (ados et adultes)")
 
     def __init__(self):
@@ -189,4 +200,20 @@ class Filter:
                 if m.get("role") == "system":
                     m["content"] += "\n\n" + WEB_ENFANT.format(res=txt or "(aucun résultat)")
                     break
+        return body
+
+    async def outlet(self, body: dict, __user__: dict = None) -> dict:
+        if not self.valves.citations_propres:
+            return body
+        for m in reversed(body.get("messages") or []):
+            if m.get("role") == "assistant":
+                c = m.get("content")
+                if isinstance(c, str) and CITATION.search(c):
+                    m["content"] = citations(c)
+                # L'interface affiche m["output"] (blocs « output_text ») quand il existe : le corriger aussi.
+                for item in m.get("output") or []:
+                    for part in (item.get("content") or []) if isinstance(item, dict) else []:
+                        if isinstance(part, dict) and part.get("type") == "output_text" and CITATION.search(part.get("text") or ""):
+                            part["text"] = citations(part["text"])
+                break
         return body
