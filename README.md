@@ -11,6 +11,11 @@
 </p>
 
 <p align="center">
+  <a href="https://holrigue.github.io/AVA/essai/"><img src="docs/demo/bouton-essayer.svg" alt="Essayer la démo en ligne" width="340"></a><br>
+  <sub>Pas encore prêt à installer ? <a href="#essayer-ava-avant-de-linstaller">Essayez Ava dans votre navigateur</a> : rien à télécharger, aucun compte.</sub>
+</p>
+
+<p align="center">
   <img src="docs/demo/conversation.gif" alt="Une conversation avec Ava" width="860">
 </p>
 
@@ -22,10 +27,27 @@ Chaque membre de la famille a son propre compte, et l'adulte responsable décide
 
 Ava est bâtie sur [Ollama](https://ollama.com) et [Open WebUI](https://openwebui.com).
 
-> Toutes les captures ci-dessous viennent de l'application réelle, avec des comptes de test. Elles sont produites par `tests/ui/demo_captures.py`.
+> Toutes les captures ci-dessous, sauf celle de la démo en ligne, viennent de l'application réelle, avec des comptes de test. Elles sont produites par `tests/ui/demo_captures.py`.
 
 > [!IMPORTANT]
 > **Projet en développement.** Ava évolue chaque semaine, en particulier **le développement du modèle d'IA d'Ava** (sa consigne, le choix et l'ajustement des modèles, l'encadrement selon l'âge). Jusqu'à la **version 1.0 officielle**, il est recommandé de nous partager vos commentaires, suggestions, signalements de bogues et correctifs directement sur ce dépôt GitHub (onglets *Issues* et *Pull requests*).
+
+## Essayer Ava avant de l'installer
+
+<p align="center">
+  <a href="https://holrigue.github.io/AVA/essai/"><img src="docs/demo/essai.png" alt="La démo en ligne d'Ava : une question sur un texto d'arnaque, avec une réponse adaptée à un ado" width="860"></a>
+</p>
+
+Envie de voir Ava avant de l'installer ? **[Ouvrez la démo en ligne](https://holrigue.github.io/AVA/essai/)**, sur ordinateur ou sur cellulaire. Elle reprend l'interface d'Ava et se parcourt comme la vraie :
+
+- **Changez de profil** (Enfant, Ado ou Adulte) et posez la même question : Ava change de ton, de niveau de détail et d'accompagnement.
+- **Essayez les modes** Ava, Web, Code (avec « Ava t'explique ») et Travail, ainsi que les Notes, le drapeau de signalement et, pour l'adulte, Ma famille.
+- **Parcourez la vraie Boîte à outils** d'autodéfense numérique : les 33 fiches complètes y sont.
+- **Suivez la visite guidée**, comme celle qui accueille chaque membre de la famille dans Ava.
+
+Bon à savoir : la démo est **simulée**. Ava y répond à une série de questions préparées, et la recherche web y montre des résultats d'exemple. Rien de ce que vous tapez n'est envoyé : la page n'a ni compte, ni témoin, ni mesure d'audience, et vos notes de démo restent dans votre navigateur. Pour une Ava qui répond vraiment à tout, chez vous, passez à l'[installation rapide](#installation-rapide).
+
+<sub>La démo tient dans un seul fichier : [`docs/essai/index.html`](docs/essai/index.html). Elle s'ouvre aussi hors ligne : téléchargez le dépôt, puis double-cliquez sur ce fichier.</sub>
 
 ## Installation rapide
 
