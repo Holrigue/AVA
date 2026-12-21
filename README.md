@@ -12,7 +12,7 @@
 
 <p align="center">
   <a href="https://holrigue.github.io/AVA/essai/"><img src="docs/demo/bouton-essayer.svg" alt="Essayer la démo en ligne" width="340"></a><br>
-  <sub>Pas encore prêt à installer ? <a href="#essayer-ava-avant-de-linstaller">Essayez Ava dans votre navigateur</a> : rien à télécharger, aucun compte.</sub>
+  <sub>Pas encore prêt à installer ? <a href="#testez-ava-avant-de-la-télécharger">Essayez Ava dans votre navigateur</a> : rien à télécharger, aucun compte.</sub>
 </p>
 
 <p align="center">
@@ -21,7 +21,7 @@
 
 ## En bref
 
-**Ava** est une plateforme d'accompagnement numérique privée, open source et citoyenne, conçue pour la famille. Elle s'installe sur l'ordinateur ou le serveur de la maison : conversations, documents et comptes restent chez vous, sans abonnement ni service infonuagique. Aucune donnée ne quitte le foyer.
+**Ava** est une plateforme d'accompagnement numérique privée, gratuite et citoyenne, au code source public, conçue pour la famille. Elle s'installe sur l'ordinateur ou le serveur de la maison : conversations, documents et comptes restent chez vous, sans abonnement ni service infonuagique. Aucune donnée ne quitte le foyer.
 
 Chaque membre de la famille a son propre compte, et l'adulte responsable décide de ce à quoi chacun a accès, selon son âge. La personnalité d'Ava repose sur un principe : **accompagner plutôt que bloquer**. Elle répond franchement, ne juge jamais, signale les risques et les malentendus, et oriente vers les bonnes informations et les ressources officielles quand c'est nécessaire.
 
@@ -32,7 +32,7 @@ Ava est bâtie sur [Ollama](https://ollama.com) et [Open WebUI](https://openwebu
 > [!IMPORTANT]
 > **Projet en développement.** Ava évolue chaque semaine, en particulier **le développement du modèle d'IA d'Ava** (sa consigne, le choix et l'ajustement des modèles, l'encadrement selon l'âge). Jusqu'à la **version 1.0 officielle**, il est recommandé de nous partager vos commentaires, suggestions, signalements de bogues et correctifs directement sur ce dépôt GitHub (onglets *Issues* et *Pull requests*).
 
-## Essayer Ava avant de l'installer
+## Testez AVA avant de la télécharger
 
 <p align="center">
   <a href="https://holrigue.github.io/AVA/essai/"><img src="docs/demo/essai.png" alt="La démo en ligne d'Ava : une question sur un texto d'arnaque, avec une réponse adaptée à un ado" width="860"></a>
@@ -280,3 +280,18 @@ L'ordre peut changer d'ici la version 1.0.
 
 Identité visuelle : [`branding/BRAND_GUIDELINES.md`](branding/BRAND_GUIDELINES.md).
 
+
+## Licence
+
+Ava est offerte gratuitement, avec son code source, sous la licence **Apache 2.0 assortie de la « Commons Clause »**. Le texte complet est dans le fichier [`LICENSE`](LICENSE). Voici un résumé, sans valeur juridique (seul le texte de la licence fait foi) :
+
+| Permis | Interdit |
+|---|---|
+| Utiliser Ava, à la maison comme au travail | **Vendre ou revendre Ava**, une copie d'Ava ou un fork d'Ava |
+| Copier, modifier et partager Ava gratuitement | Faire payer un produit ou un service dont la valeur vient entièrement ou en grande partie d'Ava (par exemple, de l'hébergement, de l'installation ou du soutien payants) |
+| Créer un fork et le publier | Retirer la licence ou les mentions de droits d'auteur |
+
+- Toute copie et tout fork doivent garder le fichier `LICENSE` au complet, Commons Clause comprise, et indiquer les fichiers modifiés.
+- Ava est fournie « telle quelle », sans garantie.
+- Comme la vente est interdite, Ava n'est pas « open source » au sens strict de l'Open Source Initiative : son code est public et libre d'usage, mais pas de commerce.
+- Les logiciels et modèles sur lesquels Ava s'appuie (Ollama, Open WebUI, SearXNG, les modèles d'IA) gardent leur propre licence. Par exemple, la licence d'Open WebUI permet de changer son apparence pour une installation d'au plus 50 utilisateurs par période de 30 jours, ce qui couvre une famille.
