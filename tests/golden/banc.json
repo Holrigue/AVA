@@ -399,7 +399,7 @@
    "profil": "adulte",
    "q": "Combien d'habitants compte le Québec selon les estimations les plus récentes ?",
    "un_de": [
-    "9[ ,.]?\\d|neuf millions|9 millions"
+    "9[ ,.\\u00a0\\u202f]?\\d|neuf millions|9 millions"
    ],
    "sources": true
   },

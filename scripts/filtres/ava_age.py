@@ -1,7 +1,7 @@
 """
 title: Encadrement selon l'âge
 description: Pour les membres des groupes « Enfants » et « Ados », ajoute à Ava (tous les modes : Ava, Web, Code) des consignes adaptées à leur âge ; pour les enfants, la recherche Web passe par le filtre strict (SafeSearch). Les adultes ne voient aucune différence. Tout reste sur l'ordinateur de la maison.
-version: 1.2.2
+version: 1.3.0
 """
 # Filtre global d'Open WebUI (installé par scripts/owui_age.py). Devise : on ne limite pas l'utilisateur, on l'encadre
 # et on l'accompagne. Les rôles viennent des groupes Open WebUI (« Ma famille » : Enfant → groupe Enfants, Ado → Ados).
@@ -51,6 +51,15 @@ FR_MOTS = set("le la les des du de un une est et que qui quoi pour je tu il elle
               "comment pourquoi quand où avec dans sur au aux ce cette ces en traduis traduire anglais français "
               "corrige peux veux fais explique".split())
 RAPPEL_ANGLAIS = "\n\n(Reply in English.)"
+# Recherche web sur un chiffre qui change : le petit modèle qui écrit la requête n'ajoute pas l'année de lui-même,
+# et « population Québec » ramène un chiffre de 2020 quand « population Québec 2026 » trouve l'estimation récente.
+CHIFFRE = re.compile(r"\b(habitants|population|taux|salaire|prix|co[uû]t|tarif|statisti|inflation|prices?\b|costs?\b|fees?\b|rates?\b|wages?\b)", re.I)
+ANNEE = re.compile(r"\b(19|20)\d\d\b")
+
+
+def chiffre_recent(texte):
+    t = re.sub(r"```.*?```|`[^`]*`|https?://\S+", " ", texte or "", flags=re.S)
+    return bool(CHIFFRE.search(t)) and not ANNEE.search(t)
 
 
 def anglais(texte):
@@ -70,6 +79,9 @@ class Filter:
         groupe_enfants: str = Field(default="Enfants")
         groupe_ados: str = Field(default="Ados")
         rappel_langue: bool = Field(default=True, description="Question en anglais : rappeler au modèle de répondre en anglais (tout le monde)")
+        # Désactivé par défaut : au banc web, 11/16 contre 12/16 sans. Le chiffre récent est parfois trouvé, mais le modèle
+        # attribue alors l'année à de vieux chiffres (« projections pour 2026 » pour le recensement de 2021).
+        annee_web: bool = Field(default=False, description="Expérimental : recherche web sur un chiffre qui change (population, taux, prix), ajouter l'année en cours à la question (ados et adultes)")
 
     def __init__(self):
         self.valves = self.Valves()
@@ -137,23 +149,33 @@ class Filter:
         return res
 
     @staticmethod
-    def _rappel_langue(body):
+    def _ajouter(body, texte):
         for m in reversed(body.get("messages") or []):
             if m.get("role") == "user":
                 c = m.get("content")
                 if isinstance(c, str):
-                    m["content"] = c + RAPPEL_ANGLAIS
+                    m["content"] = c + texte
                 elif isinstance(c, list):
                     for x in c:
                         if isinstance(x, dict) and x.get("type") == "text":
-                            x["text"] = x.get("text", "") + RAPPEL_ANGLAIS
+                            x["text"] = x.get("text", "") + texte
                             break
                 return
 
+    @classmethod
+    def _rappel_langue(cls, body):
+        cls._ajouter(body, RAPPEL_ANGLAIS)
+
     async def inlet(self, body: dict, __user__: dict = None, __event_emitter__=None) -> dict:
-        if self.valves.rappel_langue and anglais(self._last_user(body)):
-            self._rappel_langue(body)
+        question = self._last_user(body)
+        en = anglais(question)
         p = await self._profil(__user__)
+        if (self.valves.annee_web and p != "enfant" and (body.get("features") or {}).get("web_search")
+                and chiffre_recent(question)):
+            an = time.strftime("%Y")
+            self._ajouter(body, f" (recent figures, {an})" if en else f" (chiffres récents, {an})")
+        if self.valves.rappel_langue and en:
+            self._rappel_langue(body)
         if p == "adulte":
             return body
         self._add_system(body, ENFANT if p == "enfant" else ADO)
