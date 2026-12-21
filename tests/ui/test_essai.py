@@ -183,7 +183,7 @@ def bureau(b):
     page.locator("#rep .send").click()
     href = page.locator("#rep .done a").get_attribute("href") or ""
     check("drapeau : rien n'est envoyé, lien GitHub prérempli", "issues/new?template=signalement.yml" in href and "description=" in href and "contexte=" in href, href[:90])
-    check("version affichée", "v0.1.1" in page.inner_text(".ver"))
+    check("version affichée", "v0.1.2" in page.inner_text(".ver"))
 
     check("aucune erreur JavaScript (ordinateur)", not errs, "; ".join(errs[:3]))
     check("aucune requête réseau (ordinateur)", not reseau, "; ".join(reseau[:3]))

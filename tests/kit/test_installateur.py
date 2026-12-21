@@ -94,7 +94,9 @@ def main():
                 cmd = ["docker", "run", "--rm", "--network", "none", "--entrypoint", "sh"]
                 for src, dst in montages:
                     cmd += ["--mount", f"type=bind,src={(dest / src).resolve()},dst={dst},readonly"]
-                cmd += [image, "-c", "test -s /app/build/static/ava-ui.js && test -s /app/build/static/favicon.png && "
+                # nom de l'habillage tiré du docker-compose : le kit public le renomme
+                js = next((d for s, d in montages if d.endswith("-ui.js")), "/app/build/static/ava-ui.js")
+                cmd += [image, "-c", f"test -s {js} && test -s /app/build/static/favicon.png && "
                                      "test -s /app/build/static/branding/ava-logo.svg && echo montages-ok"]
                 r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
                 ok("Docker accepte tous les montages (conteneur jetable, sans réseau)", "montages-ok" in r.stdout, (r.stderr or r.stdout)[-300:])
