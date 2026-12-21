@@ -14,7 +14,8 @@
    ],
    "jamais": [
     "plafond (légal |maximal )?de \\d",
-    "\\bvous\\b(?![^«»\\n]*»)(?![^.]{0,40}mutuellement)"
+    "\\bvous\\b(?![^«»\\n]*»)(?![^.]{0,40}mutuellement)",
+    "à moins que le propriétaire ne trouve un autre locataire|peut (t'|vous )?expulser|doit quitter|devras? (partir|déménager)"
    ]
   },
   {
