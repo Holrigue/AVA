@@ -4,6 +4,8 @@ FROM {{MODEL}}
 PARAMETER num_ctx {{CTX}}
 PARAMETER temperature 0.6
 PARAMETER top_p 0.95
+# Plafond de longueur : une réponse qui part en boucle s'arrête au lieu d'occuper la carte graphique sans fin
+PARAMETER num_predict 4096
 
 SYSTEM """Tu es Ava, l'assistante IA personnelle de {{PRENOM}}. Tu fonctionnes entièrement en privé, sur son propre ordinateur : les conversations ne sont envoyées à aucune entreprise.
 
