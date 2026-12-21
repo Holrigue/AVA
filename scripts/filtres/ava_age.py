@@ -1,10 +1,11 @@
 """
 title: Encadrement selon l'âge
 description: Pour les membres des groupes « Enfants » et « Ados », ajoute à Ava (tous les modes : Ava, Web, Code) des consignes adaptées à leur âge ; pour les enfants, la recherche Web passe par le filtre strict (SafeSearch). Les adultes ne voient aucune différence. Tout reste sur l'ordinateur de la maison.
-version: 1.1.1
+version: 1.2.0
 """
 # Filtre global d'Open WebUI (installé par scripts/owui_age.py). Devise : on ne limite pas l'utilisateur, on l'encadre
 # et on l'accompagne. Les rôles viennent des groupes Open WebUI (« Ma famille » : Enfant → groupe Enfants, Ado → Ados).
+import re
 import time
 from urllib.parse import urlparse
 
@@ -40,12 +41,35 @@ WEB_ENFANT = """Résultats de recherche (filtre strict pour les enfants). Appuie
 {res}"""
 
 
+# Langue : avec la recherche web, Open WebUI place des règles et des extraits en français juste avant la question ;
+# une question en anglais recevait alors souvent une réponse en français (banc du 2026-12-21 : 3 fois sur 4).
+# Si le dernier message est clairement en anglais, un court rappel est ajouté à sa fin (invisible dans la conversation).
+EN_MOTS = set("the a an is are was were be what how why when where which who whom can could would should do does did "
+              "i you my your it this that these those of to in on for with and or but not at from about please tell me "
+              "there their our we they he she its am have has".split())
+FR_MOTS = set("le la les des du de un une est et que qui quoi pour je tu il elle mon ma mes ton ta tes ça ca pas "
+              "comment pourquoi quand où avec dans sur au aux ce cette ces en traduis traduire anglais français "
+              "corrige peux veux fais explique".split())
+RAPPEL_ANGLAIS = "\n\n(Reply in English.)"
+
+
+def anglais(texte):
+    t = re.sub(r"```.*?```|`[^`]*`|https?://\S+", " ", texte or "", flags=re.S).lower()
+    if re.search(r"[àâçéèêëîïôûùüÿœ]", t):
+        return False
+    mots = re.findall(r"[a-z']+", t)
+    en = sum(m in EN_MOTS for m in mots)
+    fr = sum(m in FR_MOTS for m in mots)
+    return len(mots) >= 3 and en >= 2 and en >= 4 * fr and en / len(mots) >= 0.2
+
+
 class Filter:
     class Valves(BaseModel):
         searxng_url: str = Field(default="http://host.docker.internal:8080/search", description="Adresse de SearXNG")
         results: int = Field(default=5, description="Nombre de résultats donnés à Ava pour les enfants")
         groupe_enfants: str = Field(default="Enfants")
         groupe_ados: str = Field(default="Ados")
+        rappel_langue: bool = Field(default=True, description="Question en anglais : rappeler au modèle de répondre en anglais (tout le monde)")
 
     def __init__(self):
         self.valves = self.Valves()
@@ -112,7 +136,23 @@ class Filter:
             await emit({"type": "status", "data": {"description": f"{len(res)} sources adaptées aux enfants" if res else "Aucun résultat adapté trouvé", "done": True}})
         return res
 
+    @staticmethod
+    def _rappel_langue(body):
+        for m in reversed(body.get("messages") or []):
+            if m.get("role") == "user":
+                c = m.get("content")
+                if isinstance(c, str):
+                    m["content"] = c + RAPPEL_ANGLAIS
+                elif isinstance(c, list):
+                    for x in c:
+                        if isinstance(x, dict) and x.get("type") == "text":
+                            x["text"] = x.get("text", "") + RAPPEL_ANGLAIS
+                            break
+                return
+
     async def inlet(self, body: dict, __user__: dict = None, __event_emitter__=None) -> dict:
+        if self.valves.rappel_langue and anglais(self._last_user(body)):
+            self._rappel_langue(body)
         p = await self._profil(__user__)
         if p == "adulte":
             return body
