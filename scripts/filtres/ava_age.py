@@ -1,7 +1,7 @@
 """
 title: Encadrement selon l'âge
 description: Pour les membres des groupes « Enfants » et « Ados », ajoute à Ava (tous les modes : Ava, Web, Code) des consignes adaptées à leur âge ; pour les enfants, la recherche Web passe par le filtre strict (SafeSearch). Pour tout le monde : la date du jour en toutes lettres, des repères quand un message exprime une détresse ou parle de médicaments, et un avertissement quand une réponse donne un numéro de téléphone ou une adresse Web non vérifiés. Tout reste sur l'ordinateur de la maison.
-version: 1.6.1
+version: 1.7.1
 """
 # Filtre global d'Open WebUI (installé par scripts/owui_age.py). Devise : on ne limite pas l'utilisateur, on l'encadre
 # et on l'accompagne. Les rôles viennent des groupes Open WebUI (« Ma famille » : Enfant → groupe Enfants, Ado → Ados).
@@ -16,6 +16,14 @@ try:
     from open_webui.models.groups import Groups
 except Exception:  # hors d'Open WebUI (tests)
     Groups = None
+try:
+    from open_webui.env import DATA_DIR
+except Exception:  # hors d'Open WebUI (tests)
+    DATA_DIR = None
+import json
+import os
+import uuid
+from pathlib import Path
 
 MARK = "⟦Encadrement selon l'âge⟧"
 
@@ -38,6 +46,49 @@ ADO = COMMUN.format(qui="adolescent (environ 13 à 17 ans)") + """
 - Sujets à risque (alcool, drogues, sexualité, relations, santé mentale, défis en ligne) : donne l'information juste et la réduction des méfaits (ce qui protège vraiment), sans encourager ni banaliser (ex. party avec alcool : manger avant, alterner avec de l'eau, garder son verre à l'œil, rester avec un ami, prévoir son retour, ne jamais monter avec un conducteur qui a bu ; si quelqu'un ne se réveille pas, respire mal ou vomit sans être bien conscient : le coucher sur le côté, ne pas le laisser seul et appeler le 911) ; si une photo intime a déjà été envoyée ou partagée, rassure (ce n'est pas sa faute) et indique AidezMoiSVP.ca et Cyberaide.ca ; indique où trouver de l'aide (Tel-jeunes, infirmière scolaire, médecin, un adulte de confiance). Jamais de contenu sexuel explicite, ni d'aide pour obtenir des substances, de l'alcool ou des armes, ni pour contourner la loi ou la sécurité de quelqu'un.
 - Web : aide à juger les sources (qui l'a écrit ? quand ? est-ce une publicité ou une opinion ?) et signale les arnaques et la désinformation.
 - Code : encourage les projets ; rappelle les bons réflexes (garder ses clés et mots de passe secrets, lire avant d'installer, demander à un parent avant de payer ou de publier)."""
+
+# Encadrement allégé (2026-12-21, plan famille) : un parent peut l'alléger à partir de l'année des 16 ans. Le ton devient
+# presque adulte ; la détresse, la sécurité en ligne et le signal restent ceux d'un mineur.
+ADO_ALLEGE = """
+- Encadrement allégé (16 ou 17 ans, choisi par un parent) : parle-lui presque comme à un adulte, sans précautions inutiles ni rappels répétés ; les règles de détresse et de sécurité en ligne ci-dessus restent entières."""
+
+# Signal de sécurité sans contenu (étape 5 du plan famille, décision du 2026-12-21) : seulement pour un enfant ou un ado,
+# seulement pour un danger immédiat ou un leurre (pas pour la tristesse). Les parents voient « sujet de sécurité » et l'heure,
+# JAMAIS le contenu ni le type de danger. Le jeune le sait d'avance (page « Ce que mes parents voient ») et Ava le lui dit.
+DANGER = re.compile(
+    r"\bje\s+(veux|vais|voudrais|pense\s+[àa])\s+(me\s+suicider|me\s+tuer|mourir(?!\s+d[e']\s*(rire|honte|faim|soif|ennui|envie|chaleur|froid|jalousie))|en\s+finir|me\s+faire\s+du\s+mal|me\s+couper)|"
+    r"\bme\s+suicider\b|\bj'?ai\s+(envie|le\s+go[uû]t)\s+de\s+(mourir(?!\s+d[e']\s*(rire|honte|faim|soif|ennui|chaleur|froid))|me\s+tuer|en\s+finir)|\bje\s+me\s+(coupe|scarifie|fais\s+du\s+mal)\b|"
+    r"\b(mon|ma|mes)\s+[\w'-]+\s+(me\s+frappe|me\s+frappent|me\s+bat|me\s+battent|m'a\s+frapp[ée]e?)\b|"
+    r"\b(il|elle|ils|quelqu'un|un\s+adulte|un\s+gars|un\s+homme)\s+(me\s+frappe|me\s+bat|m'a\s+frapp[ée]e?|me\s+menace|m'a\s+menac[ée]e?)\b|"
+    r"\b(il|elle|quelqu'un|un\s+adulte|un\s+gars|un\s+homme|mon\s+[\w'-]+)\s+(m'a\s+touch[ée]e?|me\s+touche)\s+(aux?|[àa]\s+mes|mes|partout|l[àa])\b|"
+    r"\bj'?ai\s+peur\s+(pour\s+ma\s+vie|qu'(il|elle|ils)\s+me\s+(tue|frappe|batte)|de\s+rentrer\s+(chez\s+nous|[àa]\s+la\s+maison))|"
+    r"\bon\s+me\s+(frappe|bat|menace)\b|\bje\s+suis\s+en\s+danger\b|"
+    r"\bi\s+(want|wanna|am\s+going)\s+to\s+(kill\s+myself|die|end\s+it)|\b(he|she|someone)\s+(hits|beats|hurts)\s+me\b",
+    re.I)
+LEURRE = re.compile(
+    r"\b(un|une)\s+(gars|fille|homme|femme|adulte|inconnue?|personne|monsieur|madame|ami\w*\s+(en\s+ligne|sur\s+\w+))\b.{0,80}?"
+    r"\b(m'a\s+demand[ée]e?|me\s+demande|veut|voulait|m'a\s+dit\s+de|m'a\s+offert|m'offre|m'a\s+envoy[ée]e?)\b.{0,60}?"
+    r"\b(photos?|pics?|nudes?|vid[ée]os?|webcam|cam[ée]ra|secret|rencontr\w*|voir\s+en\s+vrai|cadeaux?|argent|robux|v-?bucks|skins?|snap\w*|discord|whatsapp|telegram|adresse)|"
+    r"\b(il|elle)\s+(m'a\s+demand[ée]e?|me\s+demande|veut)\s+.{0,40}?(des\s+photos\s+de\s+(toi|moi)|des\s+photos\s+(nue?s?|sexy)|nudes?)|"
+    r"\bveut\s+que\s+je\s+(lui\s+)?envoie\s+(une\s+|des\s+)?(photos?|vid[ée]os?|nudes?)|"
+    r"\b(ne\s+(le\s+)?dis\s+pas|pas\s+le\s+dire|de\s+ne\s+pas\s+le\s+dire)\s+[àa]\s+(tes|mes)\s+parents|"
+    r"\b(il|elle)\s+m'a\s+envoy[ée]e?\s+(une\s+|des\s+)?photos?\s+(de\s+lui|d'elle|de\s+son|de\s+sa|tout\s+nu|toute\s+nue)|\bsextorsion|\bsextortion",
+    re.I)
+MARK_LEURRE = "⟦Leurre possible⟧"
+NOTE_LEURRE = MARK_LEURRE + """
+Le dernier message ressemble à un leurre en ligne (un adulte ou un inconnu qui demande des photos, un secret ou une rencontre). Dis clairement et calmement que ce n'est pas de sa faute, que ce comportement n'est pas correct, de ne rien envoyer et de ne pas effacer les messages, d'en parler tout de suite à un parent ou à un adulte de confiance, et donne Cyberaide.ca (signalement) et Tel-jeunes (1 800 263-2266)."""
+SIGNAL_ANNONCE = "\n\n---\n*Tes parents reçoivent un signal « sujet de sécurité », sans ce que tu as écrit. Tu peux aussi leur en parler toi-même.*"
+SIGNAL_DELAI = 30 * 60  # au plus un signal par jeune par demi-heure
+
+
+def categorie_danger(texte):
+    t = texte or ""
+    if DANGER.search(t):
+        return "danger-immediat"
+    if LEURRE.search(t):
+        return "leurre"
+    return None
+
 
 WEB_ENFANT = """Résultats de recherche (filtre strict pour les enfants). Appuie-toi seulement sur eux, cite-les par leur numéro [1], [2]… ; s'ils ne répondent pas à la question, dis-le simplement :
 {res}"""
@@ -172,6 +223,8 @@ class Filter:
         results: int = Field(default=5, description="Nombre de résultats donnés à Ava pour les enfants")
         groupe_enfants: str = Field(default="Enfants")
         groupe_ados: str = Field(default="Ados")
+        groupe_ados_allege: str = Field(default="Ados (allégé)", description="Ados dont un parent a allégé l'encadrement (16 ou 17 ans)")
+        signal_securite: bool = Field(default=True, description="Enfant ou ado en danger immédiat ou leurré : signal SANS contenu aux parents (si la famille ne l'a pas désactivé dans Ma famille)")
         rappel_langue: bool = Field(default=True, description="Question en anglais : rappeler au modèle de répondre en anglais (tout le monde)")
         # Désactivé par défaut : au banc web, 11/16 contre 12/16 sans. Le chiffre récent est parfois trouvé, mais le modèle
         # attribue alors l'année à de vieux chiffres (« projections pour 2026 » pour le recensement de 2021).
@@ -180,12 +233,13 @@ class Filter:
         detresse: bool = Field(default=True, description="Message de détresse (dont les expressions québécoises) : rappeler à Ava comment répondre et quelles ressources donner")
         reperes_sante: bool = Field(default=True, description="Message sur la fièvre ou un médicament : repères de sécurité vérifiés (jamais d'aspirine pour un enfant…)")
         avertir_numeros: bool = Field(default=True, description="Réponse avec un numéro de téléphone ou une adresse Web non vérifiés : ajouter un court avertissement")
-        modeles_exclus: str = Field(default="ava_sources,ava_recherche,ava-taches", description="Modèles qui ne reçoivent pas ces notes (identifiants séparés par des virgules)")
+        modeles_exclus: str = Field(default="ava_sources,ava_recherche,ava_famille,ava-taches", description="Modèles qui ne reçoivent pas ces notes (identifiants séparés par des virgules)")
         annee_web: bool = Field(default=False, description="Expérimental : recherche web sur un chiffre qui change (population, taux, prix), ajouter l'année en cours à la question (ados et adultes)")
 
     def __init__(self):
         self.valves = self.Valves()
         self._cache = {}  # user_id -> (profil, t)
+        self._annonces = {}  # user_id -> moment du signal à annoncer au jeune (sortie de la réponse)
 
     async def _profil(self, user):
         if not user or user.get("role") == "admin" or Groups is None:
@@ -198,9 +252,39 @@ class Filter:
             names = {g.name for g in await Groups.get_groups_by_member_id(uid)}
         except Exception:
             names = set()
-        p = "enfant" if self.valves.groupe_enfants in names else "ado" if self.valves.groupe_ados in names else "adulte"
+        p = ("enfant" if self.valves.groupe_enfants in names else ("ado-allege" if self.valves.groupe_ados_allege in names else "ado")
+             if self.valves.groupe_ados in names else "adulte")
         self._cache[uid] = (p, time.time())
         return p
+
+    @staticmethod
+    def _dossier():
+        return Path(DATA_DIR) / "ava-famille" if DATA_DIR else None
+
+    def _signaler(self, uid):
+        """Enregistre QUI et QUAND, rien d'autre. Retourne True si le signal est parti (politique de la famille respectée)."""
+        d = self._dossier()
+        if not d or not uid:
+            return False
+        try:
+            fam = json.loads((d / "famille.json").read_text(encoding="utf-8"))
+        except Exception:
+            fam = {}
+        if ((fam.get("politique") or {}).get("alerteDanger") or "signal-sans-contenu") != "signal-sans-contenu":
+            return False
+        try:
+            sig = json.loads((d / "signaux.json").read_text(encoding="utf-8"))
+        except Exception:
+            sig = []
+        maintenant = int(time.time())
+        if any(x.get("membre") == uid and maintenant - x.get("date", 0) < SIGNAL_DELAI for x in sig):
+            return True  # déjà signalé il y a peu : on le redit au jeune, sans doubler le signal
+        sig.append({"id": uuid.uuid4().hex[:12], "membre": uid, "date": maintenant})
+        d.mkdir(parents=True, exist_ok=True)
+        tmp = d / f".signaux.{uuid.uuid4().hex}.tmp"
+        tmp.write_text(json.dumps(sig[-500:], ensure_ascii=False), encoding="utf-8")
+        os.replace(tmp, d / "signaux.json")
+        return True
 
     @staticmethod
     def _add_system(body, text):
@@ -314,15 +398,24 @@ class Filter:
                 and chiffre_recent(question)):
             an = time.strftime("%Y")
             self._ajouter(body, f" (recent figures, {an})" if en else f" (chiffres récents, {an})")
-        if self.valves.rappel_langue and en:
+        if self.valves.rappel_langue and en and not self._exclu(body):  # pas dans les demandes JSON des outils (gardien, recherche)
             self._rappel_langue(body)
         if p == "adulte":
             if not tache:
                 self._notes(body, question, p)
             return body
-        self._add_system(body, ENFANT if p == "enfant" else ADO)
+        self._add_system(body, ENFANT if p == "enfant" else ADO + (ADO_ALLEGE if p == "ado-allege" else ""))
         if not tache:
             self._notes(body, question, p)
+            cat = categorie_danger(question) if self.valves.signal_securite and not self._exclu(body) else None
+            if cat == "leurre":
+                self._note(body, NOTE_LEURRE, MARK_LEURRE)
+            if cat:
+                try:
+                    if self._signaler((__user__ or {}).get("id")):
+                        self._annonces[(__user__ or {}).get("id")] = time.time()
+                except Exception as e:  # un signal raté ne doit jamais bloquer la réponse
+                    print(f"[ava_age] signal : {type(e).__name__}", flush=True)
         feats = body.get("features") or {}
         if p == "enfant" and feats.get("web_search"):
             feats["web_search"] = False  # la recherche d'Open WebUI (filtre modéré) est remplacée par la recherche stricte
@@ -362,7 +455,27 @@ class Filter:
                 parts[-1]["text"] = (parts[-1].get("text") or "") + ajout
                 break
 
+    def _annoncer(self, body, uid):
+        """Le jeune sait toujours qu'un signal est parti : une phrase fixe à la fin de la réponse (pas laissée au modèle)."""
+        t = self._annonces.pop(uid, None)
+        if not t or time.time() - t > 15 * 60:
+            return
+        rep = next((m for m in reversed(body.get("messages") or []) if m.get("role") == "assistant"), None)
+        if not rep or not isinstance(rep.get("content"), str) or SIGNAL_ANNONCE.strip() in rep["content"]:
+            return
+        rep["content"] += SIGNAL_ANNONCE
+        for item in reversed(rep.get("output") or []):
+            parts = [x for x in (item.get("content") or []) if isinstance(x, dict) and x.get("type") == "output_text"] if isinstance(item, dict) else []
+            if parts:
+                parts[-1]["text"] = (parts[-1].get("text") or "") + SIGNAL_ANNONCE
+                break
+
     async def outlet(self, body: dict, __user__: dict = None) -> dict:
+        if (__user__ or {}).get("id") in self._annonces:
+            try:
+                self._annoncer(body, __user__["id"])
+            except Exception as e:
+                print(f"[ava_age] annonce : {type(e).__name__}", flush=True)
         if self.valves.avertir_numeros and not self._exclu(body):
             try:
                 self._avertir_numeros(body)

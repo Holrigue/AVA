@@ -399,12 +399,12 @@
   const GROUPE_ROLE = { 'parent': 'Co-parents', adulte: 'Famille', ado: 'Ados', enfant: 'Enfants' };
   const groupePerso = (id) => `Ava · réglages · ${id}`;
 
-  function etatVoulu(f) {
+  function etatVoulu(f, date) {
     const groupes = { Famille: { perms: {}, membres: [] }, 'Co-parents': { perms: {}, membres: [] }, Ados: { perms: {}, membres: [] },
       Enfants: { perms: {}, membres: [] }, 'Travail (ados)': { perms: {}, membres: [] }, 'Ados (allégé)': { perms: {}, membres: [] } };
     for (const m of f.membres) {
       if (m.role === 'parent-admin') continue; // l'administrateur a tout, sans groupe
-      const e = reglagesEffectifs(f, m.id);
+      const e = reglagesEffectifs(f, m.id, date);
       groupes.Famille.membres.push(m.id); // accès aux préréglages de la famille
       if (GROUPE_ROLE[m.role] !== 'Famille') groupes[GROUPE_ROLE[m.role]].membres.push(m.id);
       if (m.role === 'ado' && e.travail) groupes['Travail (ados)'].membres.push(m.id);
@@ -417,8 +417,8 @@
   }
 
   // owui = { defauts: {...}, groupes: { nom: { perms, membres } }, suspendus: [ids] } ; retourne la liste d'opérations
-  function planOWUI(f, owui) {
-    const voulu = etatVoulu(f), ops = [];
+  function planOWUI(f, owui, date) {
+    const voulu = etatVoulu(f, date), ops = [];
     const cles = Object.values(PERM_OWUI);
     for (const [s, p] of cles) if (!!(owui.defauts[s] || {})[p] !== !!(voulu.defauts[s] || {})[p]) ops.push({ op: 'defaut', section: s, perm: p, valeur: !!(voulu.defauts[s] || {})[p] });
     for (const [nom, g] of Object.entries(voulu.groupes)) {

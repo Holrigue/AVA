@@ -1,4 +1,8 @@
-"""Plan famille, étape 1 (lecture seule) : aperçu du plan pour l'administrateur, page « Ce que mes parents voient ».
+"""Plan famille, étape 1 (avant la migration) : aperçu du plan pour l'administrateur, page « Ce que mes parents voient ».
+
+Depuis les étapes 2 à 5, la famille de l'installation est déjà migrée : ce test SIMULE l'état d'avant en réécrivant la
+réponse « etat » du gardien (migre: false) ; le gardien n'est jamais appelé pour autre chose que lire, et le bouton
+« Appliquer le plan » n'est pas touché. Les étapes 2 à 5 : tests/ui/test_famille_gardien.py.
 
 - Administrateur : ouvre « Ma famille » avec la clé d'API de l'administrateur (~/.ava/owui-api-key), en LECTURE SEULE :
   le test échoue si une seule requête autre que GET part vers /api/v1/groups ou /api/v1/users pendant la visite.
@@ -25,6 +29,23 @@ def ok(nom, cond, detail=""):
     ok_n += bool(cond)
     ko_n += not cond
     print(("  OK   " if cond else "  ÉCHEC ") + nom + ("" if cond or not detail else f" ({detail})"), flush=True)
+
+
+def avant_migration(pg):
+    """Le gardien répond « pas encore migré » (lecture seule : toute autre action vers le gardien est bloquée)."""
+    def route(r):
+        corps = r.request.post_data or ""
+        if '"ava_famille"' not in corps:
+            return r.continue_()
+        if '\\"action\\": \\"etat\\"' not in corps and '\\"action\\":\\"etat\\"' not in corps:
+            pg.ecritures.append("gardien : " + corps[:120])
+            return r.abort()
+        x = requests.post(r.request.url, headers={"Authorization": r.request.headers.get("authorization", ""), "Content-Type": "application/json"}, data=corps.encode(), timeout=60).json()
+        e = json.loads(x["choices"][0]["message"]["content"])
+        e["migre"] = False
+        x["choices"][0]["message"]["content"] = json.dumps(e)
+        return r.fulfill(status=200, content_type="application/json", body=json.dumps(x))
+    pg.route("**/api/chat/completions", route)
 
 
 def page_admin(b, mobile=False):
@@ -59,6 +80,7 @@ def page_admin(b, mobile=False):
             return r.fulfill(status=x.status_code, content_type="application/json", body=x.text)
         return r.continue_()
     pg.route(lambda u: "/api/v1/auths" in u or "/api/v1/users" in u or "/api/v1/groups" in u, route)
+    avant_migration(pg)
     return pg
 
 
@@ -101,14 +123,18 @@ with sync_playwright() as p:
         pg.wait_for_selector("#ava-family .fm-plan-t", timeout=20000)
         t = pg.inner_text("#ava-family")
         ok(f"{tag} : titre du plan", "Le plan de ta famille" in t)
-        ok(f"{tag} : lecture seule annoncée", "Ava n'a rien changé" in t)
+        ok(f"{tag} : aperçu, rien n'est encore appliqué", "rien n'est encore appliqué" in t and "sauvegarde complète" in t)
         lignes = pg.locator("#ava-family .fm-plan-t tbody tr").count()
         ok(f"{tag} : une ligne par membre (≥ 3 comptes de test)", lignes >= 3, str(lignes))
         ok(f"{tag} : vérification exacte sur une copie", "chaque membre aurait exactement les réglages prévus" in t)
         ok(f"{tag} : deuxième passage stable", "deuxième passage ne changerait plus rien" in t)
         ok(f"{tag} : liste des changements", "Ce qu'Ava changerait dans Open WebUI" in t)
-        ok(f"{tag} : changements regroupés par personne", "Test Enfant : ses propres réglages" in t and "opération(s) en tout" in t)
-        ok(f"{tag} : 5 étapes", pg.locator("#ava-family .fm-steps li").count() == 5)
+        if "Rien : tout est déjà en place" in t:  # Open WebUI porte déjà les réglages par personne (installation migrée)
+            ok(f"{tag} : Open WebUI déjà conforme : aucun changement proposé", pg.locator("#ava-family .fm-plan-t").count() == 1)
+        else:
+            ok(f"{tag} : changements regroupés par personne", "Test Enfant : ses propres réglages" in t and "opération(s) en tout" in t)
+        ok(f"{tag} : ce que le plan met en place (4 points)", pg.locator("#ava-family .fm-steps li").count() == 4)
+        ok(f"{tag} : bouton « Appliquer le plan » (non touché)", pg.locator("#ava-family [data-migrer]").count() == 1)
         ok(f"{tag} : tableau lisible (pas de débordement de page)", pg.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"))
         pg.click("#ava-family .fm-back")
         pg.locator("#ava-family .fm-card", has_text="Test Enfant").click()
@@ -124,6 +150,8 @@ with sync_playwright() as p:
     for slug, titre in (("test-enfant", "Ce que tes parents peuvent voir"), ("test-ado", "Ce que tes parents voient et règlent")):
         print(f"== {slug} ==")
         pg = h.new_page(b, slug, mobile=True)
+        pg.ecritures = []
+        avant_migration(pg)
         errs = []
         pg.on("pageerror", lambda e: errs.append(str(e)[:200]))
         pg.goto(h.BASE + "/?ava=parents")
@@ -142,6 +170,7 @@ with sync_playwright() as p:
         pg.wait_for_selector("#ava-parents.show", timeout=20000)
         ok(f"{slug} : entrée du menu", titre in pg.inner_text("#ava-parents"))
         ok(f"{slug} : 0 erreur JavaScript", not errs, "; ".join(errs)[:200])
+        ok(f"{slug} : aucune action vers le gardien", not pg.ecritures, pg.ecritures[:2])
         pg.context.close()
 
     print("== test-adulte ==")

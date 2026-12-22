@@ -405,12 +405,12 @@
   const GROUPE_ROLE = { 'parent': 'Co-parents', adulte: 'Famille', ado: 'Ados', enfant: 'Enfants' };
   const groupePerso = (id) => `Ava · réglages · ${id}`;
 
-  function etatVoulu(f) {
+  function etatVoulu(f, date) {
     const groupes = { Famille: { perms: {}, membres: [] }, 'Co-parents': { perms: {}, membres: [] }, Ados: { perms: {}, membres: [] },
       Enfants: { perms: {}, membres: [] }, 'Travail (ados)': { perms: {}, membres: [] }, 'Ados (allégé)': { perms: {}, membres: [] } };
     for (const m of f.membres) {
       if (m.role === 'parent-admin') continue; // l'administrateur a tout, sans groupe
-      const e = reglagesEffectifs(f, m.id);
+      const e = reglagesEffectifs(f, m.id, date);
       groupes.Famille.membres.push(m.id); // accès aux préréglages de la famille
       if (GROUPE_ROLE[m.role] !== 'Famille') groupes[GROUPE_ROLE[m.role]].membres.push(m.id);
       if (m.role === 'ado' && e.travail) groupes['Travail (ados)'].membres.push(m.id);
@@ -423,8 +423,8 @@
   }
 
   // owui = { defauts: {...}, groupes: { nom: { perms, membres } }, suspendus: [ids] } ; retourne la liste d'opérations
-  function planOWUI(f, owui) {
-    const voulu = etatVoulu(f), ops = [];
+  function planOWUI(f, owui, date) {
+    const voulu = etatVoulu(f, date), ops = [];
     const cles = Object.values(PERM_OWUI);
     for (const [s, p] of cles) if (!!(owui.defauts[s] || {})[p] !== !!(voulu.defauts[s] || {})[p]) ops.push({ op: 'defaut', section: s, perm: p, valeur: !!(voulu.defauts[s] || {})[p] });
     for (const [nom, g] of Object.entries(voulu.groupes)) {
@@ -929,6 +929,46 @@
   const fnVersion = (code) => ((/^\s*version:\s*([\d.]+)\s*$/m.exec(code || '') || [])[1] || '0').split('.').map(Number);
   const fnPlusRecente = (a, b) => { for (let k = 0; k < Math.max(a.length, b.length); k++) { const x = a[k] || 0, y = b[k] || 0; if (x !== y) return x > y; } return false; };
   let srcTente = false; // un essai par chargement de page au plus (un échec passager se reprend à la prochaine visite)
+  // La page « Ce que mes parents voient » : montrée une fois à chaque jeune, puis de nouveau quand les règles ou son rôle changent
+  const parentsCle = (g, m) => [g.politiqueVersion, (g.politique || {}).alerteDanger || 'signal-sans-contenu', m.role].join('|');
+  let parentsTente = false;
+  async function parentsAuto() {
+    if (parentsTente || !me || me.role === 'admin' || doc.classList.contains('ava-auth') || get('ava-visite-off') || location.pathname !== '/') return;
+    if (!get(TOUR_SEEN()) || document.getElementById('ava-tour') || document.querySelector('#ava-parents.show, #ava-profils.show')) return; // la visite guidée d'abord
+    parentsTente = true;
+    try { const g = await famG('etat'), m = g && g.ok && g.migre && (g.membres || []).find((x) => x.id === me.id);
+      if (m && ['enfant', 'ado'].includes(m.role) && get('ava-parents-vu:' + me.id) !== parentsCle(g, m)) openParents(); } catch (e) {}
+  }
+  // Gardien de la famille (ava_famille) : installé comme « Mes sources », à la visite de l'administrateur, depuis le kit
+  const FG_NOM = 'Ava – Famille', FG_DESC = 'Gardien de « Ma famille » : réglages par personne, co-parents, appareils, signal sans contenu.';
+  let fgTente = false;
+  async function gardienInstaller() {
+    if (fgTente || !me || !majAdmin() || get('ava-famille-gardien') === AVA_VERSION) return;
+    fgTente = true;
+    const api = (p, o = {}) => nativeFetch(p, { ...o, headers: { Authorization: 'Bearer ' + (get('token') || ''), 'Content-Type': 'application/json' } });
+    const fait = () => set('ava-famille-gardien', AVA_VERSION);
+    try {
+      const f = await nativeFetch('/static/kit/ava_famille.py', { cache: 'no-store' });
+      if (f.status === 404) return fait();
+      const code = f.ok ? await f.text() : '';
+      if (!/^class Pipe\b/m.test(code)) return;
+      const liste = await api('/api/v1/functions/'); if (!liste.ok) return;
+      const existe = (await liste.json()).some((x) => x.id === FG);
+      if (existe) { const c = await api(`/api/v1/functions/id/${FG}`); if (!c.ok) return; const cur = await c.json();
+        if (fnPlusRecente(fnVersion(code), fnVersion(cur.content))) {
+          const r = await api(`/api/v1/functions/id/${FG}/update`, { method: 'POST', body: JSON.stringify({ id: FG, name: cur.name || FG_NOM, content: code, meta: cur.meta || { description: FG_DESC } }) });
+          if (!r.ok) return; }
+      } else { const r = await api('/api/v1/functions/create', { method: 'POST', body: JSON.stringify({ id: FG, name: FG_NOM, content: code, meta: { description: FG_DESC } }) });
+        if (!r.ok) return; if (!(await r.json().catch(() => ({}))).is_active) await api(`/api/v1/functions/id/${FG}/toggle`, { method: 'POST' }); }
+      // fiche cachée, lisible par tout compte connecté : chacun demande SES informations ; le gardien vérifie qui demande
+      const grants = [{ principal_type: 'user', principal_id: '*', permission: 'read' }];
+      const ok = (await api('/api/v1/models/model?id=' + FG)).ok;
+      const fr = await api('/api/v1/models/' + (ok ? 'model/update?id=' + FG : 'create'), { method: 'POST', body: JSON.stringify({ id: FG, base_model_id: null, name: FG_NOM, params: {}, meta: { hidden: true, description: 'Gardien de « Ma famille » (caché).' }, access_grants: grants }) });
+      if (!fr.ok) return;
+      await api('/api/models');
+      fait();
+    } catch (e) {}
+  }
   async function sourcesInstaller() {
     if (srcTente || !me || !majAdmin() || get('ava-sources') === AVA_VERSION) return;
     srcTente = true;
@@ -1146,12 +1186,12 @@
     meLoading = true;
     try { const r = await fetch('/api/v1/auths/', { headers: { Authorization: 'Bearer ' + get('token') } }); if (r.ok) me = await r.json(); } catch (e) {}
     try { const r = await fetch('/api/v1/users/permissions', { headers: { Authorization: 'Bearer ' + get('token') } }); if (r.ok) myPerms = await r.json(); } catch (e) {}
-    meLoading = false; syncUser(); if (location.hash === '#famille') openFamily(); if (doc.classList.contains('ava-drawer-open')) renderDrawer();
+    meLoading = false; syncUser(); if (me && me.role !== 'admin') exLoadProfil().then(() => { syncUser(); if (location.hash === '#famille') openFamily(); }).catch(() => {}); if (location.hash === '#famille') openFamily(); if (doc.classList.contains('ava-drawer-open')) renderDrawer();
   }
   const initials = (n) => (String(n || '?').trim().split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('') || '?').toUpperCase();
   function syncUser() {
     const isAdmin = !!(me && me.role === 'admin');
-    document.getElementById('ava-family-btn')?.classList.toggle('on', isAdmin);
+    document.getElementById('ava-family-btn')?.classList.toggle('on', isAdmin || famCoparent());
     document.querySelectorAll('#ava-rail .ava-admin-only').forEach((el) => el.classList.toggle('on', isAdmin));
     document.querySelectorAll('#ava-rail .ava-user-only').forEach((el) => el.classList.toggle('on', !!me && !isAdmin));
     document.querySelectorAll('#ava-rail .ava-kb-only').forEach((el) => el.classList.toggle('on', isAdmin || canKb()));
@@ -1635,6 +1675,8 @@
     { href: '/?ava=notes', icon: 'note', label: 'Notes', match: (u) => isNotesUrl(u) },
     { href: '/?ava=visite', icon: 'compass', label: 'Visite guidée' },
     { act: 'parents', icon: 'family', label: 'Ce que mes parents voient', who: 'mineur' },
+    { act: 'family', icon: 'family', label: 'Ma famille', who: 'coparent' },
+    { act: 'profils', icon: 'family', label: 'Changer de profil', who: 'partage' },
     { href: '/workspace/knowledge', icon: 'book', label: 'Mes documents', who: 'kb' },
   ];
   const DR_ADMIN = [
@@ -1642,7 +1684,7 @@
     { href: '/?ava=maj', icon: 'download', label: 'Mises à jour' },
     { href: '/admin/settings', icon: 'gear', label: 'Réglages d\'administration' },
   ];
-  const DR_ACTS = { tools: () => openTools(), family: () => openFamily(), parents: () => openParents() };
+  const DR_ACTS = { tools: () => openTools(), family: () => openFamily(), parents: () => openParents(), profils: () => partageVerrouiller() };
   let drOpener = null, drAll = false, drQuery = '', drFound = null, drTimer = null, bypassToggle = false, drFolders = null, drNewFolder = false, drFolderErr = '';
   const canMem = () => !!(me && (me.role === 'admin' || !myPerms || !myPerms.features || myPerms.features.memories !== false));
   const canFolders = () => !!(me && (me.role === 'admin' || (myPerms && myPerms.features && myPerms.features.folders)));
@@ -1652,7 +1694,7 @@
   }
   const isMobile = () => innerWidth < 768 || (innerHeight <= 500 && matchMedia('(pointer: coarse)').matches);
   const canKb = () => !!(myPerms && myPerms.workspace && myPerms.workspace.knowledge);
-  const visibleFor = (x) => !x.who || (me && (x.who === 'travail' ? canTravail() : x.who === 'import' ? canImport() : x.who === 'kb' ? me.role !== 'admin' && canKb() : x.who === 'admin' ? me.role === 'admin' : x.who === 'mineur' ? me.role !== 'admin' && (exProfil === 'enfant' || exProfil === 'ado') : me.role !== 'admin'));
+  const visibleFor = (x) => !x.who || (me && (x.who === 'travail' ? canTravail() : x.who === 'import' ? canImport() : x.who === 'kb' ? me.role !== 'admin' && canKb() : x.who === 'admin' ? me.role === 'admin' : x.who === 'mineur' ? me.role !== 'admin' && (exProfil === 'enfant' || exProfil === 'ado') : x.who === 'coparent' ? famCoparent() : x.who === 'partage' ? !!PARTAGE() : me.role !== 'admin'));
 
   function buildDrawer() {
     if (document.getElementById('ava-drawer') || !document.body) return;
@@ -1798,9 +1840,12 @@
   };
   const pget = (p, k) => !!(p && p[k[0]] && p[k[0]][k[1]]);
   async function famLoad() {
+    const g = await famG('etat').catch(() => null), gg = g && g.ok ? g : null;
+    if (!(me && me.role === 'admin')) { fam = { users: [], groups: [], defs: {}, g: gg }; return; } // co-parent : seulement ce que le gardien lui montre
     const [u, groups, defs] = await Promise.all([fapi('/users/?page=1'), fapi('/groups/'), fapi('/users/default/permissions').catch(() => ({}))]);
-    fam = { users: u.users || [], groups, defs };
+    fam = { users: u.users || [], groups, defs, g: gg };
   }
+  const famCoparent = () => !!(me && me.role !== 'admin' && (exGroups || []).includes('Co-parents'));
   const famGroup = (name) => fam.groups.find((g) => g.name === name);
   const groupChain = (g) => { const out = []; for (let x = g, n = 0; x && n < 8; n++) { out.push(x); x = x.parent_group_id && fam.groups.find((y) => y.id === x.parent_group_id); } return out; };
   function famRole(u) {
@@ -1834,7 +1879,7 @@
         return `<button type="button" class="fm-card" data-u="${u.id}">${famAv(u, i)}<span class="fm-who"><b>${esc(u.name)}${me && u.id === me.id ? ' <em>(toi)</em>' : ''}</b>
           <small>Dernière visite : ${seen(u)}</small><span class="fm-role ${rc}">${rt}</span></span>${svg('chev')}<span class="fm-facts">${facts}</span></button>`; }).join('')}</div>
       <button type="button" class="fm-add">${svg('plus')}Ajouter un membre</button>
-      <button type="button" class="fm-plan">${svg('family')}Le plan de ta famille<small>Aperçu des réglages par personne · rien n'est appliqué</small></button>
+      <button type="button" class="fm-plan">${svg('family')}Le plan de ta famille<small>Réglages par personne, co-parents, appareils, signal de sécurité · aperçu, puis un clic</small></button>
       <p class="fm-note"><b>Toujours vrai, pour tout le monde :</b> personne ne lit les conversations des autres, pas même l'administrateur ;
       tout reste sur l'ordinateur de la maison. Les réglages détaillés restent dans <a href="/admin/users">Administration → Utilisateurs</a>.</p>`;
   }
@@ -1915,16 +1960,20 @@
   // Ce qui est VRAI aujourd'hui pour un jeune : pas encore de signal de sécurité (étape 5), d'appareils (étape 4), de demande
   // envoyée par Ava ni de passage automatique à 18 ans. Et l'administrateur peut encore ouvrir les Notes des membres
   // (réglage BYPASS_ADMIN_ACCESS_CONTROL d'Open WebUI, actif par défaut) : la page ne promet donc rien sur les notes.
-  function famVoitLive(F, f, id) {
-    const v = F.ceQueMesParentsVoient({ ...f, politique: { alerteDanger: 'aucune' } }, id); if (!v) return null;
-    const vrai = (l) => (l || []).map((t) => t.replace(/ et tes appareils/, '').replace(/ ; à 18 ans, ton compte devient adulte/, '')
-      .replace(/, tes notes ou tes souvenirs/, ' ou tes souvenirs').replace(/Voir tes notes ou tes souvenirs/, 'Voir tes souvenirs')).filter((t) => !/appareil/i.test(t));
+  function famVoitLive(F, f, id, reel) {
+    // reel : règles du gardien (après la migration) ; sinon, ce qui est vrai avant (pas de signal ni d'appareils)
+    const v = F.ceQueMesParentsVoient(reel ? f : { ...f, politique: { alerteDanger: 'aucune' } }, id); if (!v) return null;
+    // Rien n'est automatique à 18 ans (le parent décide) ; l'administrateur d'Open WebUI peut ouvrir les notes : on ne promet pas le contraire
+    const vrai = (l) => (l || []).map((t) => { t = t.replace(/ ; à 18 ans, ton compte devient adulte/, '').replace(/, tes notes ou tes souvenirs/, ' ou tes souvenirs').replace(/Voir tes notes ou tes souvenirs/, 'Voir tes souvenirs');
+      return reel ? t : t.replace(/ et tes appareils/, ''); }).filter((t) => reel || !/appareil/i.test(t));
     // Aujourd'hui : l'ado règle lui-même le filtre de la page Recherche (modéré par défaut, décision du 2026-12-20) ;
     // le profil ne change pas tout seul avec l'âge (année de naissance pas encore enregistrée).
     const m = f.membres.find((x) => x.id === id), role = m && m.role;
-    const reg = (v.tesReglages || []).map((t) => /^Recherche web : oui, filtre modéré/.test(t) && role === 'ado' ? 'Recherche web : oui ; filtre modéré par défaut, que tu peux régler dans la page Recherche'
-      : /^Encadrement : selon ton âge/.test(t) ? `Encadrement : profil ${role === 'enfant' ? 'Enfant' : 'Ado'}, choisi par tes parents` : t);
-    return { ...v, peuvent: vrai(v.peuvent), jamais: vrai(v.jamais), tesReglages: v.tesReglages ? reg : null, demander: v.tesReglages ? 'Tu veux changer un réglage ? Parles-en à tes parents.' : null };
+    const reg = (v.tesReglages || []).map((t) => /^Recherche web : oui, filtre modéré/.test(t) && role === 'ado' ? (reel ? t + ' ; tu peux le rendre plus strict dans la page Recherche' : 'Recherche web : oui ; filtre modéré par défaut, que tu peux régler dans la page Recherche')
+      : /^Encadrement : selon ton âge/.test(t) && !(reel && m && Number.isInteger(m.naissance)) ? `Encadrement : profil ${role === 'enfant' ? 'Enfant' : 'Ado'}, choisi par tes parents` : t);
+    const demander = !v.tesReglages ? null : !reel ? 'Tu veux changer un réglage ? Parles-en à tes parents.'
+      : role === 'enfant' ? 'Tu veux changer quelque chose ? Écris-le plus bas : tes parents recevront ta demande.' : 'Tu trouves un réglage trop strict ? Écris ta demande plus bas, avec ta raison : tes parents la recevront.';
+    return { ...v, peuvent: vrai(v.peuvent), jamais: vrai(v.jamais), tesReglages: v.tesReglages ? reg : null, demander };
   }
   function famVoitHtml(v) {
     const ul = (l) => `<ul class="fm-never">${l.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>`;
@@ -1982,7 +2031,7 @@
     return back + `<header class="fm-hero"><span class="kicker">Aperçu · rien n'est appliqué</span><h1>Le plan de ta famille</h1>
         <p>Aujourd'hui, les réglages appartiennent aux groupes : changer « Web » pour un enfant le change pour tous les enfants.
         Le plan donne à chaque personne ses propres réglages, dans les limites de son âge, et garde ce que chacun a déjà.</p></header>
-      <p class="fm-msg">Lecture seule : Ava n'a rien changé. Appliquer ce plan sera l'étape 2, avec ton accord, une sauvegarde et un retour en arrière possible.</p>
+      <p class="fm-msg">Aperçu : rien n'est encore appliqué. Le bouton au bas de la page fait d'abord une sauvegarde complète (groupes, permissions, rôles), puis applique le plan. Tu pourras revenir en arrière d'un clic.</p>
       <h3>Réglages de chaque personne : aujourd'hui → avec le plan</h3>
       ${rows ? `<div class="fm-tablewrap"><table class="fm-plan-t"><thead><tr><th scope="col">Membre</th>${Object.values(titres).map((t) => `<th scope="col">${t}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>`
         : '<p class="fm-help">Aucun membre avec un rôle familial pour l\'instant.</p>'}
@@ -1992,14 +2041,14 @@
         exact ? 'Après le plan, chaque membre aurait exactement les réglages prévus (essai sur une copie, rien n\'est envoyé).' : 'Attention : après le plan, au moins un réglage ne serait pas celui prévu.',
         stable ? 'Un deuxième passage ne changerait plus rien.' : 'Attention : un deuxième passage changerait encore quelque chose.',
         ...pbs, ...(hors.length ? [`Sans rôle familial, non touchés : ${hors.map((u) => u.name).join(', ')}.`] : []),
-        'L\'année de naissance n\'est pas encore enregistrée : l\'allègement à 16 ans et le passage à 18 ans ne sont pas calculés.'])}
-      <h3>Les étapes</h3><ol class="fm-steps">
-        <li><b>Aperçu en lecture seule</b> (cette page, et « Ce que mes parents voient » pour chaque jeune) : en place.</li>
-        <li><b>Appliquer le plan</b> : sauvegarde des groupes, puis un clic, avec retour en arrière.</li>
+        'Après le plan, tu pourras indiquer l\'année de naissance de chacun : Ava proposera alors le bon profil au bon moment (rien d\'automatique).'])}
+      <h3>Ce que le plan met en place</h3><ol class="fm-steps">
+        <li><b>Réglages par personne</b>, dans les limites de l'âge, vérifiés par le serveur (personne ne peut les contourner).</li>
         <li><b>Rôle Co-parent</b> : gère seulement les enfants et les ados.</li>
-        <li><b>Appareils</b> : un profil par personne et un NIP sur un appareil partagé.</li>
+        <li><b>Appareils</b> : personnels ou partagés, un NIP par profil sur un appareil partagé, révocation d'un appareil perdu.</li>
         <li><b>Signal de sécurité sans contenu</b>, annoncé d'avance au jeune.</li></ol>
-      <p class="fm-note">Chaque étape qui change le serveur demandera ton accord avant de commencer.</p>`;
+      ${fam.g ? `<button type="button" class="fm-ok" data-migrer="1"${pbs.length && F.valider(f).some((x) => x.grave) ? ' disabled' : ''}>Appliquer le plan</button>`
+        : '<p class="fm-msg">Le gardien de la famille (ava_famille) ne répond pas : il s\'installe tout seul à ta prochaine visite. Recharge la page dans un instant.</p>'}`;
   }
   // Page du jeune : « Ce que mes parents voient », pour lui-même, avec ses vraies permissions d'aujourd'hui.
   async function openParents() {
@@ -2009,25 +2058,351 @@
     if (!el) { el = document.createElement('div'); el.id = 'ava-parents'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Ce que mes parents voient'); document.body.appendChild(el);
       document.addEventListener('keydown', (e) => { if (e.key === 'Escape') el.classList.remove('show'); }); }
     const F = window.AvaFamille, P = myPerms || {}, g = exGroups || [], on = (s, k) => !!(P[s] && P[s][k]);
-    const role = exProfil === 'enfant' ? 'enfant' : exProfil === 'ado' ? 'ado' : 'adulte';
-    const f = { membres: [{ id: me.id, nom: me.name, role, naissance: null, reglages: { web: on('features', 'web_search'), memoire: !(P.features && P.features.memories === false),
+    let gd = null; try { gd = await famG('etat'); } catch (e) {}
+    const mg = gd && gd.ok && gd.migre && (gd.membres || []).find((x) => x.id === me.id), reel = !!(mg && mg.reglages);
+    const role = reel ? (['enfant', 'ado'].includes(mg.role) ? mg.role : 'adulte') : exProfil === 'enfant' ? 'enfant' : exProfil === 'ado' ? 'ado' : 'adulte';
+    const f = reel ? { membres: [{ id: me.id, nom: mg.nom, role: mg.role, naissance: mg.naissance ?? null, reglages: mg.reglages }], appareils: gd.appareils || [], politique: gd.politique || {} }
+      : { membres: [{ id: me.id, nom: me.name, role, naissance: null, reglages: { web: on('features', 'web_search'), memoire: !(P.features && P.features.memories === false),
       fichiers: on('chat', 'file_upload'), documents: on('workspace', 'knowledge'), travail: g.includes(TRAVAIL_GROUP), allege: g.includes('Ados (allégé)') } }], appareils: [], politique: {} };
-    const v = famVoitLive(F, f, me.id);
+    const v = famVoitLive(F, f, me.id, reel);
+    if (reel && role !== 'adulte') set('ava-parents-vu:' + me.id, parentsCle(gd, mg));
+    const sigs = reel ? (gd.signaux || []).filter((s) => s.membre === me.id) : [], dems = reel ? (gd.demandes || []).filter((d) => d.membre === me.id && !d.fait) : [];
+    const extra = reel && role !== 'adulte' ? `${sigs.length ? `<h3>Signaux reçus par tes parents</h3><p class="fm-help">${sigs.map((s) => dateCourte(s.date)).join(' · ')} : seulement « sujet de sécurité » et l'heure, jamais ce que tu as écrit.</p>` : ''}
+      <h3>Faire une demande</h3>${dems.length ? `<ul class="fm-never">${dems.map((d) => `<li>${esc(d.texte)} <small>(${dateCourte(d.date)}, en attente)</small></li>`).join('')}</ul>` : ''}
+      <form class="fm-form fm-dem" autocomplete="off"><label>Ta demande<textarea class="fm-text" name="t" rows="3" maxlength="500" required placeholder="${role === 'enfant' ? 'Ex. : je voudrais pouvoir montrer une photo à Ava pour mes devoirs.' : 'Ex. : je voudrais le mode Travail pour mon emploi d\'été, parce que…'}"></textarea></label>
+      <button type="submit" class="fm-ok">Envoyer à mes parents</button><p class="fm-help" role="status"></p></form>` : '';
     el.innerHTML = `<div class="fm-wrap"><button type="button" class="x" aria-label="Fermer">✕</button>
       <header class="fm-hero"><span class="kicker">Ta vie privée</span><h1>${esc(v.titre)}</h1>
-      <p>${role === 'enfant' ? 'Ava te dit tout, sans secret.' : 'Ava te dit exactement ce que tes parents peuvent faire, et ce qu\'ils ne peuvent pas faire.'}</p></header>${famVoitHtml(v)}</div>`;
+      <p>${role === 'enfant' ? 'Ava te dit tout, sans secret.' : 'Ava te dit exactement ce que tes parents peuvent faire, et ce qu\'ils ne peuvent pas faire.'}</p></header>${famVoitHtml(v)}${extra}</div>`;
     el.querySelector('.x').addEventListener('click', () => el.classList.remove('show'));
+    el.querySelector('.fm-dem')?.addEventListener('submit', async (e) => { e.preventDefault(); const fo = e.target, st = fo.querySelector('[role=status]'), b = fo.querySelector('button');
+      b.disabled = true; try { const r = await famG('demande', { texte: fo.t.value }); st.textContent = r.ok ? 'Envoyée ! Tes parents la verront dans « Ma famille ».' : r.raison; if (r.ok) fo.t.value = ''; }
+      catch (err) { st.textContent = 'Ça n\'a pas fonctionné : ' + err.message; } b.disabled = false; });
     el.classList.add('show'); el.scrollTop = 0;
+  }
+  // =====================  Gardien de la famille (ava_famille) : étapes 2 à 5 du plan (2026-12-21)  =====================
+  // Après la migration, chaque changement passe par le gardien, côté serveur : il vérifie QUI demande (la session, jamais le
+  // navigateur), valide avec la politique (bornes de l'âge ; un co-parent gère seulement les enfants et les ados), puis
+  // l'applique aux groupes d'Open WebUI. Avant la migration, « Ma famille » garde son fonctionnement par groupe.
+  const FG = 'ava_famille';
+  async function famG(action, data = {}, token) {
+    const r = await nativeFetch('/api/chat/completions', { method: 'POST', headers: { Authorization: 'Bearer ' + (token || get('token') || ''), 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model: FG, stream: false, messages: [{ role: 'user', content: JSON.stringify({ action, ...data }) }] }) });
+    if (!r.ok) { const e = new Error(r.status === 401 ? 'session expirée' : 'le gardien de la famille ne répond pas (' + r.status + ')'); e.status = r.status; throw e; }
+    const j = await r.json().catch(() => null), c = j && j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content;
+    try { return JSON.parse(c || ''); } catch (e) { throw new Error('réponse illisible du gardien'); }
+  }
+  const famPerso = () => !!(fam && fam.g && fam.g.migre);
+  const famM = (id) => fam && fam.g && (fam.g.membres || []).find((m) => m.id === id);
+  const POL_ROLE_TXT = { 'parent-admin': ['Parent · administrateur', 'r-parent'], parent: ['Co-parent', 'r-co'], adulte: ['Adulte', 'r-co'], ado: ['Ado', 'r-co'], enfant: ['Enfant', 'r-co'] };
+  const FAM_SEG = [['parent', 'Co-parent', 'adulte'], ['adulte', 'Adulte', 'membre'], ['ado', 'Ado', '13–17'], ['enfant', 'Enfant', '6–12']];
+  const FAM_REG = [['web', 'Web', 'Ava cherche sur Internet et cite ses sources'], ['memoire', 'Mémoire', 'Ava retient ce qu\'on lui demande de retenir'],
+    ['fichiers', 'Photos et documents', 'Joindre des fichiers à une conversation'], ['documents', 'Ses propres documents', 'Créer ses bases de documents (privées) pour ses projets']];
+  const dateCourte = (t) => new Date(t * 1000).toLocaleString('fr-CA', { day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' });
+  const prenom = (n) => esc(String(n || '').split(' ')[0]);
+  async function famDo(action, data, ok) {
+    if (famBusy) return; famBusy = true;
+    try {
+      const r = await famG(action, data); if (!r.ok) throw new Error(r.raison || 'refusé');
+      const aj = (r.ajustements || []).map((a) => a.raison);
+      await famLoad(); famMsg = ok + (aj.length ? ' Limite de l\'âge : ' + aj.join(' ; ') + '.' : '');
+    } catch (e) { famMsg = 'Ça n\'a pas fonctionné : ' + e.message; }
+    famBusy = false; famRender();
+  }
+  // Famille au format de la politique (pour ses suggestions liées à l'âge), d'après ce que le gardien montre
+  const famPol = () => ({ membres: (fam.g.membres || []).map((m) => ({ id: m.id, nom: m.nom, role: m.role, naissance: m.naissance ?? null, suspendu: m.suspendu, reglages: m.reglages || {} })),
+    appareils: fam.g.appareils || [], politique: fam.g.politique || {} });
+
+  function famAlertes() { // signaux et demandes à traiter, en tête de la liste
+    const g = fam.g, nom = (id) => (famM(id) || {}).nom || 'un membre';
+    const sig = (g.signaux || []).filter((s) => !(s.vuPar || []).includes(g.moi.id) && s.membre !== g.moi.id);
+    const dem = (g.demandes || []).filter((d) => !d.fait && d.membre !== g.moi.id);
+    return (sig.length ? `<div class="fm-alerte" role="alert">${sig.map((s) => `<div><p><b>Sujet de sécurité : ${esc(nom(s.membre))}</b> · ${dateCourte(s.date)}</p>
+        <small>Ava ne transmet jamais le sujet ni le contenu. ${prenom(nom(s.membre))} sait que tu as reçu ce signal. Va lui parler, avec calme et sans accuser ; au besoin : Tel-jeunes 1 800 263-2266, Ligne Parents 1 800 361-5085, 911 en cas de danger.</small>
+        <button type="button" class="fm-ok" data-vu="${esc(s.id)}">J'ai vu</button></div>`).join('')}</div>` : '') +
+      (dem.length ? `<div class="fm-demandes"><h3>Demandes</h3>${dem.map((d) => `<div><p><b>${esc(nom(d.membre))}</b> · ${dateCourte(d.date)}</p><blockquote>${esc(d.texte)}</blockquote>
+        <button type="button" class="fm-ok" data-fait="${esc(d.id)}">C'est réglé</button></div>`).join('')}</div>` : '');
+  }
+  function famListG() {
+    const g = fam.g, admin = g.moi.admin, users = fam.users || [];
+    const ms = [...g.membres].sort((a, b) => (a.role === 'parent-admin' ? -1 : b.role === 'parent-admin' ? 1 : String(a.nom).localeCompare(b.nom)));
+    const cartes = ms.map((m, i) => { const [rt, rc] = m.suspendu ? ['Accès suspendu', 'r-off'] : POL_ROLE_TXT[m.role] || ['?', 'r-off'], e = m.effectifs;
+      const facts = m.role === 'parent-admin' ? ['Tout Ava', 'Gère la famille'].map((t) => `<span class="ok">${t}</span>`).join('') : e ? FAM_REG.map(([k, t]) => `<span class="${e[k] ? 'ok' : 'no'}">${t}</span>`).join('') : '';
+      const sig = (g.signaux || []).some((s) => s.membre === m.id && !(s.vuPar || []).includes(g.moi.id));
+      const tag = admin || (e && m.id !== g.moi.id) ? 'button' : 'div';
+      return `<${tag}${tag === 'button' ? ` type="button" class="fm-card" data-g="${m.id}"` : ' class="fm-card fm-fixe"'}>${famAv({ name: m.nom, role: m.role === 'parent-admin' ? 'admin' : 'user' }, i)}
+        <span class="fm-who"><b>${esc(m.nom)}${m.id === g.moi.id ? ' <em>(toi)</em>' : ''}${sig ? ' <span class="fm-pastille" title="Signal de sécurité">!</span>' : ''}</b>
+        <small>${m.derniereVisite != null ? 'Dernière visite : ' + ago(m.derniereVisite) : 'Adulte de la famille'}${Number.isInteger(m.naissance) ? ' · ' + (g.annee - m.naissance) + ' ans cette année' : ''}</small>
+        <span class="fm-role ${rc}">${rt}</span></span>${tag === 'button' ? svg('chev') : ''}<span class="fm-facts">${facts}</span></${tag}>`; }).join('');
+    const hors = (g.hors || []).map((u) => `<button type="button" class="fm-card" data-hors="${u.id}">${famAv({ name: u.nom, role: 'user' }, 0)}<span class="fm-who"><b>${esc(u.nom)}</b>
+        <small>${esc(u.email || '')}</small><span class="fm-role r-off">Sans rôle familial</span></span>${svg('chev')}</button>`).join('');
+    const ecarts = admin ? (g.plan || []).length : 0;
+    return `<header class="fm-hero"><span class="kicker">${admin ? 'Gestion' : 'Co-parent'}</span><h1>Ma famille</h1>
+        <p>${admin ? 'Qui utilise Ava à la maison, et ce que chacun peut faire.' : 'Tu règles Ava pour les enfants et les ados de la maison.'} Chaque conversation reste privée à la personne qui l'écrit.</p></header>
+      ${famMsg ? `<p class="fm-msg">${esc(famMsg)}</p>` : ''}${famAlertes()}
+      <div class="fm-list">${cartes}${hors}</div>
+      <button type="button" class="fm-add">${svg('plus')}${admin ? 'Ajouter un membre' : 'Ajouter un enfant ou un ado'}</button>
+      <button type="button" class="fm-plan" data-vue="appareils">${svg('shield')}Les appareils<small>Personnels ou partagés · NIP par profil · révoquer un appareil perdu</small></button>
+      ${admin ? `<button type="button" class="fm-plan" data-vue="plan">${svg('family')}Réglages par personne : en place<small>${ecarts ? `${ecarts} écart(s) avec Open WebUI : à remettre en ordre` : 'Tout est en ordre · retour en arrière possible'}</small></button>
+      <h3>Signal de sécurité</h3><div class="fm-box"><div class="fm-tg"><span><b>Signal sans contenu</b><small>Si un enfant ou un ado parle d'un danger immédiat ou d'un leurre en ligne, tu reçois « sujet de sécurité » et l'heure, jamais le contenu. Le jeune le sait d'avance, et Ava lui dit quand un signal part.</small></span>
+        <button type="button" role="switch" aria-checked="${(g.politique || {}).alerteDanger !== 'aucune'}" aria-label="Signal de sécurité" class="fm-sw${(g.politique || {}).alerteDanger !== 'aucune' ? ' on' : ''}" data-pol="1"></button></div></div>` : ''}
+      <p class="fm-note"><b>Toujours vrai, pour tout le monde :</b> personne ne lit les conversations des autres, pas même l'administrateur ; tout reste sur l'ordinateur de la maison.</p>`;
+  }
+  function famFicheG(m) {
+    const g = fam.g, F = window.AvaFamille, admin = g.moi.admin, self = m.id === g.moi.id, e = m.effectifs || {}, first = prenom(m.nom);
+    const niv = m.role === 'enfant' || m.role === 'ado' ? m.role : 'adulte', bornes = (F && F.BORNES[niv]) || {}, age = Number.isInteger(m.naissance) ? g.annee - m.naissance : null;
+    const u = (fam.users || []).find((x) => x.id === m.id) || {};
+    const back = `<button type="button" class="fm-back">${svg('chev')}Ma famille</button>`;
+    const head = `${back}<header class="fm-id">${famAv({ name: m.nom, role: m.role === 'parent-admin' ? 'admin' : 'user' }, 1, true)}<h1>${esc(m.nom)}</h1>
+      <small>${esc(m.email || u.email || '')}${m.derniereVisite != null ? ' · dernière visite : ' + ago(m.derniereVisite) : ''}</small></header>${famMsg ? `<p class="fm-msg">${esc(famMsg)}</p>` : ''}`;
+    if (m.role === 'parent-admin') return head + `<p class="fm-help">Parent administrateur : gère Ava et la famille. Ce rôle se change dans Administration → Utilisateurs.</p>`;
+    const roles = FAM_SEG.filter(([k]) => admin || k === 'ado' || k === 'enfant');
+    const seg = self ? '' : `<h3>Rôle</h3><div class="fm-seg" role="radiogroup" aria-label="Rôle" style="grid-template-columns:repeat(${roles.length},1fr)">${roles.map(([k, l, s]) =>
+      `<button type="button" role="radio" aria-checked="${k === m.role}" class="${k === m.role ? 'on' : ''}" data-rg="${k}">${l}<small>${s}</small></button>`).join('')}</div>
+      <p class="fm-help">Changer de rôle repart des réglages par défaut du nouveau profil (rien n'est hérité en douce). Un jeune voit le changement dans sa page « Ce que mes parents voient ».</p>`;
+    const sugg = F ? F.suggestions(famPol(), new Date()).filter((x) => x.membre === m.id) : [];
+    const naiss = self ? '' : `<h3>Année de naissance</h3><form class="fm-naiss fm-form" autocomplete="off"><label>Année (seulement l'année : Ava n'a pas besoin de la date)
+        <input name="annee" type="number" inputmode="numeric" min="${g.annee - 110}" max="${g.annee}" value="${Number.isInteger(m.naissance) ? m.naissance : ''}" placeholder="ex. ${g.annee - 9}"></label>
+        <button type="submit" class="fm-ok">Enregistrer</button></form>
+      ${sugg.map((x) => `<p class="fm-msg">${esc(x.texte)}</p>`).join('')}`;
+    const sw = (k, t, d, extra = '', off = false) => { const interdit = bornes[k] && bornes[k].length === 1 && bornes[k][0] === false;
+      return `<div class="fm-tg"><span><b>${t}</b><small>${d}${interdit ? ` · pas pour un ${niv === 'enfant' ? 'enfant' : niv}` : ''}${extra}</small></span>
+        <button type="button" role="switch" aria-checked="${!!e[k]}" aria-label="${t}" class="fm-sw${e[k] ? ' on' : ''}" data-reg="${k}"${interdit || off ? ' disabled' : ''}></button></div>`; };
+    const filtres = niv === 'enfant' ? '' : niv === 'ado' ? `<div class="fm-tg fm-col"><span><b>Filtre de la recherche web</b><small>${e.allege ? 'Encadrement allégé : au choix du parent.' : 'Modéré ou strict ; « au choix » seulement avec l\'encadrement allégé.'} ${first} peut choisir plus strict, jamais moins.</small></span>
+        <div class="fm-seg" style="grid-template-columns:repeat(${e.allege ? 3 : 2},1fr)">${(e.allege ? ['strict', 'modere', 'standard'] : ['strict', 'modere']).map((v) =>
+          `<button type="button" class="${e.filtreWeb === v ? 'on' : ''}" data-filtre="${v}">${{ strict: 'Strict', modere: 'Modéré', standard: 'Au choix' }[v]}</button>`).join('')}</div></div>` : '';
+    const allege = niv !== 'ado' ? '' : sw('allege', 'Encadrement allégé', age !== null && age >= 16 ? 'Pour un ado de 16 ou 17 ans que tu juges prêt : ton plus adulte et filtre web au choix. La sécurité (détresse, leurre, signal) ne change jamais.'
+      : 'À partir de l\'année de ses 16 ans' + (age === null ? ' : indique son année de naissance' : ''), '', !(age !== null && age >= 16) && !e.allege);
+    const regl = self ? '' : `<h3>Ce que ${first} peut faire</h3><p class="fm-help">Ces réglages sont à ${first} seulement : ils ne changent rien pour les autres membres.</p>
+      <div class="fm-box">${FAM_REG.map(([k, t, d]) => sw(k, t, d)).join('')}
+        ${niv !== 'adulte' ? sw('travail', 'Mode Travail', 'Pour ses premiers emplois : un espace et une mémoire de travail séparés, encadrés pour son âge') : ''}
+        ${niv === 'enfant' ? `<div class="fm-tg"><span><b>Recherche web filtrée</b><small>Toujours stricte pour un enfant.</small></span></div>` : ''}
+        ${filtres}${allege}
+        ${admin ? `<div class="fm-tg"><span><b>Accès hors de la maison</b><small>Géré dans la protection d'accès (Cloudflare Access) : son courriel doit y être autorisé.</small></span></div>` : ''}</div>`;
+    const sigs = (g.signaux || []).filter((s) => s.membre === m.id);
+    const signaux = niv === 'adulte' ? '' : `<h3>Signaux de sécurité</h3><p class="fm-help">${sigs.length ? sigs.map((s) => dateCourte(s.date)).join(' · ') + ` (sans contenu ; ${first} le sait)` : 'Aucun.'}</p>
+      <button type="button" class="fm-ok" data-voit="${m.id}">Voir la page « Ce que mes parents voient » de ${first}</button>`;
+    const acces = self ? '' : m.suspendu ? `<button type="button" class="fm-ok" data-susp="0">Réactiver l'accès de ${first}</button>` : `<button type="button" class="fm-danger" data-susp="1">Suspendre l'accès de ${first}</button>`;
+    return head + seg + naiss + regl + signaux + `<h3>Ce que ${first} ne voit jamais</h3><ul class="fm-never"><li>Les conversations des autres membres, et les autres ne voient pas les siennes</li><li>Les données de travail de l'administrateur</li></ul>` + acces;
+  }
+  function famHorsG(u) { // compte d'Open WebUI sans rôle familial : l'administrateur lui en donne un
+    return `<button type="button" class="fm-back">${svg('chev')}Ma famille</button><header class="fm-id">${famAv({ name: u.nom, role: 'user' }, 0, true)}<h1>${esc(u.nom)}</h1><small>${esc(u.email || '')}</small></header>
+      ${famMsg ? `<p class="fm-msg">${esc(famMsg)}</p>` : ''}<h3>Choisir son rôle</h3><div class="fm-seg" role="radiogroup">${FAM_SEG.map(([k, l, s]) => `<button type="button" role="radio" aria-checked="false" data-rg="${k}">${l}<small>${s}</small></button>`).join('')}</div>
+      <p class="fm-help">Il reçoit les réglages par défaut de ce rôle, que tu pourras ajuster ensuite.</p>`;
+  }
+  function famAddG() {
+    if (famView.done) return famAdd();
+    const admin = fam.g.moi.admin, roles = FAM_SEG.filter(([k]) => admin || k === 'ado' || k === 'enfant'), an = fam.g.annee;
+    return `<button type="button" class="fm-back">${svg('chev')}Ma famille</button>
+      <header class="fm-hero"><span class="kicker">Nouveau membre</span><h1>${admin ? 'Ajouter un membre' : 'Ajouter un enfant ou un ado'}</h1></header>
+      ${famMsg ? `<p class="fm-msg">${esc(famMsg)}</p>` : ''}
+      <form class="fm-form fm-add-g" autocomplete="off"><h3>1. Qui ?</h3>
+        <label>Prénom et nom<input name="name" required maxlength="80"></label>
+        <label>Courriel (pour se connecter)<input name="email" type="email" required></label>
+        <label>Mot de passe temporaire<input name="password" type="password" required minlength="8" autocomplete="new-password"><small>Tu le choisis et le lui donnes de vive voix. Il pourra le changer.</small></label>
+        <label>Année de naissance (facultatif, l'année seulement)<input name="annee" type="number" inputmode="numeric" min="${an - 110}" max="${an}"><small>Ava propose alors le bon profil au bon moment (Enfant → Ado à 13 ans, Adulte à 18 ans). Rien n'est automatique : tu décides.</small></label>
+        <h3>2. Son rôle</h3><div class="fm-box">${roles.map(([k, l, s], n) => `<label class="fm-tg"><span><b>${l}</b><small>${s}</small></span><input type="radio" name="role" value="${k}"${n ? '' : ' checked'}></label>`).join('')}</div>
+        <button type="submit" class="fm-ok"${famBusy ? ' disabled' : ''}>${famBusy ? 'Création…' : 'Créer le compte'}</button></form>`;
+  }
+  async function famCreateG(ev) {
+    ev.preventDefault(); const f = ev.target, name = f.name.value.trim(), email = f.email.value.trim();
+    if (famBusy) return; famBusy = true; famMsg = ''; famRender();
+    try {
+      const r = await famG('ajouter', { nom: name, email, motDePasse: f.password.value, role: f.role.value, naissance: f.annee.value ? Number(f.annee.value) : null });
+      if (!r.ok) throw new Error(r.raison || 'refusé');
+      await famLoad();
+      const first = name.split(' ')[0];
+      famView = { v: 'add', done: { name, msg: `Bonjour ${first} ! Je t'ai créé un accès à Ava, l'IA de la maison.\n\nAdresse : ${location.origin}\nCourriel : ${email}\nMot de passe temporaire : je te le donne de vive voix. Change-le dans ton profil.\n\nTes conversations restent privées : personne d'autre ne peut les lire.` } };
+    } catch (err) { famMsg = 'Le compte n\'a pas été créé : ' + err.message; }
+    famBusy = false; famRender();
+  }
+  // Plan après la migration : écarts avec Open WebUI, remise en ordre, retour en arrière
+  function famPlanG() {
+    const g = fam.g, ops = g.plan || [], sv = (g.sauvegardes || [])[0];
+    return `<button type="button" class="fm-back">${svg('chev')}Ma famille</button><header class="fm-hero"><span class="kicker">En place</span><h1>Réglages par personne</h1>
+        <p>Chaque membre a ses propres réglages, dans les limites de son âge. Les groupes de rôle servent seulement à l'accès aux préréglages de la famille et au filtre d'âge.</p></header>
+      ${famMsg ? `<p class="fm-msg">${esc(famMsg)}</p>` : ''}
+      <h3>Écarts avec Open WebUI</h3>${ops.length ? `<p class="fm-help">${ops.length} réglage(s) ont été changés ailleurs (Administration). Remettre en ordre réapplique les réglages de « Ma famille ».</p>
+        <button type="button" class="fm-ok" data-reparer="1">Remettre en ordre</button>` : '<p class="fm-help">Aucun : Open WebUI applique exactement les réglages de la famille.</p>'}
+      ${sv ? `<h3>Retour en arrière</h3><p class="fm-help">Remet les groupes et les permissions comme avant la migration (sauvegarde ${esc(sv)}). Les années de naissance et les appareils restent enregistrés.</p>
+        <button type="button" class="fm-danger" data-retour="${esc(sv)}">Revenir à l'état d'avant</button>` : ''}`;
+  }
+  // ---------- Appareils (étape 4) : personnels ou partagés ; NIP par profil ; révocation ----------
+  const appId = () => { let id = get('ava-appareil-id'); if (!id) { id = 'ap-' + (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2) + Date.now().toString(36)); set('ava-appareil-id', id); } return id; };
+  const TYPES_AP = [['cellulaire', 'Cellulaire'], ['tablette', 'Tablette'], ['ordinateur', 'Ordinateur'], ['tele', 'Télé'], ['autre', 'Autre']];
+  function famAppareils() {
+    const g = fam.g, admin = g.moi.admin, ici = appId(), aps = g.appareils || [], nom = (id) => (famM(id) || {}).nom || '?';
+    const moiP = (g.membres || []).find((m) => m.id === g.moi.id) || {};
+    const peutRev = (a) => admin || a.proprietaire === g.moi.id || (moiP.role === 'parent' && (!a.proprietaire || ['ado', 'enfant'].includes((famM(a.proprietaire) || {}).role)));
+    const liste = aps.length ? aps.map((a) => `<div class="fm-tg"><span><b>${esc(a.nom)}${a.id === ici ? ' <em>(cet appareil)</em>' : ''}</b>
+        <small>${(TYPES_AP.find((t) => t[0] === a.type) || ['', a.type])[1]} · ${a.proprietaire ? 'personnel de ' + esc(nom(a.proprietaire)) : 'partagé : ' + a.membres.map((x) => esc(nom(x))).join(', ') + ' · NIP par profil'}${a.revoque ? ' · <b>révoqué</b>' : ''}</small></span>
+        ${!peutRev(a) ? '' : a.revoque ? `<button type="button" class="fm-danger fm-petit" data-oublier="${esc(a.id)}">Retirer de la liste</button>` : `<button type="button" class="fm-danger fm-petit" data-revoquer="${esc(a.id)}">Révoquer</button>`}</div>`).join('') : '<p class="fm-help">Aucun appareil enregistré.</p>';
+    const deja = aps.find((a) => a.id === ici && !a.revoque);
+    const choix = (g.membres || []).filter((m) => !m.suspendu && (admin || m.id === g.moi.id || ['ado', 'enfant'].includes(m.role)));
+    const form = deja ? `<p class="fm-help">Cet appareil est enregistré : « ${esc(deja.nom)} ».${deja.proprietaire ? '' : ' Pour y ajouter un profil : Menu → Changer de profil.'}</p>` : `
+      <form class="fm-form fm-ap" autocomplete="off"><h3>Enregistrer cet appareil</h3>
+        <label>Son nom<input name="nom" required maxlength="60" placeholder="ex. Tablette du salon"></label>
+        <label>Type<select name="type">${TYPES_AP.map(([v, l]) => `<option value="${v}">${l}</option>`).join('')}</select></label>
+        <div class="fm-box"><label class="fm-tg"><span><b>Personnel</b><small>À une seule personne</small></span><input type="radio" name="usage" value="perso" checked></label>
+          <label class="fm-tg"><span><b>Partagé</b><small>Plusieurs profils ; chacun ouvre le sien avec son NIP ; retour au choix des profils après 10 minutes</small></span><input type="radio" name="usage" value="partage"></label></div>
+        <label>À qui (personnel) / qui l'utilise (partagé)</label>
+        <div class="fm-box">${choix.map((m) => `<label class="fm-tg"><span><b>${esc(m.nom)}</b></span><input type="checkbox" name="m" value="${m.id}"${m.id === g.moi.id ? ' checked' : ''}></label>`).join('')}</div>
+        <button type="submit" class="fm-ok">Enregistrer cet appareil</button></form>`;
+    return `<button type="button" class="fm-back">${svg('chev')}Ma famille</button><header class="fm-hero"><span class="kicker">Étape 4</span><h1>Les appareils</h1>
+        <p>Un appareil est personnel (une personne) ou partagé (plusieurs profils). Sur un appareil partagé, chacun ouvre son profil avec son NIP : un enfant n'ouvre pas le compte de son frère. Un appareil perdu se révoque ici ; Ava efface ses profils dès qu'il se reconnecte.</p></header>
+      ${famMsg ? `<p class="fm-msg">${esc(famMsg)}</p>` : ''}<div class="fm-box">${liste}</div>${form}
+      <p class="fm-note">Le NIP ne quitte jamais l'appareil : il protège la session de chaque profil, chiffrée sur l'appareil. Pour un appareil perdu, change aussi le mot de passe de la personne.</p>`;
+  }
+  async function famApSubmit(ev) {
+    ev.preventDefault(); const f = ev.target, ms = [...f.querySelectorAll('input[name=m]:checked')].map((x) => x.value), partage = f.usage.value === 'partage';
+    if (!partage && ms.length !== 1) { famMsg = 'Un appareil personnel appartient à une seule personne : coche un seul nom.'; return famRender(); }
+    if (partage && !crypto.subtle) { famMsg = 'Un appareil partagé a besoin d\'une connexion sécurisée (adresse https ou localhost) pour chiffrer les profils.'; return famRender(); }
+    const ap = { id: appId(), nom: f.nom.value.trim(), type: f.type.value, ...(partage ? { membres: ms, nip: true } : { proprietaire: ms[0] }) };
+    await famDo('appareil-ajouter', { appareil: ap }, `« ${ap.nom} » est enregistré.` + (partage ? ' Ajoute maintenant les profils : Menu → Changer de profil.' : ''));
+    if (partage && famPerso()) set('ava-partage', JSON.stringify({ id: ap.id, nom: ap.nom }));
+  }
+
+  // ---------- Appareil partagé : choix du profil, NIP, retour après 10 minutes ----------
+  const PARTAGE = () => { try { return JSON.parse(get('ava-partage') || 'null'); } catch (e) { return null; } };
+  const PROFILS = () => { try { return JSON.parse(get('ava-profils') || '{}'); } catch (e) { return {}; } };
+  const PROFIL_INACTIF = 10 * 60 * 1000;
+  const txtEnc = new TextEncoder(), txtDec = new TextDecoder();
+  const b64 = (u) => btoa(String.fromCharCode(...new Uint8Array(u))), unb64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+  async function nipCle(nip, sel) {
+    const k = await crypto.subtle.importKey('raw', txtEnc.encode(nip), 'PBKDF2', false, ['deriveKey']);
+    return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: sel, iterations: 250000, hash: 'SHA-256' }, k, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+  }
+  async function nipChiffrer(nip, texte) {
+    const sel = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+    return { sel: b64(sel), iv: b64(iv), ct: b64(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await nipCle(nip, sel), txtEnc.encode(texte))) };
+  }
+  async function nipDechiffrer(nip, x) {
+    return txtDec.decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(x.iv) }, await nipCle(nip, unb64(x.sel)), unb64(x.ct)));
+  }
+  let prState = { v: 'liste' };
+  let verrou = false;
+  async function partageVerrouiller() { // retour au choix des profils : la session courante quitte l'appareil (sa copie chiffrée reste)
+    if (verrou) return; verrou = true;
+    // signout efface le témoin de session du navigateur (sans Redis, le jeton chiffré reste valide pour le NIP)
+    try { await nativeFetch('/api/v1/auths/signout', { method: 'POST', credentials: 'same-origin' }); } catch (e) {}
+    set('token', null); set('ava-partage-actif', null);
+    location.replace('/auth?ava=profils');
+  }
+  const appEffacer = () => ['ava-profils', 'ava-partage', 'ava-partage-actif', 'ava-appareil-id', 'ava-nip-essais'].forEach((k) => set(k, null));
+  let prAutre = false;
+  function partageCheck() {
+    const p = PARTAGE(); if (!p || prAutre) return;
+    const actif = Number(get('ava-partage-actif') || 0);
+    if (get('token') && actif && Date.now() - actif > PROFIL_INACTIF) return partageVerrouiller();
+    if (!get('token') || /[?&]ava=profils\b/.test(location.search)) openProfils();
+  }
+  if (PARTAGE()) {
+    let dernier = 0;
+    const vu = () => { const t = Date.now(); if (t - dernier > 15000) { dernier = t; if (get('token')) set('ava-partage-actif', String(t)); } };
+    ['pointerdown', 'keydown', 'touchstart'].forEach((ev) => addEventListener(ev, vu, { capture: true, passive: true }));
+    setInterval(() => { if (PARTAGE() && get('token') && Date.now() - Number(get('ava-partage-actif') || Date.now()) > PROFIL_INACTIF) partageVerrouiller(); }, 30000);
+    if (get('token') && !get('ava-partage-actif')) set('ava-partage-actif', String(Date.now()));
+  }
+  function openProfils() {
+    const p = PARTAGE(); if (!p) return;
+    let el = document.getElementById('ava-profils');
+    if (!el) { el = document.createElement('div'); el.id = 'ava-profils'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Choisir son profil'); document.body.appendChild(el); }
+    if (el.classList.contains('show') && prState.rendu) return;
+    el.classList.add('show'); profilsRender();
+  }
+  function profilsRender() {
+    const el = document.getElementById('ava-profils'), p = PARTAGE(), prs = PROFILS(); if (!el || !p) return;
+    prState.rendu = true;
+    const msg = prState.msg ? `<p class="fm-msg" role="status">${esc(prState.msg)}</p>` : '';
+    let corps;
+    if (prState.v === 'nip') { const x = prs[prState.id] || {};
+      corps = `<h1>${esc(x.nom || '')}</h1><form class="pr-nip" autocomplete="off"><label>Ton NIP<input name="nip" type="password" inputmode="numeric" pattern="[0-9]*" minlength="4" maxlength="8" required autofocus></label>
+        <button type="submit" class="fm-ok">Ouvrir</button><button type="button" class="pr-retour">Choisir un autre profil</button></form>`;
+    } else if (prState.v === 'ajout') {
+      corps = `<h1>Ajouter mon profil</h1><p>Une seule fois sur cet appareil : ton courriel et ton mot de passe, puis un NIP de 4 à 8 chiffres pour les fois suivantes.</p>
+        <form class="pr-ajout fm-form" autocomplete="off"><label>Courriel<input name="email" type="email" required></label><label>Mot de passe<input name="mdp" type="password" required autocomplete="current-password"></label>
+        <label>Ton NIP (4 à 8 chiffres)<input name="nip" type="password" inputmode="numeric" pattern="[0-9]{4,8}" required></label><label>Encore une fois<input name="nip2" type="password" inputmode="numeric" pattern="[0-9]{4,8}" required></label>
+        <button type="submit" class="fm-ok">Ajouter mon profil</button><button type="button" class="pr-retour">Annuler</button></form>`;
+    } else {
+      const ids = Object.keys(prs);
+      corps = `<span class="kicker">${esc(p.nom)}</span><h1>Qui utilise Ava ?</h1>
+        <div class="pr-grille">${ids.map((id, i) => `<button type="button" class="pr-profil" data-pr="${esc(id)}">${famAv({ name: prs[id].nom, role: 'user' }, i, true)}<b>${prenom(prs[id].nom)}</b></button>`).join('')}
+        <button type="button" class="pr-profil pr-plus" data-pr-ajout="1"><span class="fm-av big">${svg('plus')}</span><b>Ajouter mon profil</b></button></div>
+        <button type="button" class="pr-autre">Se connecter autrement</button>`;
+    }
+    el.innerHTML = `<div class="fm-wrap pr-wrap">${msg}${corps}</div>`;
+    const q = (s) => el.querySelector(s);
+    el.querySelectorAll('[data-pr]').forEach((b) => b.addEventListener('click', () => { prState = { v: 'nip', id: b.dataset.pr }; profilsRender(); }));
+    q('[data-pr-ajout]')?.addEventListener('click', () => { prState = { v: 'ajout' }; profilsRender(); });
+    el.querySelectorAll('.pr-retour').forEach((b) => b.addEventListener('click', () => { prState = { v: 'liste' }; profilsRender(); }));
+    q('.pr-autre')?.addEventListener('click', () => { el.classList.remove('show'); prState = { v: 'liste' }; prAutre = true; if (/[?&]ava=profils\b/.test(location.search)) history.replaceState(history.state, '', location.pathname); });
+    q('.pr-nip')?.addEventListener('submit', profilOuvrir);
+    q('.pr-ajout')?.addEventListener('submit', profilAjouter);
+    q('input')?.focus();
+  }
+  async function profilEntrer(token, p) { // vérifie l'accès (gardien : appareil, liste, suspension), puis ouvre la session
+    const v = await famG('appareil-verifier', { appareil: p.id }, token);
+    if (v.raison === 'appareil révoqué') { appEffacer(); throw new Error('Cet appareil a été révoqué par un parent : ses profils ont été effacés.'); }
+    if (!v.ok) throw new Error(v.raison || 'accès refusé');
+    await nativeFetch('/api/v1/auths/', { headers: { Authorization: 'Bearer ' + token } }); // le cookie de session suit le profil choisi
+    set('token', token); set('ava-partage-actif', String(Date.now()));
+    location.replace('/');
+  }
+  async function profilOuvrir(ev) {
+    ev.preventDefault(); const p = PARTAGE(), prs = PROFILS(), x = prs[prState.id], nip = ev.target.nip.value;
+    const essais = JSON.parse(get('ava-nip-essais') || '{}'), e = essais[prState.id] || { n: 0, t: 0 };
+    if (e.n >= 5 && Date.now() - e.t < 5 * 60000) { prState.msg = 'Trop d\'essais : attends 5 minutes, ou demande à un parent.'; return profilsRender(); }
+    let token;
+    try { token = await nipDechiffrer(nip, x); } catch (err) {
+      essais[prState.id] = { n: (e.n || 0) + 1, t: Date.now() }; set('ava-nip-essais', JSON.stringify(essais));
+      prState.msg = 'NIP incorrect.'; return profilsRender(); }
+    delete essais[prState.id]; set('ava-nip-essais', JSON.stringify(essais));
+    try { await profilEntrer(token, p); } catch (err) {
+      if (/session expirée/.test(err.message)) { delete prs[prState.id]; set('ava-profils', JSON.stringify(prs)); prState = { v: 'ajout', msg: 'Ta session a expiré : ajoute ton profil de nouveau.' }; }
+      else prState = { v: 'liste', msg: err.message };
+      if (!PARTAGE()) return profilsFin(err.message);
+      profilsRender(); }
+  }
+  async function profilAjouter(ev) {
+    ev.preventDefault(); const f = ev.target, p = PARTAGE();
+    if (f.nip.value !== f.nip2.value) { prState.msg = 'Les deux NIP ne sont pas pareils.'; return profilsRender(); }
+    try {
+      const r = await nativeFetch('/api/v1/auths/signin', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: f.email.value.trim(), password: f.mdp.value }) });
+      const j = await r.json().catch(() => ({})); if (!r.ok || !j.token) throw new Error('courriel ou mot de passe incorrect');
+      const v = await famG('appareil-verifier', { appareil: p.id }, j.token);
+      if (!v.ok) throw new Error(v.raison === 'pas sur la liste de cet appareil partagé' ? 'ton profil n\'est pas sur la liste de cet appareil : un parent peut l\'ajouter dans Ma famille → Les appareils' : v.raison);
+      const prs = PROFILS(); prs[j.id] = { nom: j.name, ...(await nipChiffrer(f.nip.value, j.token)) }; set('ava-profils', JSON.stringify(prs));
+      await profilEntrer(j.token, p);
+    } catch (err) { if (!PARTAGE()) return profilsFin(err.message); prState.msg = err.message; profilsRender(); }
+  }
+  function profilsFin(msg) { // appareil révoqué : plus de grille, retour à la connexion habituelle
+    const el = document.getElementById('ava-profils'); if (!el) return;
+    el.innerHTML = `<div class="fm-wrap pr-wrap"><h1>Appareil révoqué</h1><p class="fm-msg" role="status">${esc(msg)}</p><button type="button" class="pr-autre">Se connecter</button></div>`;
+    el.querySelector('.pr-autre').addEventListener('click', () => { el.classList.remove('show'); prAutre = true; history.replaceState(history.state, '', '/auth'); });
+  }
+  // Appareil révoqué : à la prochaine connexion, Ava efface ses profils et sa session (une fois par chargement)
+  let appVerifie = false;
+  async function appareilCheck() {
+    if (appVerifie || !me || !get('ava-appareil-id')) return; appVerifie = true;
+    try { const r = await famG('appareil-etat', { appareil: get('ava-appareil-id') });
+      if (r && r.ok && r.revoque) { appEffacer();
+        try { await nativeFetch('/api/v1/auths/signout', { method: 'POST', headers: { Authorization: 'Bearer ' + (get('token') || '') } }); } catch (e) {}
+        set('token', null); location.replace('/auth'); } } catch (e) {}
   }
   async function famRender() {
     const el = document.getElementById('ava-family'); if (!el) return;
     if (!fam) { el.innerHTML = '<div class="fm-wrap"><p>Chargement…</p></div>';
       try { await famLoad(); } catch (e) { el.innerHTML = `<div class="fm-wrap"><button type="button" class="x" aria-label="Fermer">✕</button><p>Impossible de charger la famille : ${esc(e.message)}</p></div>`; el.querySelector('.x').addEventListener('click', closeFamily); return; } }
+    if (famPerso() || !(me && me.role === 'admin')) return famRenderG(el);
     const u = famView.v === 'user' && fam.users.find((x) => x.id === famView.id);
     const uv = famView.v === 'voit' && fam.users.find((x) => x.id === famView.id);
     el.innerHTML = `<div class="fm-wrap"><button type="button" class="x" aria-label="Fermer">✕</button>${u ? famFiche(u) : uv ? famVoit(uv) : famView.v === 'plan' ? famPlan() : famView.v === 'add' ? famAdd() : famList()}</div>`;
     const q = (s) => el.querySelector(s);
     q('.x').addEventListener('click', closeFamily);
+    q('[data-migrer]')?.addEventListener('click', (e) => { const b = e.currentTarget;
+      if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'Confirmer : sauvegarder, puis appliquer le plan'; return; }
+      b.disabled = true; b.textContent = 'Sauvegarde et application…';
+      famDo('migrer', {}, 'C\'est fait : chaque membre a maintenant ses propres réglages. Une sauvegarde complète a été faite avant ; le retour en arrière est dans « Réglages par personne ».'); });
     q('.fm-back')?.addEventListener('click', () => { famView = { v: 'list' }; famMsg = ''; famRender(); el.scrollTop = 0; });
     el.querySelectorAll('.fm-card').forEach((b) => b.addEventListener('click', () => { famView = { v: 'user', id: b.dataset.u }; famMsg = ''; famRender(); el.scrollTop = 0; }));
     q('.fm-add')?.addEventListener('click', () => { famView = { v: 'add' }; famMsg = ''; famRender(); el.scrollTop = 0; });
@@ -2045,6 +2420,53 @@
         d === 'suspend' ? 'Accès suspendu. Rien n\'a été effacé.' : 'Accès réactivé.');
     });
     q('.fm-form')?.addEventListener('submit', famCreate);
+  }
+  function famVoitG(id) {
+    const back = `<button type="button" class="fm-back">${svg('chev')}Ma famille</button>`, m = famM(id), F = window.AvaFamille;
+    const v = m && F && famVoitLive(F, famPol(), id, true); if (!v) return back;
+    return back + `<header class="fm-hero"><span class="kicker">Aperçu · ce que ${prenom(m.nom)} voit</span><h1>${esc(v.titre)}</h1>
+      <p>La page que ${prenom(m.nom)} trouve dans son menu, sous « Ce que mes parents voient ». Ava la lui montre une fois, puis de nouveau quand les règles changent.</p></header>${famVoitHtml(v)}`;
+  }
+  function famRenderG(el) {
+    const g = fam.g, v = famView.v;
+    let corps;
+    if (!g) corps = `<p class="fm-msg">Le gardien de la famille ne répond pas. Réessaie dans un instant${me && me.role === 'admin' ? ' ; s\'il n\'est pas installé, l\'interface l\'installe à ta prochaine visite' : ''}.</p>`;
+    else if (!g.migre) corps = `<header class="fm-hero"><span class="kicker">Co-parent</span><h1>Ma famille</h1></header><p class="fm-msg">Pas encore : le parent administrateur doit d'abord appliquer le plan de la famille (réglages par personne).</p>`;
+    else { const m = v === 'user' && famM(famView.id), h = v === 'hors' && (g.hors || []).find((x) => x.id === famView.id);
+      corps = m ? famFicheG(m) : h ? famHorsG(h) : v === 'voit' ? famVoitG(famView.id) : v === 'plan' && g.moi.admin ? famPlanG() : v === 'add' ? famAddG() : v === 'appareils' ? famAppareils() : famListG(); }
+    el.innerHTML = `<div class="fm-wrap"><button type="button" class="x" aria-label="Fermer">✕</button>${corps}</div>`;
+    const q = (s) => el.querySelector(s), all = (s, fn) => el.querySelectorAll(s).forEach((b) => b.addEventListener('click', (e) => fn(e.currentTarget)));
+    const aller = (vue) => { famView = vue; famMsg = ''; famRender(); el.scrollTop = 0; };
+    const sur = (b, txt) => { if (b.dataset.sure) return true; b.dataset.sure = '1'; b.textContent = txt; return false; };
+    q('.x').addEventListener('click', closeFamily);
+    q('.fm-back')?.addEventListener('click', () => aller({ v: 'list' }));
+    if (!g || !g.migre) return;
+    const mid = famView.id;
+    all('.fm-card[data-g]', (b) => aller({ v: 'user', id: b.dataset.g }));
+    all('.fm-card[data-hors]', (b) => aller({ v: 'hors', id: b.dataset.hors }));
+    all('[data-vue]', (b) => aller({ v: b.dataset.vue }));
+    all('[data-voit]', (b) => aller({ v: 'voit', id: b.dataset.voit }));
+    all('[data-vu]', (b) => famDo('signal-vu', { id: b.dataset.vu }, 'Noté. Le signal reste visible dans sa fiche pendant 90 jours.'));
+    all('[data-fait]', (b) => famDo('demande-faite', { id: b.dataset.fait }, 'Demande marquée comme réglée.'));
+    all('[data-pol]', (b) => famDo('politique', { alerteDanger: b.classList.contains('on') ? 'aucune' : 'signal-sans-contenu' },
+      b.classList.contains('on') ? 'Signal désactivé. Les jeunes voient ce changement dans leur page « Ce que mes parents voient ».' : 'Signal de sécurité activé. Les jeunes en sont informés dans leur page.'));
+    all('[data-rg]', (b) => { const r = b.dataset.rg; if (v === 'user' && famM(mid) && famM(mid).role === r) return;
+      famDo('role', { membre: mid, role: r }, 'Rôle changé : ' + (FAM_SEG.find((x) => x[0] === r) || [, r])[1] + '. Ses réglages repartent des réglages par défaut de ce rôle.').then(() => { if (v === 'hors' && famM(mid)) { famView = { v: 'user', id: mid }; famRender(); } }); });
+    all('[data-reg]', (b) => { const k = b.dataset.reg, on = b.classList.contains('on');
+      famDo('reglages', { membre: mid, changements: { [k]: !on } }, (FAM_REG.find((x) => x[0] === k) || [, k === 'travail' ? 'Mode Travail' : 'Encadrement allégé'])[1] + (on ? ' : retiré.' : ' : permis.')); });
+    all('[data-filtre]', (b) => famDo('reglages', { membre: mid, changements: { filtreWeb: b.dataset.filtre } }, 'Filtre de la recherche web : ' + b.textContent.toLowerCase() + '.'));
+    q('.fm-naiss')?.addEventListener('submit', (e) => { e.preventDefault(); const a = e.target.annee.value.trim();
+      famDo('naissance', { membre: mid, annee: a ? Number(a) : null }, a ? 'Année de naissance enregistrée.' : 'Année de naissance retirée.'); });
+    all('[data-susp]', (b) => { const oui = b.dataset.susp === '1', n = prenom((famM(mid) || {}).nom);
+      if (sur(b, oui ? `Confirmer : suspendre ${n} (réversible, rien n'est effacé)` : `Confirmer : réactiver ${n}`)) famDo('suspendre', { membre: mid, oui }, oui ? 'Accès suspendu. Rien n\'a été effacé.' : 'Accès réactivé.'); });
+    all('[data-reparer]', () => famDo('reparer', {}, 'Remis en ordre : Open WebUI applique de nouveau les réglages de la famille.'));
+    all('[data-retour]', (b) => { if (sur(b, 'Confirmer : revenir à l\'état d\'avant la migration')) famDo('retour', { sauvegarde: b.dataset.retour }, 'Retour fait : les groupes et les permissions sont comme avant la migration.').then(() => { famView = { v: 'list' }; famRender(); }); });
+    all('[data-revoquer]', (b) => { if (sur(b, 'Confirmer')) famDo('appareil-revoquer', { appareil: b.dataset.revoquer }, 'Appareil révoqué : ses profils s\'effaceront dès qu\'il se reconnectera. Change aussi le mot de passe des personnes qui l\'utilisaient s\'il est perdu.'); });
+    all('[data-oublier]', (b) => famDo('appareil-oublier', { appareil: b.dataset.oublier }, 'Appareil retiré de la liste.'));
+    q('.fm-add-g')?.addEventListener('submit', famCreateG);
+    q('.fm-ap')?.addEventListener('submit', famApSubmit);
+    if (v === 'add' && famView.done) { const t = q('.fm-text'), c = q('[data-do="copy"]');
+      c?.addEventListener('click', async () => { t.select(); try { await navigator.clipboard.writeText(t.value); } catch (e) { document.execCommand('copy'); } c.textContent = 'Copié'; }); }
   }
   async function famRun(fn, ok) {
     if (famBusy) return; famBusy = true;
@@ -2092,7 +2514,7 @@
     famBusy = false; famRender();
   }
   function openFamily() {
-    if (!me || me.role !== 'admin') return;
+    if (!me || (me.role !== 'admin' && !famCoparent())) return;
     let el = document.getElementById('ava-family');
     if (!el) { el = document.createElement('div'); el.id = 'ava-family'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Ma famille'); document.body.appendChild(el);
       document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeFamily(); }); }
@@ -2552,7 +2974,7 @@
     if (d.infobox && d.infobox.title) h += `<div class="sr-card"><h4>${srEsc(d.infobox.title)}</h4><p>${srEsc(d.infobox.content)}</p>${(d.infobox.attributes || []).length ? `<div class="sr-kv">${d.infobox.attributes.map((a) => `<span>${srEsc(a.label)}</span><b>${srEsc(a.value)}</b>`).join('')}</div>` : ''}${d.infobox.url ? `<a class="sr-wsrc" href="${srEsc(d.infobox.url)}" target="_blank" rel="noopener noreferrer">${srEsc((() => { try { return new URL(d.infobox.url).hostname.replace(/^www\./, ''); } catch (e) { return ''; } })())}</a>` : ''}</div>`;
     if ((d.answers || []).filter(Boolean).length) h += `<div class="sr-card"><p>${srEsc(d.answers.filter(Boolean)[0])}</p></div>`;
     if ((d.suggestions || []).length) h += `<div class="sr-card"><h4>Recherches liées</h4><div class="sr-rel">${d.suggestions.map((s) => `<button type="button" data-q="${srEsc(s)}">${srEsc(s)}</button>`).join('')}</div></div>`;
-    h += `<div class="sr-card sr-priv">${svg('lock')}<div><b>Ta recherche reste privée.</b> Elle passe par le relais SearXNG de la maison, sans compte ni pistage. Les sites ne voient pas qui tu es, et les images sont chargées par la maison.</div></div>`;
+    h += `<div class="sr-card sr-priv">${svg('shield')}<div><b>Ta recherche reste privée.</b> Elle passe par le relais SearXNG de la maison, sans compte ni pistage. Les sites ne voient pas qui tu es, et les images sont chargées par la maison.</div></div>`;
     return h;
   }
   function srRender() {
@@ -2560,18 +2982,21 @@
     const kid = (sr.data && sr.data.profil === 'enfant') || exProfil === 'enfant';
     const adulte = !!sr.data && (sr.data.profil === 'adulte' || sr.data.profil === 'ado'); // filtre réglable : adultes et ados (2026-12-20)
     const safe = sr.data ? (sr.data.profil === 'enfant' ? 'Recherche protégée (enfant)' : '') : '';
-    const safeSel = adulte ? `<label class="sr-badge safe sr-safe${srSafe() === 0 ? ' off' : ''}" title="Filtre du contenu pour adultes (mémorisé sur cet appareil)">Filtre adulte :<select aria-label="Filtre du contenu pour adultes">${SR_SAFE.map(([v, l]) => `<option value="${v}"${String(srSafe()) === v ? ' selected' : ''}>${l}</option>`).join('')}</select></label>` : '';
+    // Choix permis par le serveur selon la personne (plan famille) : ado = modéré ou strict ; « désactivé » pour un adulte seulement
+    const permis = sr.data && Array.isArray(sr.data.filtres) ? sr.data.filtres.map(String) : (adulte ? ['0', '1', '2'] : []);
+    const choix = SR_SAFE.filter(([v]) => permis.includes(v)), cur = String(sr.data && sr.data.safe != null ? sr.data.safe : srSafe());
+    const safeSel = adulte && choix.length > 1 ? `<label class="sr-badge safe sr-safe${cur === '0' ? ' off' : ''}" title="Filtre du contenu (mémorisé sur cet appareil)">${sr.data && sr.data.profil === 'ado' ? 'Filtre' : 'Filtre adulte'} :<select aria-label="Filtre du contenu">${choix.map(([v, l]) => `<option value="${v}"${cur === v ? ' selected' : ''}>${l}</option>`).join('')}</select></label>` : '';
     const brand = `<div class="sr-brand">${avaLogo('sr-logo')}<small>Recherche</small></div>`;
     const box = `<form class="sr-box" role="search">${svg('search')}<input name="q" value="${srEsc(sr.q)}" placeholder="Rechercher sur le Web" aria-label="Rechercher sur le Web" autocomplete="off" enterkeyhint="search">` +
       `${sr.q ? `<button type="button" class="sr-x" data-sr="clear" aria-label="Effacer">${svg('close')}</button>` : ''}<button type="submit" class="sr-go" aria-label="Rechercher">${svg('arrow')}</button></form>`;
     const menu = `<button type="button" class="sr-menu" data-sr="menu" aria-label="Menu d'Ava">${svg('menu')}</button>`;
     if (!sr.q) {
-      el.innerHTML = `<div class="sr-land">${menu}${avaLogo('sr-logo-big')}<h1>Que cherches-tu ?</h1>${box}<p class="sr-land-p">${svg('lock')}Recherche anonyme, faite depuis la maison : sans compte, sans pistage.</p></div>`;
+      el.innerHTML = `<div class="sr-land">${menu}${avaLogo('sr-logo-big')}<h1>Que cherches-tu ?</h1>${box}<p class="sr-land-p">${svg('shield')}Recherche anonyme, faite depuis la maison : sans compte, sans pistage.</p></div>`;
     } else {
       const tabs = SR_CATS.filter(([c]) => !(kid && c === 'videos')).map(([c, l, ic]) => `<button type="button" data-cat="${c}" class="${sr.cat === c ? 'on' : ''}">${svg(ic)}${l}</button>`).join('');
       const times = `<select class="sr-time" aria-label="Période">${SR_TIMES.map(([v, l]) => `<option value="${v}"${sr.time === v ? ' selected' : ''}>${l}</option>`).join('')}</select>`;
       el.innerHTML = `<div class="sr-wrap"><div class="sr-head">${menu}${brand}${box}</div><nav class="sr-tabs" aria-label="Type de résultats">${tabs}<span class="sr-sp"></span>${times}</nav>` +
-        `<div class="sr-meta"><span class="sr-badge">${svg('lock')}Recherche anonyme, depuis la maison</span>${safeSel}${safe ? `<span class="sr-badge safe">${safe}</span>` : ''}` +
+        `<div class="sr-meta"><span class="sr-badge">${svg('shield')}Recherche anonyme, depuis la maison</span>${safeSel}${safe ? `<span class="sr-badge safe">${safe}</span>` : ''}` +
         `${sr.data && !sr.data.error ? `<span>${sr.list.length} résultats · ${(sr.data.ms / 1000).toFixed(1).replace('.', ',')} s</span>` : ''}</div>` +
         `<div class="sr-grid"><div class="sr-col"><div class="sr-guide-slot"></div><div class="sr-ai-slot"></div><div class="sr-body" aria-live="polite">${srBody()}</div></div><aside class="sr-side">${sr.data ? srSide() : ''}</aside></div></div>`;
     }
@@ -3439,6 +3864,8 @@
     tourCheck();
     majTick();
     sourcesInstaller();
+    gardienInstaller();
+    partageCheck(); appareilCheck(); parentsAuto();
     if (location.hash === '#famille') { if (!document.getElementById('ava-family')?.classList.contains('show')) openFamily(); } else closeFamily();
     if (!location.hash.startsWith('#outils')) closeTools(); else if (!document.getElementById('ava-tools')?.classList.contains('show')) openTools();
     if (location.pathname !== lastPath) { lastPath = location.pathname; loadChats(true); if (sidebarOpen()) toggleSidebar(); } // R6

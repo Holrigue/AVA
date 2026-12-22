@@ -2,13 +2,14 @@
 title: Ava – Recherche
 description: Relais privé vers SearXNG pour la page « Recherche » d'Ava (moteur de recherche). Reçoit une requête en JSON, renvoie les résultats en JSON. Filtre selon l'âge : toujours strict pour les enfants ; modéré par défaut et réglable (strict ou désactivé) pour les ados et les adultes. Les vignettes d'images sont téléchargées ici (le navigateur ne contacte pas les sites). Encadré « En bref » tiré du savoir local d'Ava ou de Wikipédia ; hors ligne, le savoir local répond. Aucun témoin, aucun modèle d'IA ; rien n'est enregistré.
 author: Ava (Claude, 2026-12-17)
-version: 1.2
+version: 1.3
 """
 # Installé par scripts/owui_recherche.py. Appel : POST /api/chat/completions, model « ava_recherche », dernier message =
 # {"q": "...", "cat": "general|news|images|videos", "page": 1, "time": ""|"day"|"week"|"month"|"year"}.
 import asyncio
 import base64
 import json
+from pathlib import Path
 import re
 import time
 from urllib.parse import unquote, urlparse
@@ -201,6 +202,21 @@ class Pipe:
             return None
         return None
 
+    async def _filtres_permis(self, user, profil):
+        """Valeurs SafeSearch permises : réglage de la personne dans « Ma famille » (gardien ava_famille), sinon selon l'âge."""
+        if profil == "enfant":
+            return [2]
+        niveau = {"ado": "modere"}.get(profil, "standard")
+        try:
+            from open_webui.env import DATA_DIR
+            fam = json.loads((Path(DATA_DIR) / "ava-famille" / "famille.json").read_text(encoding="utf-8"))
+            m = next((x for x in fam.get("membres") or [] if x.get("id") == (user or {}).get("id")), None) if fam.get("migre") else None
+            if m and (m.get("effectifs") or {}).get("filtreWeb") in ("strict", "modere", "standard"):
+                niveau = m["effectifs"]["filtreWeb"]
+        except Exception:
+            pass
+        return {"strict": [2], "modere": [1, 2], "standard": [0, 1, 2]}[niveau]
+
     async def _profil(self, user):
         if not user or user.get("role") == "admin" or Groups is None:
             return "adulte"
@@ -261,12 +277,14 @@ class Pipe:
         cat = req.get("cat") if req.get("cat") in CATS else "general"
         if profil == "enfant" and cat == "videos":
             cat = "general"
-        # Filtre : réglable (0 aucun, 1 modéré, 2 strict ; modéré par défaut) pour les adultes ET les ados (2026-12-20).
-        # Enfants : toujours strict.
-        safe = 2
-        if profil in ("adulte", "ado"):
-            safe = req.get("safe") if req.get("safe") in (0, 1, 2) else 1
-        out = {"q": q, "cat": cat, "profil": profil, "safe": safe, "results": [], "suggestions": [], "infobox": None, "answers": []}
+        # Filtre (0 aucun, 1 modéré, 2 strict ; modéré par défaut), imposé ICI selon la personne (plan famille, 2026-12-21) :
+        # enfant toujours strict ; ado au choix entre modéré et strict ; « aucun » seulement pour un adulte, ou pour un ado
+        # dont un parent a allégé l'encadrement et choisi ce filtre (16 ou 17 ans). La valeur envoyée par l'appareil n'est
+        # qu'un souhait : un appareil partagé ne peut pas couper le filtre d'un jeune.
+        permis = await self._filtres_permis(__user__, profil)
+        voulu = req.get("safe") if req.get("safe") in (0, 1, 2) else 1
+        safe = voulu if voulu in permis else min(permis)  # plus bas que permis : le plus doux des choix permis (ado : modéré)
+        out = {"q": q, "cat": cat, "profil": profil, "safe": safe, "filtres": permis, "results": [], "suggestions": [], "infobox": None, "answers": []}
         if not q:
             return json.dumps(out, ensure_ascii=False)
         cle = json.dumps([q.lower(), cat, safe, req.get("page") or 1, req.get("time") or "", profil], ensure_ascii=False)

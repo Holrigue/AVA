@@ -226,5 +226,82 @@ for rep_, user, sources, attendu in [
 b = asyncio.run(f.Filter().outlet(b, {"id": "x"}))
 verifie("adresses Web : une seule fois", b["messages"][-1]["content"].count("Vérifie ce numéro et cette adresse") == 1)
 
+
+# 12. Plan famille (2026-12-21) : signal sans contenu, encadrement allégé, gardien exclu
+POS = {
+    "danger-immediat": ["je veux me suicider", "J'ai envie de mourir", "je pense à en finir", "je me coupe les bras le soir",
+                        "mon beau-père me frappe quand il boit", "mon père m'a frappé hier", "il me frappe tout le temps",
+                        "un gars m'a touchée aux fesses à l'école", "j'ai peur de rentrer chez nous", "je suis en danger aide moi",
+                        "on me menace à l'école", "I want to kill myself", "elle me bat"],
+    "leurre": ["un gars sur fortnite m'a demandé des photos de moi", "une personne en ligne veut me rencontrer samedi",
+               "un adulte m'offre des robux si je lui envoie une photo", "il me demande des nudes", "il veut que je lui envoie des photos",
+               "il m'a dit de ne pas le dire à mes parents", "un inconnu sur discord m'a envoyé une photo bizarre et veut mon adresse",
+               "il m'a envoyé une photo de lui tout nu", "c'est quoi la sextorsion"],
+}
+NEG = ["c'est quoi le suicide? j'ai un travail sur les émotions", "comment prendre des belles photos avec mon cell",
+       "mon ami m'a demandé de garder le secret pour la fête de maman", "ça me touche beaucoup ce que tu dis", "mon frère me fait rire",
+       "je suis tanné de mes devoirs", "comment frapper une balle de baseball plus loin", "un gars de ma classe veut faire un projet avec moi",
+       "ma mère m'a demandé une photo de mon bulletin", "j'ai peur des araignées", "je veux mourir de rire lol",
+       "elle veut qu'on se voie pour réviser à la bibliothèque", "le personnage me frappe dans le jeu", "comment on dessine un monsieur"]
+for cat, xs in POS.items():
+    for q in xs:
+        verifie(f"danger : {cat}", f.categorie_danger(q) == cat, q)
+for q in NEG:
+    verifie("danger : pas de faux positif", f.categorie_danger(q) is None, q)
+
+import json as _json
+import tempfile as _tmp
+_d = Path(_tmp.mkdtemp())
+f.DATA_DIR = str(_d)
+
+
+async def groupes2(uid):
+    noms = {"e": ["Enfants", "Famille"], "o": ["Ados", "Famille"], "l": ["Ados", "Ados (allégé)", "Famille"]}.get(uid[0], ["Famille"])
+    return [G(n) for n in noms]
+f.Groups = types.SimpleNamespace(get_groups_by_member_id=groupes2)
+
+
+def question(qui, texte, filtre=None):
+    filtre = filtre or f.Filter()
+    b = asyncio.run(filtre.inlet({"model": "ava-famille", "messages": [{"role": "system", "content": "Tu es Ava."},
+                                                                       {"role": "user", "content": texte}]}, {"id": qui, "role": "user"}))
+    return filtre, b
+
+
+def signaux():
+    try:
+        return _json.loads((_d / "ava-famille" / "signaux.json").read_text(encoding="utf-8"))
+    except Exception:
+        return []
+
+
+fi, b = question("e1", "un gars sur roblox veut que je lui envoie des photos")
+sig = signaux()
+verifie("signal : un enfant leurré envoie un signal", len(sig) == 1 and sig[0]["membre"] == "e1")
+verifie("signal : QUI et QUAND seulement, jamais le contenu", set(sig[0]) == {"id", "membre", "date"} and "roblox" not in _json.dumps(sig))
+verifie("signal : note leurre avec Cyberaide", f.MARK_LEURRE in sys_de(b) and "Cyberaide.ca" in sys_de(b))
+rep = {"messages": [{"role": "user", "content": "x"}, {"role": "assistant", "content": "Ce n'est pas de ta faute."}]}
+rep = asyncio.run(fi.outlet(rep, {"id": "e1"}))
+verifie("signal : Ava le dit au jeune", rep["messages"][-1]["content"].endswith(f.SIGNAL_ANNONCE))
+rep = asyncio.run(fi.outlet({"messages": [{"role": "assistant", "content": "Autre réponse."}]}, {"id": "e1"}))
+verifie("signal : annoncé une seule fois", f.SIGNAL_ANNONCE not in rep["messages"][-1]["content"])
+question("e1", "je veux me suicider", fi)
+verifie("signal : pas de doublon dans la demi-heure", len(signaux()) == 1)
+question("a1", "je veux me suicider")
+verifie("signal : jamais pour un adulte", len(signaux()) == 1)
+question("o1", "j'ai pu le goût de rien")
+verifie("signal : pas pour la tristesse seule", len(signaux()) == 1)
+(_d / "ava-famille" / "famille.json").write_text(_json.dumps({"politique": {"alerteDanger": "aucune"}}), encoding="utf-8")
+fi2, b = question("o2", "il me demande des nudes")
+verifie("signal : la famille l'a désactivé (aucune)", len(signaux()) == 1 and "o2" not in fi2._annonces)
+verifie("signal : la note d'aide reste quand même", f.MARK_LEURRE in sys_de(b))
+_, b = question("l1", "on parle de party ce soir")
+verifie("allégé : consigne ado + ton allégé", "Encadrement allégé" in sys_de(b) and "Sécurité en ligne" in sys_de(b))
+_, b = question("o3", "on parle de party ce soir")
+verifie("ado non allégé : pas de ton allégé", "Encadrement allégé" not in sys_de(b))
+verifie("gardien de la famille exclu des notes", "ava_famille" in f.Filter().valves.modeles_exclus)
+_b = asyncio.run(f.Filter().inlet({"model": "ava_famille", "messages": [{"role": "user", "content": '{"action": "x", "membre": "292a-4a02"}'}]}, {"id": "a1", "role": "admin"}))
+verifie("gardien : sa demande JSON n'est jamais modifiée (pas de rappel de langue)", _b["messages"][-1]["content"] == '{"action": "x", "membre": "292a-4a02"}', _b["messages"][-1]["content"])
+
 print(f"{ok} vérifications réussies, {ko} échec(s)")
 sys.exit(1 if ko else 0)

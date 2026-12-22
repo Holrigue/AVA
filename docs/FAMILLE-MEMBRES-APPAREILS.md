@@ -87,8 +87,13 @@ La simulation vérifie trois choses :
 - un deuxième passage ne change plus rien ;
 - l'état d'origine n'est pas modifié.
 
-**Où garder la famille :** dans les réglages (« valves ») d'une fonction Open WebUI réservée à l'administrateur. Le filtre d'âge pourra
-ainsi lire l'année de naissance et les réglages de chaque personne côté serveur. Tout reste sur l'ordinateur de la maison.
+**Où garder la famille :** le **gardien de la famille**, une fonction d'Open WebUI (`scripts/fonctions/ava_famille.py`, « Ava – Famille »,
+fiche cachée). Il garde la famille dans le dossier de données d'Open WebUI (`ava-famille/` : `famille.json`, `signaux.json`,
+`demandes.json`, `sauvegardes/`), sur l'ordinateur de la maison. Chaque changement passe par lui : il vérifie **qui** demande
+(la session, jamais le navigateur), valide avec la politique (bornes de l'âge, droits du co-parent), puis l'applique aux groupes
+d'Open WebUI. Un co-parent ne peut donc pas contourner les limites, même en écrivant lui-même ses requêtes. Le filtre d'âge et la
+recherche lisent les réglages effectifs de chaque personne dans `famille.json`. Le gardien est une traduction fidèle de
+`politique.js` : `tests/famille/test_parite.py` compare les deux sur des milliers de familles tirées au hasard.
 
 **Étapes d'implantation :**
 1. **Lecture seule :** la page « Ma famille » affiche le plan (`planOWUI`) sans l'appliquer, plus la page « Ce que mes parents voient » pour chaque membre.
@@ -99,13 +104,46 @@ ainsi lire l'année de naissance et les réglages de chaque personne côté serv
    de signal de sécurité, de demande envoyée par Ava ni de passage automatique à 18 ans ; l'ado règle lui-même son filtre de
    recherche (modéré par défaut). Le module est copié dans l'habillage par `scripts/sync_famille.py` (aucun changement de
    docker-compose) ; `tests/famille/test_copie_integree.py` vérifie la copie, `tests/ui/test_famille_plan.py` vérifie que la page
-   n'envoie aucune écriture au serveur. L'année de naissance n'est pas encore enregistrée (étape 2).
-2. **Migration accompagnée :** sauvegarde des groupes, puis application du plan en un clic, avec retour en arrière possible.
-3. **Rôle Parent** pour un co-parent, avec la matrice des droits ci-dessus.
-4. **Registre des appareils**, NIP par profil sur un appareil partagé, révocation.
-5. **Alerte sans contenu,** si la famille la choisit.
+   n'envoie aucune écriture au serveur.
+2. **Migration accompagnée.** **En place (2026-12-21).** Le bouton « Appliquer le plan » fait d'abord une sauvegarde complète
+   (permissions de « Tout le monde », groupes avec leurs membres, rôles des comptes), puis applique le plan ; si une opération
+   échoue, tout est remis comme avant. Ensuite, « Ma famille » montre les fiches du gardien : rôle, réglages de la personne
+   seulement, filtre de recherche d'un ado (strict ou modéré ; « au choix » avec l'allègement), allègement à partir de l'année
+   des 16 ans, année de naissance (l'année seulement), suspension. « Réglages par personne » montre les écarts faits ailleurs
+   (Administration) avec « Remettre en ordre », et « Revenir à l'état d'avant » (les années de naissance et les appareils restent
+   enregistrés pour la prochaine fois).
+3. **Rôle Co-parent.** **En place (2026-12-21).** Un co-parent ouvre « Ma famille » (bouton du rail et menu) : il voit les adultes
+   sans pouvoir les modifier, règle les enfants et les ados, ajoute un enfant ou un ado, reçoit leurs signaux et leurs demandes.
+4. **Appareils.** **En place (2026-12-21).** « Ma famille » → « Les appareils » : enregistrer l'appareil courant, personnel ou
+   partagé. Sur un appareil partagé, l'écran « Qui utilise Ava ? » remplace la connexion : chacun ajoute son profil une fois
+   (courriel et mot de passe), puis l'ouvre avec un NIP de 4 à 8 chiffres ; retour au choix des profils après 10 minutes sans
+   activité ; 5 mauvais NIP = 5 minutes d'attente. La session de chaque profil est gardée **chiffrée** sur l'appareil (clé tirée
+   du NIP : PBKDF2 et AES-GCM) ; le NIP ne quitte jamais l'appareil. Un appareil révoqué efface ses profils dès qu'il se reconnecte.
+5. **Signal sans contenu.** **En place (2026-12-21).** Le filtre d'âge reconnaît un danger immédiat ou un leurre en ligne chez un
+   enfant ou un ado. Il garde seulement **qui** et **quand** (jamais le texte), au plus un signal par demi-heure, et Ava le dit
+   au jeune dans sa réponse. Les parents le voient en tête de « Ma famille », avec des ressources (Tel-jeunes, Ligne Parents, 911).
+   L'administrateur peut choisir « aucun signal ». Signaux et demandes s'effacent après 90 jours.
 
-Chaque étape demande l'accord de l'administrateur de l'installation, avant tout changement sur le serveur.
+La page « Ce que mes parents voient » lit les vraies règles du gardien. Elle s'ouvre d'elle-même une fois pour chaque jeune, puis
+de nouveau quand la politique ou son rôle change. Le jeune y voit les signaux reçus par ses parents (la date seulement) et peut leur
+écrire une demande.
+
+Sur chaque installation, rien ne change avant que l'administrateur clique « Appliquer le plan » ; le retour en arrière se fait en un clic.
+Le kit installe le gardien tout seul à la première visite de l'administrateur (comme « Mes sources »), ou `scripts/owui_famille_gardien.py`.
+
+**Tests :** `tests/famille/test_parite.py` (politique JS et gardien identiques), `tests/famille/test_gardien.py` (gardien contre un
+faux Open WebUI : migration, retour à l'identique, droits, demandes, appareils), `tests/filtres/test_ava_age.py` (détection,
+signal sans contenu, encadrement allégé), `tests/ui/test_famille_gardien.py` (parent, co-parent, ado, enfant, appareil partagé
+avec NIP et révocation, dans le navigateur).
+
+**Limites connues :**
+- Le NIP protège contre l'usage ordinaire d'un appareil partagé. Quelqu'un d'habile avec les outils du navigateur pourrait
+  essayer tous les NIP sur la copie chiffrée gardée par l'appareil : pour un vrai cloisonnement, un appareil personnel.
+  Pour un appareil perdu : le révoquer, puis changer le mot de passe des personnes qui l'utilisaient.
+- L'administrateur d'Open WebUI peut ouvrir les notes des membres (réglage d'origine d'Open WebUI) : la page des jeunes ne
+  promet donc rien sur les notes, seulement sur les conversations et les souvenirs.
+- Un compte créé ailleurs (Administration) n'a pas de rôle familial : il apparaît dans « Ma famille » et l'administrateur lui en
+  choisit un. Rien n'est automatique à 18 ans : Ava propose, le parent décide.
 
 ## 5. Simulation (assurance qualité)
 
@@ -133,3 +171,7 @@ Chaque étape demande l'accord de l'administrateur de l'installation, avant tout
 2. **Tablette partagée :** un profil par personne, avec NIP dès qu'un enfant ou un ado y a un profil ; retour au choix des profils après 10 minutes. Pas de compte « Famille » commun.
 3. **Alerte de danger :** un signal sans contenu, par défaut, et le jeune le sait d'avance. L'administrateur peut choisir « aucune ».
 4. **Ados :** l'encadrement selon l'âge dure jusqu'à 18 ans ; un parent peut l'alléger à partir de l'année des 16 ans, sans jamais toucher à la sécurité.
+5. **Filtre de recherche d'un ado :** modéré ou strict, choisi par le parent ; l'ado peut le rendre plus strict, jamais moins.
+   « Au choix » (filtre désactivable) seulement avec l'allègement. Le serveur l'impose : l'appareil ne fait qu'exprimer un souhait.
+6. **NIP :** toujours demandé sur un appareil partagé, même entre adultes.
+7. **Signal :** seulement qui et quand ; le contenu reste entre le jeune et Ava.
