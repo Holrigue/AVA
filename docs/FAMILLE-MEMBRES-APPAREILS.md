@@ -92,6 +92,14 @@ ainsi lire l'année de naissance et les réglages de chaque personne côté serv
 
 **Étapes d'implantation :**
 1. **Lecture seule :** la page « Ma famille » affiche le plan (`planOWUI`) sans l'appliquer, plus la page « Ce que mes parents voient » pour chaque membre.
+   **En place (2026-12-21).** « Ma famille » → « Le plan de ta famille » : réglages de chaque personne (aujourd'hui → avec le plan),
+   limites de l'âge appliquées, changements regroupés, vérifications sur une copie (réglages exacts, deuxième passage stable).
+   Chaque fiche d'enfant ou d'ado ouvre l'aperçu de sa page. Le jeune la trouve dans son menu (« Ce que mes parents voient »,
+   aussi dans Paramètres → Ava, ou `/?ava=parents`). La page dit seulement ce qui est vrai aujourd'hui : pas encore d'appareils,
+   de signal de sécurité, de demande envoyée par Ava ni de passage automatique à 18 ans ; l'ado règle lui-même son filtre de
+   recherche (modéré par défaut). Le module est copié dans l'habillage par `scripts/sync_famille.py` (aucun changement de
+   docker-compose) ; `tests/famille/test_copie_integree.py` vérifie la copie, `tests/ui/test_famille_plan.py` vérifie que la page
+   n'envoie aucune écriture au serveur. L'année de naissance n'est pas encore enregistrée (étape 2).
 2. **Migration accompagnée :** sauvegarde des groupes, puis application du plan en un clic, avec retour en arrière possible.
 3. **Rôle Parent** pour un co-parent, avec la matrice des droits ci-dessus.
 4. **Registre des appareils**, NIP par profil sur un appareil partagé, révocation.

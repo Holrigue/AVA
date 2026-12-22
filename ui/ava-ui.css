@@ -641,78 +641,78 @@ html.ava-ui #sidebar img[src*="/static/favicon"], html.ava-ui #sidebar img[src$=
   #ava-drawer .dr-acts { display: flex; } #ava-drawer .dr-acts button { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; border: 0; background: transparent; color: var(--text-dim); }
 }
 
-/* =====================  « Ma famille » (:is(#ava-family, #ava-import))  ===================== */
-:is(#ava-family, #ava-import) { position: fixed; inset: 16px 16px 16px 104px; z-index: 55; display: none; overflow-y: auto; overscroll-behavior: contain;
+/* =====================  « Ma famille » (:is(#ava-family, #ava-import, #ava-parents))  ===================== */
+:is(#ava-family, #ava-import, #ava-parents) { position: fixed; inset: 16px 16px 16px 104px; z-index: 55; display: none; overflow-y: auto; overscroll-behavior: contain;
   background: var(--glass-strong); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
   border: 1px solid var(--glass-edge); border-radius: var(--r-xl); box-shadow: var(--shadow); color: var(--text); }
-:is(#ava-family, #ava-import).show { display: block; animation: cl-in .22s ease-out; }
-@media (max-width: 767px), (max-height: 500px) and (pointer: coarse) { :is(#ava-family, #ava-import) { inset: 8px; z-index: 72; } }
-:is(#ava-family, #ava-import) .fm-wrap { max-width: 720px; margin: 0 auto; padding: 44px 28px 56px; position: relative; }
-:is(#ava-family, #ava-import) .x { position: absolute; top: 16px; right: 16px; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); background: transparent; color: var(--text); font-size: 18px; cursor: pointer; }
-:is(#ava-family, #ava-import) .kicker { display: inline-block; padding: 5px 12px; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-size: 12px; font-weight: 750; letter-spacing: .04em; text-transform: uppercase; }
-:is(#ava-family, #ava-import) h1 { font-size: clamp(26px, 4vw, 38px); font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; margin: 14px 0 8px; }
-:is(#ava-family, #ava-import) h3 { font-size: 14px; font-weight: 800; margin: 24px 2px 8px; }
-:is(#ava-family, #ava-import) .fm-hero p { font-size: 16px; color: var(--text-dim); line-height: 1.5; margin: 0 0 18px; }
-:is(#ava-family, #ava-import) a { color: inherit; }
-:is(#ava-family, #ava-import) svg { width: 20px; height: 20px; flex-shrink: 0; }
-:is(#ava-family, #ava-import) .fm-list { display: grid; gap: 10px; }
-:is(#ava-family, #ava-import) .fm-card { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; width: 100%; padding: 14px; text-align: left; cursor: pointer;
+:is(#ava-family, #ava-import, #ava-parents).show { display: block; animation: cl-in .22s ease-out; }
+@media (max-width: 767px), (max-height: 500px) and (pointer: coarse) { :is(#ava-family, #ava-import, #ava-parents) { inset: 8px; z-index: 72; } }
+:is(#ava-family, #ava-import, #ava-parents) .fm-wrap { max-width: 720px; margin: 0 auto; padding: 44px 28px 56px; position: relative; }
+:is(#ava-family, #ava-import, #ava-parents) .x { position: absolute; top: 16px; right: 16px; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); background: transparent; color: var(--text); font-size: 18px; cursor: pointer; }
+:is(#ava-family, #ava-import, #ava-parents) .kicker { display: inline-block; padding: 5px 12px; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-size: 12px; font-weight: 750; letter-spacing: .04em; text-transform: uppercase; }
+:is(#ava-family, #ava-import, #ava-parents) h1 { font-size: clamp(26px, 4vw, 38px); font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; margin: 14px 0 8px; }
+:is(#ava-family, #ava-import, #ava-parents) h3 { font-size: 14px; font-weight: 800; margin: 24px 2px 8px; }
+:is(#ava-family, #ava-import, #ava-parents) .fm-hero p { font-size: 16px; color: var(--text-dim); line-height: 1.5; margin: 0 0 18px; }
+:is(#ava-family, #ava-import, #ava-parents) a { color: inherit; }
+:is(#ava-family, #ava-import, #ava-parents) svg { width: 20px; height: 20px; flex-shrink: 0; }
+:is(#ava-family, #ava-import, #ava-parents) .fm-list { display: grid; gap: 10px; }
+:is(#ava-family, #ava-import, #ava-parents) .fm-card { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; width: 100%; padding: 14px; text-align: left; cursor: pointer;
   border-radius: 20px; border: 1px solid var(--line); background: var(--surface); color: var(--text); font: inherit; }
-:is(#ava-family, #ava-import) .fm-card:hover { border-color: var(--accent); }
-:is(#ava-family, #ava-import) .fm-card > svg { color: var(--text-faint); }
-:is(#ava-family, #ava-import) .fm-who b { display: block; font-size: 16px; } :is(#ava-family, #ava-import) .fm-who b em { font-style: normal; font-weight: 500; color: var(--text-faint); }
-:is(#ava-family, #ava-import) .fm-who small { display: block; font-size: 12.5px; color: var(--text-dim); margin-top: 1px; }
-:is(#ava-family, #ava-import) .fm-av { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 15px; }
-:is(#ava-family, #ava-import) .fm-av.big { width: 68px; height: 68px; font-size: 24px; margin: 0 auto 6px; }
-:is(#ava-family, #ava-import) .fm-role { display: inline-block; margin-top: 6px; font-size: 11.5px; font-weight: 750; padding: 3px 9px; border-radius: 99px; }
-:is(#ava-family, #ava-import) .r-parent { background: rgba(255, 242, 56, .14); color: var(--ava-lemon); }
-:is(#ava-family, #ava-import) .r-co { background: rgba(223, 233, 196, .12); color: var(--ava-sage); }
-:is(#ava-family, #ava-import) .r-off { background: var(--surface-3); color: var(--text-dim); }
-html:not(.dark) :is(#ava-family, #ava-import) .r-parent, html:not(.dark) :is(#ava-family, #ava-import) .r-co { color: var(--ava-ink); background: rgba(32, 41, 24, .1); }
-:is(#ava-family, #ava-import) .fm-facts { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; }
-:is(#ava-family, #ava-import) .fm-facts span { font-size: 12px; padding: 5px 9px; border-radius: 10px; background: var(--surface-2); color: var(--text-dim); }
-:is(#ava-family, #ava-import) .fm-facts .ok::before { content: "✓ "; font-weight: 800; color: var(--ava-sage); }
-html:not(.dark) :is(#ava-family, #ava-import) .fm-facts .ok::before { color: var(--ava-ink); }
-:is(#ava-family, #ava-import) .fm-facts .no { text-decoration: line-through; opacity: .7; }
-:is(#ava-family, #ava-import) .fm-add { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin-top: 10px; padding: 14px; border-radius: 18px;
+:is(#ava-family, #ava-import, #ava-parents) .fm-card:hover { border-color: var(--accent); }
+:is(#ava-family, #ava-import, #ava-parents) .fm-card > svg { color: var(--text-faint); }
+:is(#ava-family, #ava-import, #ava-parents) .fm-who b { display: block; font-size: 16px; } :is(#ava-family, #ava-import, #ava-parents) .fm-who b em { font-style: normal; font-weight: 500; color: var(--text-faint); }
+:is(#ava-family, #ava-import, #ava-parents) .fm-who small { display: block; font-size: 12.5px; color: var(--text-dim); margin-top: 1px; }
+:is(#ava-family, #ava-import, #ava-parents) .fm-av { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 15px; }
+:is(#ava-family, #ava-import, #ava-parents) .fm-av.big { width: 68px; height: 68px; font-size: 24px; margin: 0 auto 6px; }
+:is(#ava-family, #ava-import, #ava-parents) .fm-role { display: inline-block; margin-top: 6px; font-size: 11.5px; font-weight: 750; padding: 3px 9px; border-radius: 99px; }
+:is(#ava-family, #ava-import, #ava-parents) .r-parent { background: rgba(255, 242, 56, .14); color: var(--ava-lemon); }
+:is(#ava-family, #ava-import, #ava-parents) .r-co { background: rgba(223, 233, 196, .12); color: var(--ava-sage); }
+:is(#ava-family, #ava-import, #ava-parents) .r-off { background: var(--surface-3); color: var(--text-dim); }
+html:not(.dark) :is(#ava-family, #ava-import, #ava-parents) .r-parent, html:not(.dark) :is(#ava-family, #ava-import, #ava-parents) .r-co { color: var(--ava-ink); background: rgba(32, 41, 24, .1); }
+:is(#ava-family, #ava-import, #ava-parents) .fm-facts { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; }
+:is(#ava-family, #ava-import, #ava-parents) .fm-facts span { font-size: 12px; padding: 5px 9px; border-radius: 10px; background: var(--surface-2); color: var(--text-dim); }
+:is(#ava-family, #ava-import, #ava-parents) .fm-facts .ok::before { content: "✓ "; font-weight: 800; color: var(--ava-sage); }
+html:not(.dark) :is(#ava-family, #ava-import, #ava-parents) .fm-facts .ok::before { color: var(--ava-ink); }
+:is(#ava-family, #ava-import, #ava-parents) .fm-facts .no { text-decoration: line-through; opacity: .7; }
+:is(#ava-family, #ava-import, #ava-parents) .fm-add { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin-top: 10px; padding: 14px; border-radius: 18px;
   border: 1.5px dashed var(--line); background: transparent; color: var(--text); font: 700 15px "Manrope", system-ui, sans-serif; cursor: pointer; }
-:is(#ava-family, #ava-import) .fm-note, :is(#ava-family, #ava-import) .fm-help { font-size: 13.5px; color: var(--text-dim); line-height: 1.5; margin: 14px 2px 0; }
-:is(#ava-family, #ava-import) .fm-help { margin-top: 6px; }
-:is(#ava-family, #ava-import) .fm-back { display: inline-flex; align-items: center; gap: 4px; padding: 8px 14px 8px 8px; border-radius: 999px; border: 1px solid var(--line); background: transparent;
+:is(#ava-family, #ava-import, #ava-parents) .fm-note, :is(#ava-family, #ava-import, #ava-parents) .fm-help { font-size: 13.5px; color: var(--text-dim); line-height: 1.5; margin: 14px 2px 0; }
+:is(#ava-family, #ava-import, #ava-parents) .fm-help { margin-top: 6px; }
+:is(#ava-family, #ava-import, #ava-parents) .fm-back { display: inline-flex; align-items: center; gap: 4px; padding: 8px 14px 8px 8px; border-radius: 999px; border: 1px solid var(--line); background: transparent;
   color: var(--text); font: 700 14px "Manrope", system-ui, sans-serif; cursor: pointer; }
-:is(#ava-family, #ava-import) .fm-back svg { transform: rotate(180deg); }
-:is(#ava-family, #ava-import) .fm-id { text-align: center; margin: 14px 0 4px; } :is(#ava-family, #ava-import) .fm-id h1 { font-size: 26px; margin: 4px 0 2px; } :is(#ava-family, #ava-import) .fm-id small { color: var(--text-dim); font-size: 13px; }
-:is(#ava-family, #ava-import) .fm-msg { margin: 14px 0 0; padding: 12px 14px; border-radius: 14px; background: var(--surface-2); border: 1px solid var(--accent); font-size: 14px; line-height: 1.45; }
-:is(#ava-family, #ava-import) .fm-seg { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 4px; border-radius: 16px; background: var(--surface-2); }
-:is(#ava-family, #ava-import) .fm-seg button { border: 0; border-radius: 12px; padding: 10px 2px; background: transparent; color: var(--text-dim); font: 700 13px/1.15 "Manrope", system-ui, sans-serif; cursor: pointer; }
-:is(#ava-family, #ava-import) .fm-seg button small { display: block; font-weight: 600; font-size: 11px; color: var(--text-faint); }
-:is(#ava-family, #ava-import) .fm-seg button.on { background: var(--surface); color: var(--text); box-shadow: inset 0 0 0 1.5px var(--accent); }
-:is(#ava-family, #ava-import) .fm-seg button:disabled { opacity: .45; cursor: default; }
-:is(#ava-family, #ava-import) .fm-box { border-radius: 18px; border: 1px solid var(--line); background: var(--surface); padding: 2px 14px; }
-:is(#ava-family, #ava-import) .fm-tg { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); cursor: default; }
-:is(#ava-family, #ava-import) .fm-tg:last-child { border-bottom: 0; } :is(#ava-family, #ava-import) .fm-tg.dim { opacity: .6; }
-:is(#ava-family, #ava-import) .fm-tg > span { flex: 1; min-width: 0; } :is(#ava-family, #ava-import) .fm-tg b { display: block; font-size: 15px; font-weight: 650; }
-:is(#ava-family, #ava-import) .fm-tg small { display: block; font-size: 12.5px; color: var(--text-dim); line-height: 1.4; margin-top: 2px; }
-:is(#ava-family, #ava-import) .fm-tg input[type="radio"] { width: 22px; height: 22px; accent-color: var(--accent); flex-shrink: 0; }
-:is(#ava-family, #ava-import) .fm-sw { flex-shrink: 0; width: 48px; height: 28px; border-radius: 99px; border: 0; background: var(--surface-3); position: relative; cursor: pointer; }
-:is(#ava-family, #ava-import) .fm-sw::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #c9cdbf; transition: left .15s; }
-:is(#ava-family, #ava-import) .fm-sw.on { background: var(--accent); } :is(#ava-family, #ava-import) .fm-sw.on::after { left: 23px; background: var(--ava-charcoal); }
-:is(#ava-family, #ava-import) .fm-sw:disabled { opacity: .45; cursor: default; }
-:is(#ava-family, #ava-import) .fm-never { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
-:is(#ava-family, #ava-import) .fm-never li { position: relative; padding-left: 26px; font-size: 14px; color: var(--text-dim); line-height: 1.45; }
-:is(#ava-family, #ava-import) .fm-never li::before { content: "✓"; position: absolute; left: 4px; font-weight: 800; color: var(--ava-sage); }
-html:not(.dark) :is(#ava-family, #ava-import) .fm-never li::before { color: var(--ava-ink); }
-:is(#ava-family, #ava-import) .fm-ok, :is(#ava-family, #ava-import) .fm-danger { display: block; width: 100%; margin-top: 22px; padding: 14px; border-radius: 16px; font: 700 15px "Manrope", system-ui, sans-serif; cursor: pointer; }
-:is(#ava-family, #ava-import) .fm-ok { border: 0; background: var(--accent); color: var(--on-accent); }
-:is(#ava-family, #ava-import) .fm-ok:disabled { opacity: .6; }
-:is(#ava-family, #ava-import) .fm-danger { border: 1px solid rgba(233, 139, 87, .45); background: transparent; color: #F0A77E; }
-html:not(.dark) :is(#ava-family, #ava-import) .fm-danger { color: #9A3B12; }
-:is(#ava-family, #ava-import) .fm-form label:not(.fm-tg) { display: grid; gap: 6px; margin-bottom: 12px; font-size: 13.5px; font-weight: 700; }
-:is(#ava-family, #ava-import) .fm-form input:not([type="radio"]), :is(#ava-family, #ava-import) .fm-text { width: 100%; box-sizing: border-box; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--line);
+:is(#ava-family, #ava-import, #ava-parents) .fm-back svg { transform: rotate(180deg); }
+:is(#ava-family, #ava-import, #ava-parents) .fm-id { text-align: center; margin: 14px 0 4px; } :is(#ava-family, #ava-import, #ava-parents) .fm-id h1 { font-size: 26px; margin: 4px 0 2px; } :is(#ava-family, #ava-import, #ava-parents) .fm-id small { color: var(--text-dim); font-size: 13px; }
+:is(#ava-family, #ava-import, #ava-parents) .fm-msg { margin: 14px 0 0; padding: 12px 14px; border-radius: 14px; background: var(--surface-2); border: 1px solid var(--accent); font-size: 14px; line-height: 1.45; }
+:is(#ava-family, #ava-import, #ava-parents) .fm-seg { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 4px; border-radius: 16px; background: var(--surface-2); }
+:is(#ava-family, #ava-import, #ava-parents) .fm-seg button { border: 0; border-radius: 12px; padding: 10px 2px; background: transparent; color: var(--text-dim); font: 700 13px/1.15 "Manrope", system-ui, sans-serif; cursor: pointer; }
+:is(#ava-family, #ava-import, #ava-parents) .fm-seg button small { display: block; font-weight: 600; font-size: 11px; color: var(--text-faint); }
+:is(#ava-family, #ava-import, #ava-parents) .fm-seg button.on { background: var(--surface); color: var(--text); box-shadow: inset 0 0 0 1.5px var(--accent); }
+:is(#ava-family, #ava-import, #ava-parents) .fm-seg button:disabled { opacity: .45; cursor: default; }
+:is(#ava-family, #ava-import, #ava-parents) .fm-box { border-radius: 18px; border: 1px solid var(--line); background: var(--surface); padding: 2px 14px; }
+:is(#ava-family, #ava-import, #ava-parents) .fm-tg { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); cursor: default; }
+:is(#ava-family, #ava-import, #ava-parents) .fm-tg:last-child { border-bottom: 0; } :is(#ava-family, #ava-import, #ava-parents) .fm-tg.dim { opacity: .6; }
+:is(#ava-family, #ava-import, #ava-parents) .fm-tg > span { flex: 1; min-width: 0; } :is(#ava-family, #ava-import, #ava-parents) .fm-tg b { display: block; font-size: 15px; font-weight: 650; }
+:is(#ava-family, #ava-import, #ava-parents) .fm-tg small { display: block; font-size: 12.5px; color: var(--text-dim); line-height: 1.4; margin-top: 2px; }
+:is(#ava-family, #ava-import, #ava-parents) .fm-tg input[type="radio"] { width: 22px; height: 22px; accent-color: var(--accent); flex-shrink: 0; }
+:is(#ava-family, #ava-import, #ava-parents) .fm-sw { flex-shrink: 0; width: 48px; height: 28px; border-radius: 99px; border: 0; background: var(--surface-3); position: relative; cursor: pointer; }
+:is(#ava-family, #ava-import, #ava-parents) .fm-sw::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #c9cdbf; transition: left .15s; }
+:is(#ava-family, #ava-import, #ava-parents) .fm-sw.on { background: var(--accent); } :is(#ava-family, #ava-import, #ava-parents) .fm-sw.on::after { left: 23px; background: var(--ava-charcoal); }
+:is(#ava-family, #ava-import, #ava-parents) .fm-sw:disabled { opacity: .45; cursor: default; }
+:is(#ava-family, #ava-import, #ava-parents) .fm-never { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+:is(#ava-family, #ava-import, #ava-parents) .fm-never li { position: relative; padding-left: 26px; font-size: 14px; color: var(--text-dim); line-height: 1.45; }
+:is(#ava-family, #ava-import, #ava-parents) .fm-never li::before { content: "✓"; position: absolute; left: 4px; font-weight: 800; color: var(--ava-sage); }
+html:not(.dark) :is(#ava-family, #ava-import, #ava-parents) .fm-never li::before { color: var(--ava-ink); }
+:is(#ava-family, #ava-import, #ava-parents) .fm-ok, :is(#ava-family, #ava-import, #ava-parents) .fm-danger { display: block; width: 100%; margin-top: 22px; padding: 14px; border-radius: 16px; font: 700 15px "Manrope", system-ui, sans-serif; cursor: pointer; }
+:is(#ava-family, #ava-import, #ava-parents) .fm-ok { border: 0; background: var(--accent); color: var(--on-accent); }
+:is(#ava-family, #ava-import, #ava-parents) .fm-ok:disabled { opacity: .6; }
+:is(#ava-family, #ava-import, #ava-parents) .fm-danger { border: 1px solid rgba(233, 139, 87, .45); background: transparent; color: #F0A77E; }
+html:not(.dark) :is(#ava-family, #ava-import, #ava-parents) .fm-danger { color: #9A3B12; }
+:is(#ava-family, #ava-import, #ava-parents) .fm-form label:not(.fm-tg) { display: grid; gap: 6px; margin-bottom: 12px; font-size: 13.5px; font-weight: 700; }
+:is(#ava-family, #ava-import, #ava-parents) .fm-form input:not([type="radio"]), :is(#ava-family, #ava-import, #ava-parents) .fm-text { width: 100%; box-sizing: border-box; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--line);
   background: var(--surface); color: var(--text); font: 500 15px "Manrope", system-ui, sans-serif; }
-:is(#ava-family, #ava-import) .fm-form label small { font-weight: 500; color: var(--text-dim); }
-:is(#ava-family, #ava-import) .fm-text { resize: vertical; line-height: 1.5; }
-@media (max-width: 767px), (max-height: 500px) and (pointer: coarse) { :is(#ava-family, #ava-import) .fm-wrap { padding: 56px 16px 40px; } :is(#ava-family, #ava-import) .fm-seg button { font-size: 12.5px; } }
+:is(#ava-family, #ava-import, #ava-parents) .fm-form label small { font-weight: 500; color: var(--text-dim); }
+:is(#ava-family, #ava-import, #ava-parents) .fm-text { resize: vertical; line-height: 1.5; }
+@media (max-width: 767px), (max-height: 500px) and (pointer: coarse) { :is(#ava-family, #ava-import, #ava-parents) .fm-wrap { padding: 56px 16px 40px; } :is(#ava-family, #ava-import, #ava-parents) .fm-seg button { font-size: 12.5px; } }
 
 /* Tiroir ouvert : aucune infobulle d'Open WebUI par-dessus (au toucher, elles restent collées) */
 html.ava-drawer-open [data-tippy-root] { display: none !important; }
@@ -1357,6 +1357,7 @@ html:is(.ava-search-on, .ava-notes-on).ava-ui #sidebar { z-index: 60 !important;
 @media (max-width: 480px) { #ava-tour .t-btns { gap: 6px; } #ava-tour .t-btns button { padding: 0 13px; font-size: 14px; } #ava-tour .t-skip { padding: 0 2px !important; } }
 /* 2026-12-20 : cellulaire, la pastille « Menu » dépassait derrière la Boîte à outils */
 html:has(#ava-tools.show) #ava-mnav { visibility: hidden; }
+html:has(:is(#ava-family, #ava-import, #ava-parents).show) #ava-mnav { visibility: hidden; }
 /* 2026-12-20 : le bouton « ! » du guide est toujours jaune, pour attirer l'attention (thème clair : pastille jaune, le jaune seul y serait peu lisible) */
 #ava-guide-btn { color: var(--accent); opacity: 1; }
 html:not(.dark) #ava-guide-btn { background: var(--accent); color: var(--on-accent); border-radius: 50%; }
@@ -1390,3 +1391,16 @@ html.ava-auth #ava-maj { display: none !important; }
   #ava-maj.ava-pop { right: 50%; transform: translateX(50%); bottom: auto; top: calc(64px + env(safe-area-inset-top)); width: min(92vw, 360px); }
 }
 #ava-drawer .dr-ver { margin: 14px 4px 4px; font-size: 11.5px; font-weight: 600; color: var(--text-faint); text-align: center; }
+
+/* Plan famille, étape 1 (lecture seule) : bouton, tableau aujourd'hui → avec le plan, étapes */
+#ava-family .fm-plan { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; margin-top: 10px; padding: 14px 16px;
+  border-radius: 14px; border: 1px dashed var(--line, rgba(255,255,255,.18)); background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+#ava-family .fm-plan svg { width: 18px; height: 18px; }
+#ava-family .fm-plan small { opacity: .7; }
+#ava-family .fm-tablewrap { overflow-x: auto; }
+#ava-family .fm-plan-t { width: 100%; border-collapse: collapse; font-size: 14px; }
+#ava-family .fm-plan-t th, #ava-family .fm-plan-t td { padding: 8px 10px; border-bottom: 1px solid var(--line, rgba(255,255,255,.12)); text-align: left; vertical-align: top; }
+#ava-family .fm-plan-t th small { display: block; opacity: .65; font-weight: 400; }
+#ava-family .fm-plan-t td.chg { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+#ava-family .fm-steps { padding-left: 20px; line-height: 1.5; }
+#ava-family .fm-steps li { margin: 4px 0; }
