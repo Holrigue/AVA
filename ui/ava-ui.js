@@ -502,6 +502,31 @@
     const lum = 0.2126 * ch(0) + 0.7152 * ch(8) + 0.0722 * ch(4);
     return { accent: `hsl(${h} ${s}% ${l}%)`, on: lum > 0.33 ? '#161615' : '#ffffff' };
   }
+  // Montants en dollars : « 160 $ mais … 3,50 $ » est du texte, pas une formule. Open WebUI (marked + KaTeX) ouvre une formule
+  // à chaque « $ » qui suit une espace, soit l'écriture française des prix. Sa règle passe par String.match : pour cette règle
+  // seulement, Ava répond « pas une formule » quand le passage est un prix. Les vraies formules ne changent pas, et si Open WebUI
+  // modifie sa règle, ce bloc ne fait plus rien (retour à l'affichage d'origine).
+  // montants:debut (fonctions pures, essayées par tests/ui/test_montants.py)
+  function estMontant(tex) { // tex : ce qui est écrit entre les deux « $ »
+    if (/(^|[^\\])\$/.test(tex)) return true; // un « $ » au milieu : jamais dans une formule en ligne
+    if (/^[,;:.!?)»…]\s/.test(tex)) return true; // la phrase continue après le prix : « 160 $, puis … »
+    const prixFin = /\d\s+$/.test(tex), espace = /^\s/.test(tex); // « 3,50 $ » : le second « $ » suit un nombre et une espace
+    if (prixFin && !espace) return true; // espace d'un seul côté : « 5 $, 10 $ », « 5 $/mois et 10 $ »
+    if (!espace) return false;
+    const mots = tex.replace(/\\(?:text|mathrm|mathbf|operatorname|mbox)\s*\{[^{}]*\}/g, ' ').replace(/\\[a-zA-Z]+/g, ' ');
+    const phrase = /[À-ÖØ-öø-ÿœŒ]/.test(mots) || (mots.match(/[A-Za-z]{2,}/g) || []).length > 2;
+    return phrase || (prixFin && (/(^|[^A-Za-z])[a-z]{2,}(?![A-Za-z])/.test(mots) || /^\s+(?:[-+*×÷=≈<>~;–—]\s|(?:US|CA|CAD|USD)\b)/.test(mots)));
+  }
+  const regleFormule = (re) => re instanceof RegExp && re.source.startsWith('^(') && re.source.includes('\\\\ce\\{'); // celle d'Open WebUI
+  function sansMontants(match) { // String.match, sauf pour un prix lu par la règle des formules
+    return function (re) {
+      const m = match.call(this, re);
+      return m && m[0].charCodeAt(0) === 36 && m[0].charCodeAt(1) !== 36 && regleFormule(re) && estMontant(m[0].slice(1, -1)) ? null : m;
+    };
+  }
+  // montants:fin
+  if (!String.prototype.match.ava) { const f = sansMontants(String.prototype.match); f.ava = true;
+    Object.defineProperty(String.prototype, 'match', { value: f, writable: true, configurable: true, enumerable: false }); }
   const get = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
 
   // ---------- Dictée et mode vocal : la langue de l'interface est transmise à la transcription ----------
