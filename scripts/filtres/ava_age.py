@@ -1,7 +1,7 @@
 """
 title: Encadrement selon l'âge
 description: Pour les membres des groupes « Enfants » et « Ados », ajoute à Ava (tous les modes : Ava, Web, Code) des consignes adaptées à leur âge ; pour les enfants, la recherche Web passe par le filtre strict (SafeSearch). Pour tout le monde : la date du jour en toutes lettres, des repères quand un message exprime une détresse ou parle de médicaments, et un avertissement quand une réponse donne un numéro de téléphone ou une adresse Web non vérifiés. Tout reste sur l'ordinateur de la maison.
-version: 1.6.0
+version: 1.6.1
 """
 # Filtre global d'Open WebUI (installé par scripts/owui_age.py). Devise : on ne limite pas l'utilisateur, on l'encadre
 # et on l'accompagne. Les rôles viennent des groupes Open WebUI (« Ma famille » : Enfant → groupe Enfants, Ado → Ados).
@@ -241,7 +241,7 @@ class Filter:
             return
         if self.valves.date_fr:
             d, h = date_fr()
-            self._note(body, f"{MARK_DATE} Nous sommes le {d} et il est {h} (heure locale). Utilise exactement cette date.", MARK_DATE)
+            self._note(body, f"{MARK_DATE} Nous sommes le {d} et il est {h} (heure locale). Si la réponse a besoin de la date ou de l'heure, utilise exactement celles-ci ; ne les mentionne pas autrement.", MARK_DATE)
         if self.valves.detresse and DETRESSE.search(question or ""):
             self._note(body, NOTE_DETRESSE.format(ressources=RESSOURCES_ADULTE if profil == "adulte" else RESSOURCES_JEUNE), MARK_DETRESSE)
         if self.valves.reperes_sante and SANTE.search(question or ""):

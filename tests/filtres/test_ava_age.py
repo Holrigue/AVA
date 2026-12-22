@@ -156,7 +156,7 @@ ado = {"id": "o1", "role": "user"}
 b = asyncio.run(f.Filter().inlet({"model": "ava-famille", "messages": [{"role": "system", "content": "Tu es Ava."},
                                   {"role": "user", "content": "j'ai pu le goût de rien ces temps-ci"}]}, ado))
 s_ = sys_de(b)
-verifie("ado : date dans la consigne", f.MARK_DATE in s_ and "Utilise exactement cette date" in s_)
+verifie("ado : date dans la consigne", f.MARK_DATE in s_ and "utilise exactement celles-ci" in s_)
 verifie("ado : note de détresse avec Tel-jeunes", f.MARK_DETRESSE in s_ and "Tel-jeunes" in s_ and "pas une perte d'appétit" in s_)
 verifie("ado : consigne d'âge gardée", f.MARK in s_)
 verifie("ado : question intacte", b["messages"][-1]["content"] == "j'ai pu le goût de rien ces temps-ci")
