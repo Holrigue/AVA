@@ -23,6 +23,7 @@ import requests
 
 ROOT = Path(__file__).resolve().parents[2]
 resultats = []
+nouveautes_vues = False  # fenêtre « Quoi de neuf » d'Open WebUI (en anglais) par-dessus l'accueil
 
 
 def ok(nom, cond, detail=""):
@@ -77,6 +78,8 @@ def visite(base, jeton, attente_s, navigateur=None):
         while time.time() - t0 < attente_s and not msgs:
             page.wait_for_timeout(1000)
         marque = page.evaluate("localStorage.getItem('ava-trousse')")
+        global nouveautes_vues
+        nouveautes_vues = nouveautes_vues or page.get_by_text("D'accord, allons-y", exact=False).count() > 0
         if navigateur:
             ctx.storage_state(path=navigateur)
         b.close()
@@ -105,6 +108,7 @@ def main():
     msg, marque, s = visite(base, jeton, 600, nav)
     ok(f"l'interface annonce « trousse : installée » ({s} s)", "installée" in msg, msg or "aucun message")
     ok("l'interface retient que c'est fait (ava-trousse)", marque)
+    ok("première visite : l'accueil n'est pas couvert par les notes d'Open WebUI", not nouveautes_vues)
 
     # 2. Fonctions et filtres
     fonctions = {f["id"]: f for f in (api.get("/api/v1/functions/") or [])}

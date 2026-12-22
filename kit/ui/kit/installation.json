@@ -184,31 +184,24 @@
     "suggestion_prompts": [
      {
       "title": [
-       "Les nouvelles du jour",
-       "au Québec, avec les sources"
+       "Aide aux devoirs gratuite",
+       "où en trouver au Québec"
       ],
-      "content": "Quelles sont les principales nouvelles du jour au Québec ?"
+      "content": "Où trouver de l'aide aux devoirs gratuite au Québec ?"
      },
      {
       "title": [
-       "Films pour la famille",
-       "les sorties récentes"
+       "Signaler une fraude",
+       "à qui s'adresser"
       ],
-      "content": "Quels bons films pour toute la famille sont sortis récemment ?"
+      "content": "Où peut-on signaler une fraude au Canada ?"
      },
      {
       "title": [
-       "Prochains jours fériés",
-       "au Québec"
+       "Recycler de vieux appareils",
+       "où les déposer"
       ],
-      "content": "Quels sont les prochains jours fériés au Québec ?"
-     },
-     {
-      "title": [
-       "Arnaques du moment",
-       "pour garder l'œil ouvert"
-      ],
-      "content": "Quelles sont les arnaques les plus signalées en ce moment au Canada ?"
+      "content": "Où recycler de vieux appareils électroniques au Québec ?"
      }
     ],
     "profile_image_url": "/static/branding/ava-avatar-256.png"

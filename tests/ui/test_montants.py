@@ -31,14 +31,14 @@ def ok(nom, cond, detail=""):
 # Lignes complètes : ce que la règle d'Open WebUI prendrait pour une formule est un prix
 PRIX = [
     "160 $ mais ont été augmentés de 3,50 $ le 31 mars.", "Entre 5 $ et 10 $ par mois.", "De 5 $ à 10 $.", "5 $, 10 $ ou 15 $.",
-    "5 $/mois et 10 $/mois.", "(5 $) et (10 $).", "5 $ + 10 $ = 15 $.", "5 $ - 10 $.", "3 $ × 4 = 12 $.", "Payé 5 $ US et 10 $ US.",
+    "5 $/mois et 10 $/mois.", "(5 $) et (10 $).", "5 $ + 10 $ = 15 $.", "5 $ - 10 $.", "3 $ × 4 = 12 $.", "Majoration de 3,50 $ → 163,50 $.", "5 $ / 20 $.", "Entre 160 $ (+ 3,50 $) et 170 $.", "10 $ => 12 $.", "Payé 5 $ US et 10 $ US.",
     "Il reste 20 $ (sur 1 200 $).", "Un prix de 160 $, puis le signe $ tout seul.", "160 $ [1] et 163,50 $ [2].",
     "Rabais de 20 $ (10 %) sur 200 $ avant taxes.", "It costs $5 and $10 or $20.", "160\u00a0$ puis 3,50\u00a0$.",
 ]
 # Lignes complètes et formules qui doivent rester des formules
 FORMULES = [
     ("La formule est $x^2 + 3x = 10$ ici.", ["x^2 + 3x = 10"]), ("L'aire vaut $\\frac{1}{2} b h$.", ["\\frac{1}{2} b h"]),
-    ("Les gaz : $PV = nRT$.", ["PV = nRT"]), ("Avec des espaces : $ x^2 + 1 $.", [" x^2 + 1 "]), ("Avec des espaces : $ x = 12 $.", [" x = 12 "]),
+    ("Les gaz : $PV = nRT$.", ["PV = nRT"]), ("Avec des espaces : $ x^2 + 1 $.", [" x^2 + 1 "]), ("Avec des espaces : $ x = 12 $.", [" x = 12 "]), ("Avec des espaces : $ 5 + 3 = 8 $.", [" 5 + 3 = 8 "]), ("Avec des espaces : $ α = 12 $.", [" α = 12 "]),
     ("Texte dans la formule : $ v = 12 \\text{ mètres par seconde} $.", [" v = 12 \\text{ mètres par seconde} "]),
     ("Le tout : $\\text{prix total} = 3 \\times 4$.", ["\\text{prix total} = 3 \\times 4"]), ("Négatif : $-5$.", ["-5"]), ("Intervalles : $]0, 1[$ et $[0 ; 5]$.", ["]0, 1[", "[0 ; 5]"]),
     ("Ça coûte 5 $ si $x = 2$ et 10 $ sinon.", ["x = 2"]), ("Ça coûte 5 $ et la formule est $x^2$.", ["x^2"]), ("Chimie : \\ce{H2O} et $n = 2$.", ["n = 2"]),
@@ -87,6 +87,7 @@ TEXTE = [  # (contenu, ce qui doit s'afficher tel quel)
     ("Le passeport coûte **163,50 $** et la photo 25 $ de plus, soit **188,50 $** en tout, ou 200 $ avec l'envoi.", "la photo 25 $ de plus, soit 188,50 $ en tout, ou 200 $ avec"),
     ("- Bus : 3,75 $ par jour, ou 100 $ par mois\n- Vélo : 0 $ (gratuit), puis 20 $ d'entretien", "3,75 $ par jour, ou 100 $ par mois"),
     ("| Forfait | Prix |\n|---|---|\n| Base | 5 $ par mois ou 50 $ par an |", "5 $ par mois ou 50 $ par an"),
+    ("Les frais officiels sont de 160 $ (avec une majoration de 3,50 $ → 163,50 $) cette année.", "une majoration de 3,50 $ → 163,50 $) cette"),
     ("It costs $5 and $10 or $20 in total.", "It costs $5 and $10 or $20 in total."),
 ]
 MATH = ["La formule est $x^2 + 3x = 10$ ici.", "L'aire vaut $\\frac{1}{2} b h$ ici.", "Les gaz : $PV = nRT$ ici.", "Ça coûte 5 $ si $x = 2$ et 10 $ sinon.", "$$E = mc^2$$"]

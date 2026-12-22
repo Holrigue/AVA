@@ -513,6 +513,7 @@
     const prixFin = /\d\s+$/.test(tex), espace = /^\s/.test(tex); // « 3,50 $ » : le second « $ » suit un nombre et une espace
     if (prixFin && !espace) return true; // espace d'un seul côté : « 5 $, 10 $ », « 5 $/mois et 10 $ »
     if (!espace) return false;
+    if (prixFin && !/[\p{L}\\^_]/u.test(tex) && !/^\s*\d/.test(tex)) return true; // rien que des chiffres et des signes : « 3,50 $ → 163,50 $ »
     const mots = tex.replace(/\\(?:text|mathrm|mathbf|operatorname|mbox)\s*\{[^{}]*\}/g, ' ').replace(/\\[a-zA-Z]+/g, ' ');
     const phrase = /[À-ÖØ-öø-ÿœŒ]/.test(mots) || (mots.match(/[A-Za-z]{2,}/g) || []).length > 2;
     return phrase || (prixFin && (/(^|[^A-Za-z])[a-z]{2,}(?![A-Za-z])/.test(mots) || /^\s+(?:[-+*×÷=≈<>~;–—]\s|(?:US|CA|CAD|USD)\b)/.test(mots)));
