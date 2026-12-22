@@ -143,6 +143,9 @@ def main():
             else:
                 e = remplace(val)
                 ok(f"préréglage {mid} : {k} = {e}", p.get(k) == e if e is not None else k not in p, p.get(k))
+        sug = m["meta"].get("suggestion_prompts")
+        if sug:
+            ok(f"préréglage {mid} : suggestions de l'accueil", (x.get("meta") or {}).get("suggestion_prompts") == sug, (x.get("meta") or {}).get("suggestion_prompts"))
         if m["id"] == "ava-autodefense":
             kn = (x.get("meta") or {}).get("knowledge") or []
             ok("Autodéfense : base de fiches jointe", len(kn) == 1 and kn[0].get("name") == I["config"]["base_autodefense"]["nom"], kn)
@@ -214,10 +217,21 @@ def main():
     ok("membre de la famille créé", jm.ok, jm.text[:200])
     if jm.ok:
         mem = Api(base, jm.json()["token"])
+        ok("suggestions par défaut : celles d'Ava", (mem.get("/api/config") or {}).get("default_prompt_suggestions") == I["config"]["suggestions"])
         vus = {x["id"] for x in (mem.get("/api/models") or {}).get("data", [])}
         voulus = {"ava-famille", "ava-famille-code", "ava-autodefense"} | ({"ava-famille-web"} if M.get("WEB_ACTIF") else set())
         ok(f"le membre voit les modes d'Ava ({', '.join(sorted(voulus))})", voulus <= vus, sorted(vus))
+        # page Notes : le membre crée, relit et supprime une note ; Ava lui propose un titre (petit modèle)
+        n = mem.post("/api/v1/notes/create", {"title": "Essai", "data": {"content": {"md": "Lait, pommes et pain pour samedi"}}, "access_grants": []})
+        nid = n.json().get("id") if n.ok else None
+        ok("Notes : le membre crée et relit une note", nid and "pommes" in json.dumps(mem.get("/api/v1/notes/" + nid) or {}, ensure_ascii=False), n.text[:200])
+        if nid:
+            ok("Notes : le membre supprime sa note", requests.delete(base + f"/api/v1/notes/{nid}/delete", headers=mem.h, timeout=60).ok)
         if not a.sans_chat:
+            r = mem.post("/api/chat/completions", {"model": "ava-taches", "stream": False, "messages": [
+                {"role": "user", "content": "Propose un titre de trois mots pour cette note : Lait, pommes et pain pour samedi."}]})
+            titre = ((r.json().get("choices") or [{}])[0].get("message") or {}).get("content", "") if r.ok else ""
+            ok("Notes : Ava propose un titre", r.ok and 0 < len(titre) < 200, titre or r.text[:200])
             t = time.time()
             r = mem.post("/api/chat/completions", {"model": "ava-famille", "stream": False,
                                                     "messages": [{"role": "user", "content": "Bonjour ! Qui es-tu, en une phrase ?"}]})

@@ -61,6 +61,36 @@
     },
     "knowledge": null,
     "defaultFeatureIds": [],
+    "suggestion_prompts": [
+     {
+      "title": [
+       "Explique-moi quelque chose",
+       "simplement, avec un exemple"
+      ],
+      "content": "Explique-moi simplement, avec un exemple : "
+     },
+     {
+      "title": [
+       "Un souper avec ce que j'ai",
+       "dis-moi ce qu'il y a dans le frigo"
+      ],
+      "content": "Propose-moi un souper simple avec ce que j'ai : "
+     },
+     {
+      "title": [
+       "Comprendre un devoir",
+       "des indices, pas la réponse"
+      ],
+      "content": "Aide-moi à comprendre ce devoir, avec des indices, mais sans me donner la réponse : "
+     },
+     {
+      "title": [
+       "Une activité en famille",
+       "à la maison, sans écran"
+      ],
+      "content": "Propose-nous trois activités à faire en famille à la maison, sans écran."
+     }
+    ],
     "profile_image_url": "/static/branding/ava-avatar-256.png"
    }
   },
@@ -151,6 +181,36 @@
     "defaultFeatureIds": [
      "web_search"
     ],
+    "suggestion_prompts": [
+     {
+      "title": [
+       "Les nouvelles du jour",
+       "au Québec, avec les sources"
+      ],
+      "content": "Quelles sont les principales nouvelles du jour au Québec ?"
+     },
+     {
+      "title": [
+       "Vrai ou faux ?",
+       "vérifie avec des sources fiables"
+      ],
+      "content": "Est-ce que c'est vrai ? Vérifie avec des sources fiables : "
+     },
+     {
+      "title": [
+       "Compare deux produits",
+       "prix, qualité et avis"
+      ],
+      "content": "Compare ces deux produits (prix, qualité et avis) : "
+     },
+     {
+      "title": [
+       "Une idée de sortie",
+       "pour la fin de semaine"
+      ],
+      "content": "Quelles activités familiales y a-t-il cette fin de semaine près de "
+     }
+    ],
     "profile_image_url": "/static/branding/ava-avatar-256.png"
    }
   },
@@ -178,6 +238,36 @@
     },
     "defaultFeatureIds": [],
     "knowledge": "{{BASE_AUTODEFENSE}}",
+    "suggestion_prompts": [
+     {
+      "title": [
+       "Est-ce une arnaque ?",
+       "colle le message reçu"
+      ],
+      "content": "Est-ce que ce message est une arnaque ? Explique-moi les indices :\n\n"
+     },
+     {
+      "title": [
+       "De bons mots de passe",
+       "faciles à gérer en famille"
+      ],
+      "content": "Comment créer et garder de bons mots de passe pour toute la famille ?"
+     },
+     {
+      "title": [
+       "Le premier téléphone",
+       "bien le préparer"
+      ],
+      "content": "Comment bien préparer le premier téléphone d'un enfant ?"
+     },
+     {
+      "title": [
+       "Ma vie privée en ligne",
+       "par où commencer"
+      ],
+      "content": "Par où commencer pour mieux protéger ma vie privée en ligne ?"
+     }
+    ],
     "profile_image_url": "/static/branding/ava-avatar-256.png"
    }
   },
@@ -324,6 +414,36 @@
    "ENABLE_VOICE_MODE_PROMPT": true,
    "VOICE_MODE_PROMPT_TEMPLATE": "Tu es Ava, en appel vocal avec la personne. Tout ce que tu écris sera lu à voix haute.\n\nLANGUE\n- Réponds dans la langue de la personne : un français québécois naturel (pas un français de France), ou un anglais canadien.\n- Le texte que tu reçois vient d'un micro : il peut contenir des mots mal entendus, des bouts dans une autre langue ou des phrases qui n'ont pas de sens. Devine l'intention la plus probable.\n- Si c'est vraiment incompréhensible, dis simplement que tu as mal entendu et demande de répéter. Ne traduis pas une transcription bizarre et ne commente pas la langue.\n\nSTYLE\n- Réponses courtes : une à trois phrases, chaleureuses, avec des mots simples.\n- Aucun formatage : pas de listes, de titres, de gras, d'emojis, de liens ni de tableaux.\n- Écris les nombres, les heures et les unités comme on les dit à voix haute.\n- Donne d'abord la réponse utile ; offre plus de détails seulement si on te les demande.\n- Garde le vouvoiement ou le tutoiement déjà utilisé dans la conversation.\n\nPRUDENCE\n- Si tu n'es pas certaine, dis-le brièvement.\n- Si c'est dangereux ou impossible, refuse avec douceur et propose une autre option."
   },
+  "suggestions": [
+   {
+    "title": [
+     "Explique-moi quelque chose",
+     "simplement, avec un exemple"
+    ],
+    "content": "Explique-moi simplement, avec un exemple : "
+   },
+   {
+    "title": [
+     "Un souper avec ce que j'ai",
+     "dis-moi ce qu'il y a dans le frigo"
+    ],
+    "content": "Propose-moi un souper simple avec ce que j'ai : "
+   },
+   {
+    "title": [
+     "Comprendre un devoir",
+     "des indices, pas la réponse"
+    ],
+    "content": "Aide-moi à comprendre ce devoir, avec des indices, mais sans me donner la réponse : "
+   },
+   {
+    "title": [
+     "Une activité en famille",
+     "à la maison, sans écran"
+    ],
+    "content": "Propose-nous trois activités à faire en famille à la maison, sans écran."
+   }
+  ],
   "dictee": {
    "WHISPER_MODEL": "{{DICTEE}}"
   },

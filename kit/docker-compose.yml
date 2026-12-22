@@ -49,6 +49,8 @@ services:
       WEBUI_AUTH: "True"
       ENABLE_SIGNUP: "False"
       ENABLE_COMMUNITY_SHARING: "False"
+      # Clé des sessions : créée une fois et gardée avec les comptes (volume ava-data). Sinon, chaque mise à jour déconnecte la famille.
+      WEBUI_SECRET_KEY_FILE: /app/backend/data/.webui_secret_key
       # Recherche web : seulement si tu l'as acceptée à l'installation (fichier .env) ; l'interface règle le reste
       ENABLE_WEB_SEARCH: "${AVA_WEB:-False}"
       WEB_SEARCH_ENGINE: searxng

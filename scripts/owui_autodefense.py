@@ -16,7 +16,7 @@ import requests
 from ava_soi import with_guide  # ce qu'Ava sait d'elle-même et de l'app (scripts/ava_soi.py)
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from owui_famille import CAPS, FAMILLE_SYSTEM, GROUP  # noqa: E402
+from owui_famille import AUTODEF_SUGGESTIONS, CAPS, FAMILLE_SYSTEM, GROUP  # noqa: E402
 
 BASE = "http://localhost:3000"
 TOK = open(os.path.join(os.path.expanduser("~"), ".ava", "owui-api-key"), encoding="utf-8").read().strip()
@@ -96,7 +96,7 @@ def preset(kid, grant):
     m = {"id": MODEL_ID, "base_model_id": "qwen3:14b", "name": "Ava – Autodéfense numérique",
          "params": {"function_calling": "legacy", "think": True, "max_tokens": 8192, "system": with_guide(AUTODEF_SYSTEM)},  # plafond : une boucle s'arrête d'elle-même (réflexion comprise)
          "meta": {"description": "Boîte à outils : bien chercher, déjouer les arnaques, protéger la maison et la famille",
-                  "capabilities": CAPS, "defaultFeatureIds": [],
+                  "capabilities": CAPS, "defaultFeatureIds": [], "suggestion_prompts": AUTODEF_SUGGESTIONS,
                   "knowledge": [{"id": kid, "name": KB_NAME, "type": "collection"}]},
          "access_grants": grant, "is_active": True}
     exists = requests.get(f"{BASE}/api/v1/models/model", params={"id": MODEL_ID}, headers=H).status_code == 200

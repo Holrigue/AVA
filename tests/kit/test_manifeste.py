@@ -76,6 +76,9 @@ def main():
         if b is not None:
             ok(f"préréglage {m['id']} : consigne ou réglages", m.get("params"))
 
+    sans = [m["id"] for m in I["modeles"] if not m["meta"].get("hidden") and not m["meta"].get("suggestion_prompts")]
+    ok("préréglages visibles : suggestions d'accueil d'Ava (pas celles d'Open WebUI)", not sans and I["config"].get("suggestions"), ", ".join(sans))
+
     # 3. Jetons
     jetons = set(re.findall(r"\{\{([A-Z_]+)\}\}", texte))
     inconnus = sorted(jetons - machine - OWUI - CALCULES)
