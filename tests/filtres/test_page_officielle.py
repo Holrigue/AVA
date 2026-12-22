@@ -276,6 +276,12 @@ def filtre():
     x = brancher(R, P)
     b, _ = asyncio.run(tour(x, corps(q, "ava-famille", web=False)))
     ok("mode conversation : la page officielle sert aussi", "163,50 $" in b["messages"][0]["content"])
+    qt = "Combien coûte une voiture électrique neuve ?"
+    x = brancher([("https://auto.example/prix", "Voiture électrique neuve : prix")], {})
+    Web.resultats[0]["content"] = "Une voiture électrique neuve coûte en moyenne 55 000 $ selon ce guide des prix de voitures."
+    x.valves.wikipedia = ""
+    b, _ = asyncio.run(tour(x, corps(qt, "ava-famille", web=False)))
+    ok("conversation, sans page officielle : la vérification habituelle suit, avec UNE seule recherche", "55 000 $" in b["messages"][0]["content"] and sum("/search" in u for u in Web.vues) == 1, (Web.vues, b["messages"][0]["content"][-300:]))
     x = brancher(R, P)
     x.valves.page_officielle = False
     b, _ = asyncio.run(tour(x, corps(q)))

@@ -743,6 +743,7 @@ class Filter:
         self._savoir = (None, [])  # (date du fichier, fiches)
         self._web_t = []
         self._pause = 0.0
+        self._brut = {}  # résultats bruts de la dernière minute : une seule recherche sert aux deux étapes
 
     # ---------- profil et noms de la maison ----------
     async def _profil(self, user):
@@ -904,16 +905,18 @@ class Filter:
         vu = self._lire(cle, 1800 if cat == "news" else 6 * 3600)
         if vu is not None:
             return vu
-        if not self._web_permis():
-            return []
-        self._web_t.append(time.time())
-        params = {"q": q, "format": "json", "language": "fr-CA", "safesearch": safe, "categories": cat, "pageno": 1}
-        try:
-            async with s.get(self.valves.searxng_url, params=params, timeout=aiohttp.ClientTimeout(total=6)) as r:
-                d = await r.json(content_type=None)
-        except Exception:
-            self._pause = time.time() + 60 * self.valves.web_pause_min
-            raise
+        t, d = self._brut.get(cle, (0, None))
+        if not d or time.time() - t > 60:  # sinon : la recherche d'une page officielle vient de donner ces résultats
+            if not self._web_permis():
+                return []
+            self._web_t.append(time.time())
+            params = {"q": q, "format": "json", "language": "fr-CA", "safesearch": safe, "categories": cat, "pageno": 1}
+            try:
+                async with s.get(self.valves.searxng_url, params=params, timeout=aiohttp.ClientTimeout(total=6)) as r:
+                    d = await r.json(content_type=None)
+            except Exception:
+                self._pause = time.time() + 60 * self.valves.web_pause_min
+                raise
         res, hosts, sans_lien, titres = [], set(), [], set()
         for x in d.get("results") or []:
             u = x.get("url") or ""
@@ -1032,6 +1035,7 @@ class Filter:
             params = {"q": q_web, "format": "json", "language": "fr-CA", "safesearch": safe, "categories": "general", "pageno": 1}
             async with s.get(self.valves.searxng_url, params=params, timeout=aiohttp.ClientTimeout(total=9)) as r:
                 d = await r.json(content_type=None)
+            self._brut = {self._cle_web(q_web, "general", safe): (time.time(), d)}
             cand = []
             for x in d.get("results") or []:
                 u = (x.get("url") or "").split("#")[0]
