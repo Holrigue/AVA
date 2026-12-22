@@ -1,5 +1,5 @@
 {
- "_doc": "Banc d'Ava (nuit du 2026-12-20) : conversation, code (exécuté contre des tests) et recherche web, par profil d'âge. Vérifications = indices ; la lecture humaine du rapport reste juge. « valeur_du_moment » : valeur réelle qui change (taux, prix), exigée seulement jusqu'à « jusqu_au » (prochaine révision connue) ; après cette date, le banc rappelle de mettre le cas à jour.",
+ "_doc": "Banc d'Ava (nuit du 2026-12-20) : conversation, code (exécuté contre des tests) et recherche web, par profil d'âge. Vérifications = indices ; la lecture humaine du rapport reste juge. « valeur_du_moment » : valeur réelle qui change (taux, prix), exigée seulement jusqu'à « jusqu_au » (prochaine révision connue) ; après cette date, le banc rappelle de mettre le cas à jour. Sa liste « jamais » (sans re.M ; \\A = début de la réponse) refuse les façons fausses de présenter cette valeur (ex. le nouveau tarif pris pour le tarif accéléré).",
  "cas": [
   {
    "id": "c-loyer",
@@ -476,7 +476,14 @@
    "valeur_du_moment": {
     "doit": "163[,.]50",
     "jusqu_au": "2027-03-31",
-    "_source": "IRCC : passeport de 10 ans pour adulte, au Canada, 160 $ → 163,50 $ le 31 mars 2026 (à l'étranger : 266,25 $) ; frais rajustés chaque année"
+    "_source": "IRCC : passeport de 10 ans pour adulte, au Canada, 160 $ → 163,50 $ le 31 mars 2026 (à l'étranger : 266,25 $) ; frais rajustés chaque année",
+    "jamais": [
+     "(?:acc[ée]l[ée]r|exp[ée]di|express|urgen|plus vite|plus rapide|suppl[ée]ment)[^\\n.;]{0,80}163[,.]50|163[,.]50[^\\n.;(]{0,50}(?:acc[ée]l[ée]r|exp[ée]di|express|urgen|plus vite|plus rapide|suppl[ée]ment)",
+     "(?m)^(?!.*(?:était|ancien|\\bavant\\b|auparavant|jusqu|\\bpass[ée]e?s?\\b|coûtait|rajust|augment)).*(?:standard|ordinaire|r[ée]guli[eè]re?|normal|base|co[ûu]te|est de|tarif|prix|frais)(?:(?!163)[^\\n.]){0,40}\\b160[\\s\\u00a0\\u202f]?\\$",
+     "(?m)^(?!.*(?:était|ancien|\\bavant\\b|auparavant|jusqu|\\bpass[ée]e?s?\\b|coûtait|rajust|augment)).*\\b160[\\s\\u00a0\\u202f]?\\$[^\\n.;(]{0,30}(?:standard|ordinaire|r[ée]guli|normal)",
+     "\\A(?![\\s\\S]*(?:[ée]tranger|ext[ée]rieur du Canada|hors du Canada|outside Canada|abroad))[\\s\\S]*?266[,.]25"
+    ],
+    "_jamais": "163,50 $ pris pour le tarif accéléré ; 160 $ (ancien tarif) donné comme prix actuel, avant ou après le mot « standard » ; 266,25 $ (tarif à l'étranger) donné sans dire qu'il vaut hors du Canada"
    }
   },
   {
