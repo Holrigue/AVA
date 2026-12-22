@@ -51,3 +51,9 @@ engines:
     disabled: false
   - name: mojeek
     disabled: false
+    inactive: false
+  - name: yahoo
+    disabled: false
+    inactive: false
+  - name: wikidata
+    disabled: true

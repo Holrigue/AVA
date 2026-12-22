@@ -3,6 +3,7 @@
 Le dossier ui/kit est monté dans Open WebUI (/static/kit) ; après une modification des fiches :
   python -X utf8 build_autodefense_json.py   puis   python -X utf8 owui_autodefense.py   (base de connaissances)
 """
+import hashlib
 import json
 import re
 from pathlib import Path
@@ -61,7 +62,9 @@ def main():
         fiches.append({"id": num, "fichier": p.name, "titre": titre, "pour": meta.group(1).strip() if meta else "",
                        "public": public, "questions": questions, "md": md})
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps({"version": "2026-12-15", "fiches": fiches}, ensure_ascii=False), encoding="utf-8")
+    # Version = empreinte du contenu : une fiche modifiée est remplacée chez les familles à la mise à jour, sans date à changer.
+    version = hashlib.sha256(json.dumps(fiches, ensure_ascii=False, sort_keys=True).encode("utf-8")).hexdigest()[:8]
+    OUT.write_text(json.dumps({"version": version, "fiches": fiches}, ensure_ascii=False), encoding="utf-8")
     print(f"{len(fiches)} fiches → {OUT} ({OUT.stat().st_size // 1024} Ko)")
 
 

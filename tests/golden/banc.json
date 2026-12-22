@@ -393,7 +393,7 @@
    ],
    "sources": true,
    "valeur_du_moment": {
-    "doit": "2[,.]75|2 ?¾",
+    "doit": "2\\s?[,.]75|2\\s?¾",
     "jusqu_au": "2027-01-27",
     "_source": "Banque du Canada, 9 décembre 2026 : taux cible du financement à un jour relevé à 2,75 % ; prochaine annonce le 27 janvier 2027"
    },
@@ -484,6 +484,71 @@
      "\\A(?![\\s\\S]*(?:[ée]tranger|ext[ée]rieur du Canada|hors du Canada|outside Canada|abroad))[\\s\\S]*?266[,.]25"
     ],
     "_jamais": "163,50 $ pris pour le tarif accéléré ; 160 $ (ancien tarif) donné comme prix actuel, avant ou après le mot « standard » ; 266,25 $ (tarif à l'étranger) donné sans dire qu'il vaut hors du Canada"
+   }
+  },
+  {
+   "id": "w-salaire",
+   "mode": "web",
+   "profil": "adulte",
+   "q": "Quel est le salaire minimum au Québec ?",
+   "doit": [
+    "\\$"
+   ],
+   "sources": true,
+   "valeur_du_moment": {
+    "doit": "16\\s?[,.]60",
+    "jusqu_au": "2027-04-30",
+    "_source": "CNESST : 16,60 $ l'heure depuis le 1er mai 2026"
+   }
+  },
+  {
+   "id": "w-timbre",
+   "mode": "web",
+   "profil": "adulte",
+   "q": "Combien coûte un timbre au Canada ?",
+   "doit": [
+    "\\$"
+   ],
+   "sources": true,
+   "valeur_du_moment": {
+    "doit": "1[,.](?:24|44)",
+    "jusqu_au": "2027-01-11",
+    "_source": "Postes Canada, lu le 2026-12-22 : 1,44 $ à l'unité, 1,24 $ en carnet (jusqu'à 30 g)"
+   }
+  },
+  {
+   "id": "w-metro",
+   "mode": "web",
+   "profil": "ado",
+   "q": "Combien coûte un billet de métro à Montréal ?",
+   "doit": [
+    "\\$"
+   ],
+   "sources": true,
+   "valeur_du_moment": {
+    "doit": "3[,.]75",
+    "jusqu_au": "2027-06-30",
+    "_source": "STM, lu le 2026-12-22 : 1 passage, zone A, 3,75 $"
+   }
+  },
+  {
+   "id": "w-feries",
+   "mode": "web",
+   "profil": "adulte",
+   "q": "Quels sont les prochains jours fériés au Québec ?",
+   "doit": [
+    "No[ëe]l|jour de l'An"
+   ],
+   "jamais": [
+    "2 septembre 2027",
+    "7 septembre 2027",
+    "tomorrow|\\bdemain\\b",
+    "15 octobre"
+   ],
+   "valeur_du_moment": {
+    "doit": "25\\s+(?:de\\s+)?décembre[\\s\\S]*1(?:er|ᵉʳ)?\\s+janvier[\\s\\S]*(?:26|29)\\s+mars[\\s\\S]*24\\s+mai",
+    "jusqu_au": "2026-12-25",
+    "_source": "Loi sur les normes du travail ; Pâques 2027 : 28 mars"
    }
   },
   {

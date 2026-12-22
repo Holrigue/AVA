@@ -293,7 +293,7 @@ L'ordre peut changer d'ici la version 1.0.
 ## Vie privée
 
 - Ava fonctionne **sans Internet** : modèles, bases de connaissances et polices sont locaux ; télémétrie désactivée.
-- Ce qui utilise Internet, par choix seulement : la recherche web (anonyme, par le relais de la maison), l'accès à distance et les mises à jour.
+- Ce qui utilise Internet, par choix seulement : la recherche web (anonyme, par le relais de la maison, qui interroge plusieurs moteurs ; pour un prix, un taux ou un horaire, Ava lit aussi la page officielle), l'accès à distance et les mises à jour.
 - Les conversations ne servent jamais à entraîner une IA.
 
 ## Sous le capot
