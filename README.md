@@ -117,6 +117,16 @@ Un accueil simple, quatre façons de discuter : **Ava** (conversation), **Web** 
 
 <p align="center"><img src="docs/demo/accueil-ordinateur.png" alt="Accueil d'Ava sur ordinateur" width="860"></p>
 
+### Montrer une image à Ava
+
+Joignez une photo ou une capture d'écran : Ava la regarde avec un modèle de vision local, et l'image ne quitte pas l'ordinateur.
+
+<table><tr>
+<td align="center"><img src="docs/demo/yeux-question.jpg" alt="Une capture d'écran d'un texto louche, avec la question : est-ce que c'est une arnaque ?" width="420"></td>
+<td align="center"><img src="docs/demo/yeux-ava.jpg" alt="Ava répond que c'est très probablement une arnaque et explique quoi faire" width="420"></td>
+</tr></table>
+<sub>Texto fictif, créé pour la démonstration.</sub>
+
 ### Recherche web, façon moteur de recherche
 
 Une vraie page de recherche, anonyme, qui passe par le relais [SearXNG](https://github.com/searxng/searxng) de la maison : sans compte ni pistage. **Ava résume** les résultats en direct avec des renvois numérotés vers les sources. Le **guide du numérique** en profite pour glisser une petite leçon (évaluer une source, repérer une arnaque). Onglets Tout, Nouvelles, Images et Vidéos ; filtre adulte réglable, toujours strict pour les enfants.
@@ -227,7 +237,7 @@ Chaque membre a son compte, avec un encadrement adapté à son âge (voir [Selon
 - **Encadrement selon l'âge** : un filtre commun à tous les modes.
 - **Autodéfense numérique** : 33 fiches claires pour toute la famille (voir [la boîte à outils](#autodéfense-numérique--la-boîte-à-outils-de-la-famille)).
 - **Travail** : un espace séparé dont la mémoire ne se mélange pas à la vie de famille.
-- **Les yeux d'Ava** : elle décrit les images, avec un modèle de vision local.
+- **Les yeux d'Ava** : joignez une photo ou une capture d'écran, Ava la décrit ou vous aide à repérer une arnaque. Le modèle de vision est local : l'image ne quitte pas l'ordinateur.
 - **Dictée et mode vocal** en français québécois.
 - **Cloner Ava** : un kit pour installer sa propre Ava sur un autre PC.
 
@@ -253,6 +263,11 @@ Devise d'Ava : **on ne limite pas, on encadre et on accompagne.** Ava répond à
 | **Mode Travail** | Non | Si le parent l'active | Oui |
 
 ### Gérer les membres de la famille
+
+<table><tr>
+<td align="center"><img src="docs/demo/ma-famille.jpg" alt="Ma famille : un profil par personne, avec son rôle et ses permissions" width="420"><br><sub>Ma famille, vue par le parent administrateur</sub></td>
+<td align="center"><img src="docs/demo/ce-que-mes-parents-voient.jpg" alt="Ce que tes parents voient et règlent, vu par une ado" width="420"><br><sub>Ce que mes parents voient, vu par une ado</sub></td>
+</tr></table>
 
 - **Le premier compte** créé devient l'**administrateur** (le parent responsable). Lui seul voit **Ma famille** (barre de gauche ; sur cellulaire : Menu → Gestion).
 - **Ajouter un membre** : prénom et nom, courriel (pour se connecter), mot de passe temporaire et rôle : **Co-parent**, **Famille**, **Ado** ou **Enfant**. Ava prépare un message à copier que vous envoyez vous-même ; elle n'envoie rien, et le mot de passe se donne de vive voix.

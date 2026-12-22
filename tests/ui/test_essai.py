@@ -4,10 +4,13 @@ Usage : python tests/ui/test_essai.py [dossier_captures]
 Vérifie : aucune erreur JS, aucune requête réseau, visite guidée, réponses selon l'âge, modes, recherche, notes,
 Boîte à outils (vraies fiches), Ma famille (adulte seulement), drapeau, mise en page cellulaire.
 """
+import re
 import sys
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
+
+ROOT = Path(__file__).resolve().parents[2]
 
 PAGE = (Path(__file__).resolve().parents[2] / "docs" / "essai" / "index.html").as_uri()
 OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else None
@@ -183,7 +186,9 @@ def bureau(b):
     page.locator("#rep .send").click()
     href = page.locator("#rep .done a").get_attribute("href") or ""
     check("drapeau : rien n'est envoyé, lien GitHub prérempli", "issues/new?template=signalement.yml" in href and "description=" in href and "contexte=" in href, href[:90])
-    check("version affichée", "v0.1.5" in page.inner_text(".ver"))
+    ui = next(f for f in (ROOT / "ui" / "ava-ui.js", ROOT / "ui" / "ava-ui.js") if f.exists())
+    version = re.search(r"AVA_VERSION = '([^']+)'", ui.read_text(encoding="utf-8")).group(1)
+    check(f"version affichée : la même qu'Ava (v{version})", "v" + version in page.inner_text(".ver"))
 
     check("aucune erreur JavaScript (ordinateur)", not errs, "; ".join(errs[:3]))
     check("aucune requête réseau (ordinateur)", not reseau, "; ".join(reseau[:3]))
