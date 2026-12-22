@@ -387,5 +387,58 @@ verifie("plafond : vieille recherche oubliée", x._web_permis())
 x._pause = time.time() + 60
 verifie("plafond : pause après refus", not x._web_permis())
 
+# 6. Après la réponse : « ça change souvent, vérifie sur le site officiel » (2026-12-22)
+PASS_URL = "https://www.canada.ca/fr/immigration-refugies-citoyennete/services/passeports-canadiens/frais.html"
+WEB_SRC = [{"source": {"name": "coût passeport canadien adulte", "type": "web_search", "urls": ["https://www.instagram.com/", PASS_URL]},
+            "document": ["Instagram", "Passeport de 10 ans pour adultes : 163,50 $"],
+            "metadata": [{"source": "https://www.instagram.com/", "title": "Instagram", "snippet": ""},
+                         {"source": "https://www.canada.ca/fr/emploi-developpement-social.html", "title": "Emploi et Développement social Canada", "snippet": "Programmes"},
+                         {"source": PASS_URL, "title": "Frais de passeport", "snippet": "Passeport de 10 ans pour adultes : 163,50 $"}]}]
+
+
+def sortie(q, rep, sources=WEB_SRC, model="ava-famille-web", output=True, x=None):
+    msgs = [{"role": "user", "content": q}, {"id": "m2", "role": "assistant", "content": rep, "sources": sources}]
+    if output:
+        msgs[-1]["output"] = [{"type": "reasoning", "content": [{"text": "réflexion"}]},
+                              {"type": "message", "content": [{"type": "output_text", "text": rep}]}]
+    return run((x or f.Filter()).outlet({"model": model, "messages": msgs}))["messages"][-1]
+
+
+m = sortie("Combien coûte un passeport canadien pour un adulte ?", "Un passeport de 10 ans coûte 163,50 $ au Canada [1].")
+verifie("officiel : passeport → page des frais (pas Instagram, pas une autre page de canada.ca)",
+        m["content"].endswith("vérifier directement sur le site officiel : " + PASS_URL) and "ça change souvent" in m["content"], m["content"])
+verifie("officiel : même phrase dans output (affichage 0.14)", m["output"][1]["content"][0]["text"] == m["content"]
+        and m["output"][0]["content"][0]["text"] == "réflexion", json.dumps(m["output"], ensure_ascii=False))
+m = sortie("Combien coûte un passeport ?", "163,50 $. Vérifie sur le site officiel : " + PASS_URL)
+verifie("officiel : adresse déjà là → rien", m["content"].count(PASS_URL) == 1, m["content"])
+for q, r in (("Combien de dents a un requin ?", "Un requin a environ 300 dents."),
+             ("Combien coûte un passeport ?", "Je n'ai pas trouvé le prix exact."),
+             ("Comment garder le pain frais ?", "Garde-le 2 jours dans un sac en papier."),
+             ("Qui a gagné le prix Nobel de physique ?", "En 2025, le prix est allé à trois chercheurs."),
+             ("Écris un script Python qui calcule le prix avec taxes", "prix = 10 $ * 1.14975")):
+    verifie(f"officiel : rien pour « {q} »", sortie(q, r)["content"] == r, sortie(q, r)["content"])
+m = sortie("Combien coûte un permis de conduire ?", "Environ 90 $ par année.", sources=[])
+verifie("officiel : aucune source officielle → phrase sans adresse", m["content"].endswith("sur le site officiel.") and "http" not in m["content"], m["content"])
+JB = "https://espacepourlavie.ca/heures-douverture"
+m = sortie("What are the opening hours of the Montreal Botanical Garden?", "The garden is open from 9 a.m. to 5 p.m. and it is closed on Mondays.",
+           sources=[{"source": {"name": "q", "urls": [JB]}, "metadata": [{"source": JB, "title": "Opening hours - Space for Life"}]}])
+verifie("officiel : anglais + lieu public", m["content"].endswith("check the official site directly: " + JB), m["content"])
+m = sortie("Quelles sont les heures d'ouverture du Jardin botanique ?", "Le Jardin est ouvert de 9 h à 17 h.",
+           sources=[{"source": {"name": "q"}, "metadata": [{"source": JB, "title": "Heures d'ouverture - Espace pour la vie"}]}])
+verifie("officiel : heures en français", m["content"].endswith(" : " + JB), m["content"])
+BDC = "https://www.banqueducanada.ca/grandes-fonctions/politique-monetaire/taux-directeur/"
+m = sortie("Quel est le taux directeur de la Banque du Canada ?", "Le taux directeur est de 2,75 % [1].", model="ava-famille", output=False,
+           sources=[{"source": {"name": "Taux directeur", "url": BDC}, "document": ["2,75 %"], "metadata": [{"source": BDC}]}])
+verifie("officiel : mode conversation (citations du filtre), sans output", m["content"].endswith(" : " + BDC) and "output" not in m, m["content"])
+m = sortie("⟦Ava : date du jour⟧ nous sommes le 22 décembre\n\nCombien coûte un passeport ?", "163,50 $ [1].")
+verifie("officiel : notes des filtres ignorées", m["content"].endswith(PASS_URL), m["content"])
+r = "Un passeport coûte 163,50 $."
+verifie("officiel : modèle non visé", sortie("Combien coûte un passeport ?", r, model="ava-famille-code")["content"] == r)
+verifie("officiel : valve éteinte", sortie("Combien coûte un passeport ?", r, x=nouveau(site_officiel=False))["content"] == r)
+verifie("officiel : sources illisibles → pas d'erreur", sortie("Combien coûte un passeport ?", r, sources="n'importe quoi")["content"].endswith("site officiel."))
+verifie("officiel : domaines", f.site_officiel("https://www.quebec.ca/x") and f.site_officiel("https://saaq.gouv.qc.ca/")
+        and f.site_officiel("https://ville.quebec.qc.ca/") and f.site_officiel("https://www.usa.gov/") and not f.site_officiel("https://fr.wikipedia.org/")
+        and not f.site_officiel("https://faux-canada.ca.evil.com/") and not f.site_officiel("https://moncanada.ca/"))
+
 print(f"{ok} réussis, {ko} échecs")
 sys.exit(1 if ko else 0)

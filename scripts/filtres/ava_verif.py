@@ -1,7 +1,7 @@
 """
 title: Ava vérifie
-description: Avant de répondre à une question de faits (recette, plat, histoire, sciences, santé, lois, chiffres, lieux, personnes connues, actualité), Ava vérifie d'elle-même : Wikipédia d'abord, puis le moteur de recherche de la maison au besoin. Elle cite ses sources [1], [2]. Jamais pour une conversation personnelle, une détresse, du code ou de la rédaction ; la requête envoyée est neutre, sans nom ni détail personnel.
-version: 1.1.0
+description: Avant de répondre à une question de faits (recette, plat, histoire, sciences, santé, lois, chiffres, lieux, personnes connues, actualité), Ava vérifie d'elle-même : Wikipédia d'abord, puis le moteur de recherche de la maison au besoin. Elle cite ses sources [1], [2]. Jamais pour une conversation personnelle, une détresse, du code ou de la rédaction ; la requête envoyée est neutre, sans nom ni détail personnel. Après une réponse qui donne un prix, des frais, un taux ou des heures d'ouverture, elle rappelle que ça change souvent et donne l'adresse du site officiel trouvé.
+version: 1.2.0
 """
 # Filtre global d'Open WebUI (installé par scripts/owui_verif.py), actif seulement pour les modèles de la valve « modeles ».
 # Pourquoi (2026-12-21) : « Recette de pâté chinois » donnait un plat à la sauce soya. Le modèle ne connaît pas bien les
@@ -283,6 +283,76 @@ ne donne pas un nom ou un fait récent comme une certitude. Dis ce que tu savais
 depuis, puis suggère de vérifier avec le mode Web ou un site officiel."""
 NOTE_ENFANT = "\n- La personne est un enfant : redis tout avec des mots simples, sans reprendre les mots savants des extraits."
 
+# ---------------------------------------------------------------- après la réponse : « ça change souvent »
+# Prix, frais, tarifs, taux et heures d'ouverture changent souvent ; le modèle en connaît d'anciens (banc du 2026-12-22 :
+# passeport à 160 $ au lieu de 163,50 $). Après une réponse qui donne une telle valeur, Ava ajoute une phrase qui invite à
+# vérifier directement sur le site officiel, avec l'adresse exacte d'une page officielle trouvée par la recherche. L'adresse
+# vient TOUJOURS des sources réellement consultées : le modèle ne voit pas les adresses des extraits, il en inventerait une.
+VALEUR = re.compile(r"\b(prix|co[ûu]te|co[ûu]tent|co[ûu]ts?|tarifs?|salaire minimum|amendes?|combien (ça|ca|cela) co[ûu]te|"
+                    r"(les|des|ces|aux) frais|frais (de|d'|du|des|pour|annuels?|mensuels?)|taux (directeur|d'intérêts?|de change|"
+                    r"hypothécaires?|d'imposition|préférentiel)|heures? d'ouverture|horaires? d'ouverture|heures? de fermeture|"
+                    r"à quelle heure (ouvre|ferme)|ouvert (jusqu'à|le dimanche|le samedi|les fins de semaine)|"
+                    r"how much (is|are|does|do|for)|prices?|costs?|fees?|tuition|interest rates?|exchange rates?|minimum wage|"
+                    r"opening hours|hours of operation|what time does .{1,60} (open|close))\b", I)
+# La réponse donne bien une valeur : montant, pourcentage ou heure (sinon, rien à ajouter).
+VALEUR_REPONSE = re.compile(r"\d[\d\s\u00a0\u202f.,]*\s?(\$|%|€|£)|[$€£]\s?\d|\b\d{1,2}\s?h(\s?\d{2})?\b|\b\d{1,2}:\d{2}\b|"
+                            r"\b\d{1,2}\s?(a\.m\.|p\.m\.|am\b|pm\b)", I)
+# Sites officiels : gouvernements, banque centrale, services publics et lieux publics d'ici (pas Wikipédia).
+SITES_OFFICIELS = ("gouv.qc.ca", "quebec.ca", "canada.ca", "gc.ca", "banqueducanada.ca", "bankofcanada.ca", "revenuquebec.ca",
+                   "hydroquebec.com", "montreal.ca", "espacepourlavie.ca", "sepaq.com", "stm.info", "saq.com", "loto-quebec.com",
+                   "canadapost-postescanada.ca", "canadapost.ca", "postescanada.ca", "gouv.fr", "service-public.fr", "gov.uk", "gov")
+NOTE_SITE = {"fr": "**À vérifier :** ça change souvent, alors vaut mieux vérifier directement sur le site officiel",
+             "en": "**Worth checking:** this changes often, so it's best to check the official site directly"}
+_EN = re.compile(r"\b(the|is|are|and|of|to|with|for|you|it|this)\b", I)
+_FR = re.compile(r"\b(le|la|les|est|sont|et|des|du|pour|avec|vous|tu|ce|cette)\b", I)
+
+
+def site_officiel(url):
+    """Vrai pour une adresse d'un site officiel (domaine exact ou sous-domaine d'un domaine de la liste, ou ville.*)."""
+    from urllib.parse import urlparse
+    h = (urlparse(url or "").hostname or "").lower().removeprefix("www.")
+    if not h:
+        return False
+    return h.startswith("ville.") or ".ville." in h or any(h == d or h.endswith("." + d) for d in SITES_OFFICIELS)
+
+
+def _urls_sources(sources):
+    """Adresses des sources d'une réponse, dans l'ordre (recherche web d'Open WebUI ou citations de ce filtre)."""
+    vus = []
+    for s in sources or []:
+        if not isinstance(s, dict):
+            continue
+        metas = s.get("metadata") or []
+        titres = [(m.get("source") or m.get("link") or m.get("url"), m.get("title") or "", m.get("snippet") or "")
+                  for m in metas if isinstance(m, dict)]
+        src = s.get("source") or {}
+        if isinstance(src, dict):
+            titres += [(src.get("url"), src.get("name") or "", "")] + [(u, "", "") for u in (src.get("urls") or [])]
+        for u, t, x in titres:
+            if isinstance(u, str) and u.startswith("http") and u not in [v[0] for v in vus]:
+                vus.append((u, t, x))
+    return vus
+
+
+def note_site_officiel(question, reponse, sources):
+    """Phrase à ajouter après la réponse (ou None) : la question porte sur une valeur qui change souvent, la réponse en
+    donne une, et elle ne renvoie pas déjà à un site officiel. L'adresse : la page officielle la plus pertinente des sources."""
+    q, r = sans_notes(question or "").strip(), (reponse or "").strip()
+    if not q or not r or not VALEUR.search(q) or not VALEUR_REPONSE.search(r):
+        return None
+    if CODE.search(q) or CREATIF.search(q) or DETRESSE.search(q):
+        return None
+    officielles = [(u, t, x) for u, t, x in _urls_sources(sources) if site_officiel(u)]
+    if any(u in r for u, _, _ in officielles) or re.search(r"site officiel[^\n]{0,80}https?://|official (web)?site[^\n]{0,80}https?://", r, I):
+        return None
+    # La page officielle qui partage le plus de mots avec la question ; à égalité, la mieux classée par la recherche.
+    mq = {_plat(m).rstrip("s") for m in _mots(q) if len(m) > 2}
+    score = [len(mq & {_plat(m).rstrip("s") for m in _mots(t + " " + x + " " + u.replace("-", " ").replace("/", " "))})
+             for u, t, x in officielles]
+    url = officielles[score.index(max(score))][0] if officielles else None
+    langue = "en" if len(_EN.findall(r)) > len(_FR.findall(r)) else "fr"
+    return NOTE_SITE[langue] + (f" : {url}" if langue == "fr" and url else f": {url}" if url else ".")
+
 
 class Filter:
     class Valves(BaseModel):
@@ -300,6 +370,8 @@ class Filter:
         mots_prives: str = Field(default="", description="Mots qui empêchent toute vérification (séparés par des virgules)")
         groupe_enfants: str = Field(default="Enfants")
         groupe_ados: str = Field(default="Ados")
+        site_officiel: bool = Field(default=True, description="Après une réponse qui donne un prix, des frais, un taux ou des heures d'ouverture : rappeler que ça change souvent et donner le site officiel trouvé")
+        modeles_site_officiel: str = Field(default="ava-famille,ava:latest,ava-famille-web", description="Modèles concernés par ce rappel (identifiants séparés par des virgules)")
 
     def __init__(self):
         self.valves = self.Valves()
@@ -609,6 +681,36 @@ class Filter:
                 kb |= {str(k.get(c)) for c in ("id", "collection_name") if k.get(c)}
         tous = list(body.get("files") or []) + list((body.get("metadata") or {}).get("files") or []) + list((meta or {}).get("files") or [])
         return [x for x in tous if not (isinstance(x, dict) and (x.get("legacy") or str(x.get("id") or x.get("collection_name") or "") in kb))]
+
+    async def outlet(self, body: dict, __user__: dict = None) -> dict:
+        """Après la réponse : « ça change souvent, vérifie sur le site officiel » (voir note_site_officiel)."""
+        try:
+            v = self.valves
+            if not (v.actif and v.site_officiel) or body.get("model") not in {m.strip() for m in v.modeles_site_officiel.split(",") if m.strip()}:
+                return body
+            msgs = body.get("messages") or []
+            rep = msgs[-1] if msgs and isinstance(msgs[-1], dict) and msgs[-1].get("role") == "assistant" else None
+            if not rep:
+                return body
+            textes = self._textes_user({"messages": msgs[:-1]})
+            if not textes or textes[-1] is None:
+                return body
+            contenu = rep.get("content") or ""
+            note = note_site_officiel(textes[-1], contenu, rep.get("sources"))
+            if not note:
+                return body
+            rep["content"] = contenu.rstrip() + "\n\n" + note
+            # Open WebUI 0.14 affiche aussi « output » : la même phrase va à la fin du dernier texte de la réponse.
+            for item in reversed(rep.get("output") or []):
+                if isinstance(item, dict) and item.get("type") == "message" and isinstance(item.get("content"), list):
+                    part = next((p for p in reversed(item["content"]) if isinstance(p, dict) and isinstance(p.get("text"), str)), None)
+                    if part is not None:
+                        part["text"] = part["text"].rstrip() + "\n\n" + note
+                    break
+            print("[ava_verif] rappel du site officiel ajouté", flush=True)
+        except Exception as e:  # un rappel raté ne doit jamais toucher la réponse
+            print(f"[ava_verif] rappel abandonné : {type(e).__name__}", flush=True)
+        return body
 
     async def inlet(self, body: dict, __user__: dict = None, __event_emitter__=None, __metadata__: dict = None, __model__: dict = None) -> dict:
         try:
