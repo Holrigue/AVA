@@ -415,7 +415,9 @@ for q, r in (("Combien de dents a un requin ?", "Un requin a environ 300 dents."
              ("Combien coûte un passeport ?", "Je n'ai pas trouvé le prix exact."),
              ("Comment garder le pain frais ?", "Garde-le 2 jours dans un sac en papier."),
              ("Qui a gagné le prix Nobel de physique ?", "En 2025, le prix est allé à trois chercheurs."),
-             ("Écris un script Python qui calcule le prix avec taxes", "prix = 10 $ * 1.14975")):
+             ("Écris un script Python qui calcule le prix avec taxes", "prix = 10 $ * 1.14975"),
+             ("Un forfait cellulaire coûte 45 $ par mois, plus 0,10 $ par Go au-delà de 20 Go. Combien je paie pour 25 Go ?", "Tu paies 45,50 $."),
+             ("Si le taux d'intérêt est de 5 %, combien d'intérêts sur 1000 $ ?", "50 $ par année.")):
     verifie(f"officiel : rien pour « {q} »", sortie(q, r)["content"] == r, sortie(q, r)["content"])
 m = sortie("Combien coûte un permis de conduire ?", "Environ 90 $ par année.", sources=[])
 verifie("officiel : aucune source officielle → phrase sans adresse", m["content"].endswith("sur le site officiel.") and "http" not in m["content"], m["content"])

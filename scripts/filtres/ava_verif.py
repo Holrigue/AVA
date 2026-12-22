@@ -1,7 +1,7 @@
 """
 title: Ava vérifie
 description: Avant de répondre à une question de faits (recette, plat, histoire, sciences, santé, lois, chiffres, lieux, personnes connues, actualité), Ava vérifie d'elle-même : Wikipédia d'abord, puis le moteur de recherche de la maison au besoin. Elle cite ses sources [1], [2]. Jamais pour une conversation personnelle, une détresse, du code ou de la rédaction ; la requête envoyée est neutre, sans nom ni détail personnel. Après une réponse qui donne un prix, des frais, un taux ou des heures d'ouverture, elle rappelle que ça change souvent et donne l'adresse du site officiel trouvé.
-version: 1.2.0
+version: 1.2.1
 """
 # Filtre global d'Open WebUI (installé par scripts/owui_verif.py), actif seulement pour les modèles de la valve « modeles ».
 # Pourquoi (2026-12-21) : « Recette de pâté chinois » donnait un plat à la sauce soya. Le modèle ne connaît pas bien les
@@ -341,6 +341,8 @@ def note_site_officiel(question, reponse, sources):
     if not q or not r or not VALEUR.search(q) or not VALEUR_REPONSE.search(r):
         return None
     if CODE.search(q) or CREATIF.search(q) or DETRESSE.search(q):
+        return None
+    if VALEUR_REPONSE.search(q):  # la question donne elle-même les prix : un calcul, pas une valeur du moment (banc : c-forfait)
         return None
     officielles = [(u, t, x) for u, t, x in _urls_sources(sources) if site_officiel(u)]
     if any(u in r for u, _, _ in officielles) or re.search(r"site officiel[^\n]{0,80}https?://|official (web)?site[^\n]{0,80}https?://", r, I):
