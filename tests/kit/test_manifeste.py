@@ -79,6 +79,10 @@ def main():
     sans = [m["id"] for m in I["modeles"] if not m["meta"].get("hidden") and not m["meta"].get("suggestion_prompts")]
     ok("préréglages visibles : suggestions d'accueil d'Ava (pas celles d'Open WebUI)", not sans and I["config"].get("suggestions"), ", ".join(sans))
 
+    coupees = [x["content"] for l in [I["config"].get("suggestions") or [], *[m["meta"].get("suggestion_prompts") or [] for m in I["modeles"]]] for x in l
+               if not re.search(r"[.?!]$", x["content"])]
+    ok("suggestions : phrases complètes (un clic les envoie tout de suite)", not coupees, " | ".join(coupees))
+
     # 3. Jetons
     jetons = set(re.findall(r"\{\{([A-Z_]+)\}\}", texte))
     inconnus = sorted(jetons - machine - OWUI - CALCULES)

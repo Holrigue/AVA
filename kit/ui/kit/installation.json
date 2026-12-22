@@ -67,21 +67,21 @@
        "Explique-moi quelque chose",
        "simplement, avec un exemple"
       ],
-      "content": "Explique-moi simplement, avec un exemple : "
+      "content": "J'aimerais que tu m'expliques quelque chose simplement, avec un exemple. Demande-moi d'abord quel sujet."
      },
      {
       "title": [
        "Un souper avec ce que j'ai",
-       "dis-moi ce qu'il y a dans le frigo"
+       "sans retourner à l'épicerie"
       ],
-      "content": "Propose-moi un souper simple avec ce que j'ai : "
+      "content": "Aide-moi à préparer un souper simple avec ce que j'ai. Demande-moi d'abord ce qu'il y a dans le frigo."
      },
      {
       "title": [
        "Comprendre un devoir",
        "des indices, pas la réponse"
       ],
-      "content": "Aide-moi à comprendre ce devoir, avec des indices, mais sans me donner la réponse : "
+      "content": "Aide-moi à comprendre un devoir avec des indices, sans me donner la réponse. Demande-moi d'abord la consigne."
      },
      {
       "title": [
@@ -122,31 +122,31 @@
     "suggestion_prompts": [
      {
       "title": [
-       "Explique-moi ce code",
+       "Explique-moi du code",
        "ligne par ligne, simplement"
       ],
-      "content": "Explique-moi ce code ligne par ligne, simplement :\n\n"
+      "content": "Je veux comprendre un bout de code. Demande-moi de te le coller, puis explique-le-moi ligne par ligne, simplement."
      },
      {
       "title": [
        "Corrige une erreur",
-       "colle le message d'erreur"
+       "la cause et la solution"
       ],
-      "content": "J'ai cette erreur. Explique-moi la cause et comment la corriger :\n\n"
+      "content": "J'ai une erreur dans mon code. Demande-moi le message d'erreur et le code, puis explique-moi la cause et la correction."
      },
      {
       "title": [
-       "Crée un petit script",
-       "décris ce qu'il doit faire"
+       "Un premier jeu",
+       "à essayer dans le navigateur"
       ],
-      "content": "Crée-moi un petit script qui "
+      "content": "Crée un petit jeu « devine le nombre » dans une seule page HTML, avec des commentaires simples."
      },
      {
       "title": [
        "Démarre un projet",
        "plan, fichiers et premières étapes"
       ],
-      "content": "Aide-moi à démarrer un projet : propose un plan simple, les fichiers à créer et les premières étapes. Mon idée : "
+      "content": "Aide-moi à démarrer un projet de programmation. Pose-moi d'abord deux ou trois questions sur mon idée et mon niveau."
      }
     ],
     "profile_image_url": "/static/branding/ava-avatar-256.png"
@@ -191,24 +191,24 @@
      },
      {
       "title": [
-       "Vrai ou faux ?",
-       "vérifie avec des sources fiables"
+       "Films pour la famille",
+       "les sorties récentes"
       ],
-      "content": "Est-ce que c'est vrai ? Vérifie avec des sources fiables : "
+      "content": "Quels bons films pour toute la famille sont sortis récemment ?"
      },
      {
       "title": [
-       "Compare deux produits",
-       "prix, qualité et avis"
+       "Prochains jours fériés",
+       "au Québec"
       ],
-      "content": "Compare ces deux produits (prix, qualité et avis) : "
+      "content": "Quels sont les prochains jours fériés au Québec ?"
      },
      {
       "title": [
-       "Une idée de sortie",
-       "pour la fin de semaine"
+       "Arnaques du moment",
+       "pour garder l'œil ouvert"
       ],
-      "content": "Quelles activités familiales y a-t-il cette fin de semaine près de "
+      "content": "Quelles sont les arnaques les plus signalées en ce moment au Canada ?"
      }
     ],
     "profile_image_url": "/static/branding/ava-avatar-256.png"
@@ -242,9 +242,9 @@
      {
       "title": [
        "Est-ce une arnaque ?",
-       "colle le message reçu"
+       "vérifions ton message ensemble"
       ],
-      "content": "Est-ce que ce message est une arnaque ? Explique-moi les indices :\n\n"
+      "content": "J'ai reçu un message louche. Demande-moi de te le coller, puis dis-moi si c'est une arnaque et explique-moi les indices."
      },
      {
       "title": [
@@ -420,21 +420,21 @@
      "Explique-moi quelque chose",
      "simplement, avec un exemple"
     ],
-    "content": "Explique-moi simplement, avec un exemple : "
+    "content": "J'aimerais que tu m'expliques quelque chose simplement, avec un exemple. Demande-moi d'abord quel sujet."
    },
    {
     "title": [
      "Un souper avec ce que j'ai",
-     "dis-moi ce qu'il y a dans le frigo"
+     "sans retourner à l'épicerie"
     ],
-    "content": "Propose-moi un souper simple avec ce que j'ai : "
+    "content": "Aide-moi à préparer un souper simple avec ce que j'ai. Demande-moi d'abord ce qu'il y a dans le frigo."
    },
    {
     "title": [
      "Comprendre un devoir",
      "des indices, pas la réponse"
     ],
-    "content": "Aide-moi à comprendre ce devoir, avec des indices, mais sans me donner la réponse : "
+    "content": "Aide-moi à comprendre un devoir avec des indices, sans me donner la réponse. Demande-moi d'abord la consigne."
    },
    {
     "title": [
