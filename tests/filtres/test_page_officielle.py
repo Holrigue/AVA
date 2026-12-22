@@ -290,13 +290,44 @@ def filtre():
 
 def affichage():
     x = f.Filter()
-    for avant, apres in (("Le taux est de **2\u202f,75\u202f%**.", "Le taux est de **2,75\u202f%**."), ("16 ,60 $", "16,60 $"), ("Un, deux , trois", "Un, deux , trois"), ("```\na[1 ,2]\n```", "```\na[1 ,2]\n```")):
+    for avant, apres in (("Le taux est de **2\u202f,75\u202f%**.", "Le taux est de **2,75\u202f%**."), ("16 ,60 $", "16,60 $"), ("Un, deux , trois", "Un, deux , trois"), ("**sable\u2011igloo\u20117\u2011orage**, 1\u2011888\u2011495", "**sable-igloo-7-orage**, 1-888-495"), ("10 \u2013 20 \u2011 non", "10 \u2013 20 \u2011 non"), ("```\na[1 ,2]\n```", "```\na[1 ,2]\n```")):
         b = {"model": "ava-famille-web", "messages": [{"role": "user", "content": "Bonjour"}, {"role": "assistant", "content": avant, "output": [{"type": "message", "content": [{"text": avant}]}]}]}
         r = asyncio.run(x.outlet(b))["messages"][1]
         ok(f"nombre propre : {avant[:24]!r}", r["content"] == apres and r["output"][0]["content"][0]["text"] == apres, r)
 
 
+def mot_de_passe():
+    async def tour(x, b):
+        async def emit(e):
+            pass
+        return await x.inlet(b, {"id": "1", "role": "admin", "name": "Zoé"}, emit, None, None), None
+    for q in ("C'est quoi un bon mot de passe pour mon compte Fortnite ?", "Donne-moi un exemple de mot de passe", "Aide-moi à trouver un mot de passe pour Roblox",
+              "cree moi un mot de passe solide", "Est-ce que chien2026! est un bon mot de passe ?", "What's a good password for my Epic account?", "Comment choisir une phrase de passe ?", "un mdp sécuritaire pour ma banque"):
+        ok(f"mot de passe, reconnu : {q}", f.veut_mot_de_passe(f._norm(q)))
+    for q in ("J'ai oublié mon mot de passe Facebook", "Comment réinitialiser un mot de passe solide ?", "Comment changer mon mot de passe dans Ava ?", "Trouve le mot de passe de mon ami",
+              "Comment deviner son mot de passe ?", "Est-ce une bonne idée de partager mon mot de passe Netflix ?", "Où trouver un mot de passe enregistré ?", "How can I reset my password?", "Un bon film pour ce soir ?", "How to hack a good password"):
+        ok(f"mot de passe, laissé tel quel : {q}", not f.veut_mot_de_passe(f._norm(q)))
+    ok("mots : sans accent ni doublon, au moins 100", all(len(set(m)) == len(m) >= 100 and all(x.isascii() and x.isalpha() and x.islower() for x in m) for m in (f.MOTS_FR, f.MOTS_EN)), (len(f.MOTS_FR), len(f.MOTS_EN), [x for m in (f.MOTS_FR, f.MOTS_EN) for x in m if not x.isascii() or m.count(x) > 1]))
+    a, b, c = f.phrases_de_passe()
+    ok("phrases : 5 mots différents, jamais les mêmes", len(set(a.split("-"))) == 5 and a != b and f.phrases_de_passe()[0] != a, (a, b))
+    ok("variante : une majuscule et un chiffre seul entre des mots", c[0].isupper() and sum(x.isdigit() for x in c) == 1 and not c[-1].isdigit(), c)
+    q = "C'est quoi un bon mot de passe pour mon compte Fortnite ?"
+    for web in (False, True):
+        x = brancher([], {})
+        b, _ = asyncio.run(tour(x, corps(q, "ava-famille-web" if web else "ava-famille", web=web)))
+        n = b["messages"][0]["content"]
+        ok(f"filtre (web={web}) : exemples donnés, aucune requête", "tirer ces phrases de passe" in n and not Web.vues and not b["features"].get("web_search"), (Web.vues, n[-200:]))
+        ok(f"filtre (web={web}) : note complète", "{" not in n.split("tirer ces phrases")[-1], n[-300:])
+    x = brancher([], {})
+    b, _ = asyncio.run(tour(x, corps("What's a good password for my game?", "ava-famille", web=False)))
+    n = b["messages"][0]["content"]
+    ok("question en anglais : mots anglais", any(w in f.MOTS_EN for w in n.split("- ")[1].strip().split("-")) and all(w in f.MOTS_EN for w in n.split("\n- ")[1].strip().split("-")), n[:400])
+    x = brancher([], {})
+    ok("autre modèle : rien ne change", asyncio.run(tour(x, corps(q, "autre-modele", web=False)))[0] == corps(q, "autre-modele", web=False))
+
+
 affichage()
+mot_de_passe()
 lecture()
 choix()
 feries()

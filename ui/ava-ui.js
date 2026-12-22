@@ -825,7 +825,7 @@
   // Dépôt GitHub d'Ava : un adulte peut AUSSI y publier son signalement (sujet public, rempli d'avance, sans conversation
   // ni nom de compte ; il faut un compte GitHub). Jamais proposé aux enfants ni aux ados. Modèle : .github/ISSUE_TEMPLATE/signalement.yml
   const AVA_DEPOT = 'https://github.com/Holrigue/AVA';
-  const AVA_VERSION = '0.1.5';
+  const AVA_VERSION = '0.1.6';
   function reportGithubUrl(kind, text, ctx) {
     const q = new URLSearchParams({ template: 'signalement.yml', title: `[${REPORT_KINDS[kind] || 'Observation'}] ${text.replace(/\s+/g, ' ').slice(0, 70)}`,
       description: text, contexte: `Version d'Ava : ${AVA_VERSION}\nType : ${REPORT_KINDS[kind] || kind}\nPage : ${ctx.page}\nÉcran : ${ctx.screen}, thème ${ctx.theme}\nLangue : ${ctx.lang}` });
@@ -3983,7 +3983,29 @@
   const KID_HIDE = ['Retour haptique', 'Copier le texte en gardant le format', 'Activer la mise en file d\'attente de message', 'Zoom de l\'interface utilisateur', 'Famille de polices'];
   const KID_TABS = ['Clavier', 'Utilisation'];
   const ABOUT_HIDE = /github\.com\/(?!.*LICENSE)|discord|reddit|twitter\.com|\/\/x\.com|careers|sponsor|enterprise|openwebui\.com\/(?!.*licen)/i;
+  // « À propos » (2026-12-22) : Open WebUI écrit « Ava Version: v0.14.0 » (le nom de l'appli devant SON numéro), ce qui faisait
+  // croire à une Ava périmée. On montre la version d'Ava, puis celle d'Open WebUI sous son vrai nom. Seuls les textes changent
+  // (nodeValue), car Svelte garde ses références aux nœuds ; la licence et le droit d'auteur ne sont pas touchés.
+  const texteNoeud = (el, t) => { let vu = false; el.childNodes.forEach((n) => { if (n.nodeType !== 3) return; const v = vu ? '' : t; vu = true; if (n.nodeValue !== v) n.nodeValue = v; }); };
+  function aboutVersions() {
+    const en = /^en/i.test(doc.lang || '');
+    const nouv = [...document.querySelectorAll('[role="dialog"] h2, .modal h2')].find((h) => /^(Quoi de neuf dans|What.s New in)\s+Ava$/i.test(h.textContent.replace(/\s+/g, ' ').trim()));
+    if (nouv) texteNoeud(nouv, en ? 'What’s new in Open WebUI' : 'Quoi de neuf dans Open WebUI');
+    if (!/^\/(admin\/)?settings/.test(location.pathname) && !/[?&]settings=/.test(location.search)) return;
+    const tab = document.getElementById('tab-about'); if (!tab) return;
+    const lab = [...tab.querySelectorAll('div')].find((d) => !d.children.length && /^Ava( \(Open WebUI\))? Version\s*:$/.test(d.textContent.replace(/\s+/g, ' ').trim()));
+    if (lab) {
+      texteNoeud(lab, en ? 'Open WebUI (base software):' : 'Open WebUI (logiciel de base) :');
+      if (!tab.querySelector('.ava-apropos')) {
+        const v = document.createElement('div'); v.className = 'ava-apropos';
+        v.innerHTML = `<div>Ava${en ? ':' : ' :'}</div><div class="ava-apropos-v">v${AVA_VERSION} · ${en ? 'preview version' : 'version préliminaire'}</div>`;
+        lab.parentElement.insertBefore(v, lab);
+      }
+    }
+    tab.querySelectorAll('button').forEach((b) => { if (/^(Découvrez les nouvelles fonctionnalités|See what's new)$/i.test(b.textContent.trim()) && !b.children.length) texteNoeud(b, en ? 'What’s new in Open WebUI' : 'Nouveautés d’Open WebUI (en anglais)'); });
+  }
   function settingsFamily() {
+    aboutVersions();
     if (!location.pathname.startsWith('/settings') || !me) return;
     document.querySelectorAll('a[href]').forEach((a) => { if (ABOUT_HIDE.test(a.getAttribute('href') || '') && !a.closest('#ava-rail, #ava-drawer')) a.classList.add('ava-hide'); });
     if (me.role !== 'admin' && exProfil === null) { const p = exLoadProfil(); if (p && p.then) p.then(() => setTimeout(settingsFamily, 50)); return; }

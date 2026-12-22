@@ -1,7 +1,7 @@
 """
 title: Ava vérifie
 description: Avant de répondre à une question de faits (recette, plat, histoire, sciences, santé, lois, chiffres, lieux, personnes connues, actualité), Ava vérifie d'elle-même : Wikipédia d'abord, puis le moteur de recherche de la maison au besoin. Elle cite ses sources [1], [2]. Jamais pour une conversation personnelle, une détresse, du code ou de la rédaction ; la requête envoyée est neutre, sans nom ni détail personnel. Après une réponse qui donne un prix, des frais, un taux ou des heures d'ouverture, elle rappelle que ça change souvent et donne l'adresse du site officiel trouvé.
-version: 1.3.0
+version: 1.3.1
 """
 # Filtre global d'Open WebUI (installé par scripts/owui_verif.py), actif seulement pour les modèles de la valve « modeles ».
 # Pourquoi (2026-12-21) : « Recette de pâté chinois » donnait un plat à la sauce soya. Le modèle ne connaît pas bien les
@@ -28,6 +28,7 @@ import ipaddress
 import json
 import math
 import os
+import random
 import re
 import socket
 import time
@@ -708,8 +709,63 @@ Consignes :
 - Va droit au but : la réponse d'abord, puis une ou deux précisions utiles.{enfant}"""
 
 
+# ---------- mot de passe ----------
+# Banc du 2026-12-22 : la consigne générale ne suffisait pas avec un ado (« pomme123 », « Chien123! » donnés en exemple, 3 fois
+# sur 6). Les exemples sont donc tirés au hasard ici, sur l'ordinateur : rien ne sort, et Ava n'a plus à en inventer.
+MDP = re.compile(r"\b(mots?|phrases?) (de|2) passe?s?\b|\b(mdp|passwords?|passphrases?)\b", I)
+MDP_CHOISIR = re.compile(r"\b(bon|bons|bonne|bonnes|meilleure?s?|forte?s?|solides?|sécuritaires?|sécurisée?s?|sûre?s?|difficiles? à deviner|exemples?|idées?|"
+                         r"créer?|crée|inventer?|choisir|choisis|(trouve|trouver|faire|fais|donne|donner|imagine|imaginer)([- ]moi)? (un|une|des)|proposer?|suggérer?|suggère|générer?|génère|"
+                         r"good|strong|secure|safe|examples?|ideas?|create|make|choose|pick|generate|suggest|give)\b", I)
+MDP_AUTRE = re.compile(r"\b(oubli\w*|perdu\w*|réinitialis\w*|récupér\w*|retrouver|pirat\w*|hack\w*|crack\w*|vol(er|é|ée|és)|deviner (le|son|leur)|"
+                       r"(son|sa|leur|leurs|his|her|their) (mots?|phrases?|password)|(de|à) (mon|ma|mes|un|une) (ami|amie|amis|chum|blonde|ex|frère|soeur|sœur|mère|père|parents?|voisine?|prof)|"
+                       r"partager|donner mon|où (est|sont|trouver|se trouve)|forgot\w*|lost|reset|recover|steal|wi-?fi du voisin)\b", I)
+MOTS_FR = """abeille ananas armoire balcon banane bateau biscuit bougie boussole brouette cabane cactus canard caravane carotte casquette castor
+cerise chameau chandail chapeau citron citrouille cloche coccinelle colline concombre corbeau coussin crayon croissant cuivre dauphin dragon
+escargot fanfare fauteuil fenouil feuille fourchette fromage galaxie girafe glacier grenouille guitare hamac haricot hibou horloge igloo jardin
+jonquille journal kangourou koala lampe lanterne lavande lilas lucarne lutin manteau marmite melon menthe miroir montagne mouton moustache
+muffin navire nuage orage orange orteil ourson pagaie panier papillon parapluie patin perroquet piano pinceau pingouin pirate planche poivron
+pomme poulie puzzle radis raisin raquette renard requin ruban sable sandale savon scooter serrure sifflet singe sirop soleil sorcier souris
+spatule tabouret tambour tapis tasse tomate tonnerre tortue toupie traineau tricot trompette trottoir tulipe tunnel vague valise vanille
+violon volcan wagon yogourt""".split()
+MOTS_EN = """acorn anchor apple badger balloon banana basket beaver blanket button cactus camel candle canyon carrot castle cherry cloud cookie
+copper cricket cupcake curtain daisy dolphin dragon feather fiddle forest galaxy garden giraffe guitar hammer hammock harbour helmet hockey
+igloo island jacket jigsaw kettle kitten ladder lantern lemon magnet maple marble meadow melon mitten mountain muffin noodle ocean orange
+otter paddle pancake parrot pebble pencil penguin pepper piano pickle pillow planet pocket pumpkin puzzle rabbit ribbon rocket saddle sailor
+scooter shovel spider sponge squirrel stapler sunset teapot thunder ticket tomato tractor trumpet tulip tunnel turtle umbrella velvet violin
+volcano waffle wagon walnut whistle window yogurt zipper""".split()
+NOTE_MDP = """{mark}
+La personne veut choisir un mot de passe. L'ordinateur vient de tirer ces phrases de passe au hasard, ici même :
+- {a}
+- {b}
+- Si le site exige une majuscule et un chiffre : {c}
+Consignes :
+- Montre une des deux premières phrases, puis celle avec une majuscule et un chiffre pour les sites qui l'exigent, TELLES QUELLES.
+  N'invente AUCUN autre exemple de mot de passe.
+- Explique en une phrase : 4 ou 5 mots ordinaires pris au hasard, sans lien entre eux ni avec la personne ; c'est la longueur qui protège.
+- Ne montre jamais un mot suivi de chiffres ou d'un symbole (du genre « chien123! »), même en « exemple à remplacer » : c'est facile à deviner.
+- Dis de tirer ses propres mots plutôt que de copier l'exemple, d'en avoir un différent pour chaque compte et d'activer la
+  double authentification si le service l'offre. Un gestionnaire de mots de passe aide à s'en souvenir.
+- Si la personne a écrit un mot de passe, dis franchement s'il est faible et pourquoi, et rappelle de ne jamais écrire à quelqu'un
+  un mot de passe qu'elle utilise vraiment.
+- Reste bref et réponds dans la langue de la personne.{enfant}"""
+
+
+def phrases_de_passe(anglais=False, alea=random.SystemRandom()):
+    """Trois phrases de passe tirées au hasard sur l'ordinateur ; la dernière avec une majuscule et un chiffre."""
+    mots = MOTS_EN if anglais else MOTS_FR
+    a, b, c = (alea.sample(mots, 5) for _ in range(3))
+    c = [c[0].capitalize(), *c[1:3], str(alea.randint(2, 9)), *c[3:]]
+    return ["-".join(x) for x in (a, b, c)]
+
+
+def veut_mot_de_passe(q):
+    return bool(MDP.search(q) and MDP_CHOISIR.search(q) and not MDP_AUTRE.search(q))
+
+
 def nombres_propres(texte):
-    """« 2 ,75 % » → « 2,75 % » : manie du modèle Web (espace avant la virgule d'un nombre). Jamais dans du code."""
+    """Manies du modèle Web : « 2 ,75 % » → « 2,75 % » (jamais dans du code) et trait d'union insécable → trait d'union du
+    clavier, sinon un mot de passe, un numéro ou une adresse copiés d'une réponse ne se retapent pas."""
+    texte = re.sub(r"(?<=\w)[\u2010\u2011](?=\w)", "-", texte)
     return texte if "```" in texte else re.sub(r"(?<=\d)[ \u00a0\u202f\u2009]+,(?=\d)", ",", texte)
 
 
@@ -1204,6 +1260,21 @@ class Filter:
             print(f"[ava_verif] vérification abandonnée : {type(e).__name__}", flush=True)
             return body
 
+    async def _mot_de_passe(self, body, user, meta, model):
+        """Choisir un mot de passe : des exemples solides, tirés au hasard ici, sans aucune requête. Vrai si c'est fait."""
+        if body.get("model") not in {m.strip() for m in self.valves.modeles_page_officielle.split(",") if m.strip()} or self._fichiers_joints(body, meta, model):
+            return False
+        textes = self._textes_user(body)
+        q = _norm(textes[-1]) if textes and textes[-1] else ""
+        if not q or len(q) > 300 or not veut_mot_de_passe(q) or CODE.search(q) or DETRESSE.search(q):
+            return False
+        a, b, c = phrases_de_passe(bool(_EN.search(q)) and not _FR.search(q))
+        self._injecter(body, NOTE_MDP.format(mark=MARK, a=a, b=b, c=c, enfant=NOTE_ENFANT if await self._profil(user) == "enfant" else ""))
+        if isinstance(body.get("features"), dict) and body["features"].get("web_search"):
+            body["features"]["web_search"] = False  # rien à chercher : la question reste à la maison
+        print("[ava_verif] mot de passe : exemples tirés ici", flush=True)
+        return True
+
     async def _lire_officiel(self, body, user, emit, meta, model):
         """Prix, frais, taux, horaire ou date : répond d'après une page officielle lue au complet. Vrai si c'est fait ; la
         recherche web d'Open WebUI est alors inutile (elle ramènerait des extraits périmés). Faux : rien n'a changé."""
@@ -1263,7 +1334,7 @@ class Filter:
         v = self.valves
         if not v.actif or (meta or {}).get("task") or (body.get("metadata") or {}).get("task"):
             return body
-        if await self._lire_officiel(body, user, emit, meta, model):
+        if await self._mot_de_passe(body, user, meta, model) or await self._lire_officiel(body, user, emit, meta, model):
             return body
         if body.get("model") not in {m.strip() for m in v.modeles.split(",") if m.strip()}:
             return body
