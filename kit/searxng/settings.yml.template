@@ -1,0 +1,53 @@
+# SearXNG d'Ava : relais privé de recherche (aucun compte, aucun témoin, rien de journalisé).
+# Généré par l'installateur depuis ce modèle ; mêmes moteurs et mêmes poids que l'Ava d'origine.
+# La clé secrète est générée sur cet ordinateur et n'est écrite nulle part ailleurs.
+use_default_settings: true
+general:
+  instance_name: "SearXNG local"
+  contact_url: "https://github.com/Holrigue/AVA"
+server:
+  secret_key: "{{SECRET}}"
+  limiter: false
+  image_proxy: true
+search:
+  formats:
+    - html
+    - json
+outgoing:
+  request_timeout: 10.0
+  max_request_timeout: 15.0
+engines:
+  - name: google
+    disabled: false
+  - name: bing
+    disabled: false
+    weight: 0.1
+  - name: duckduckgo
+    disabled: true
+    weight: 1.5
+  - name: duckduckgo images
+    disabled: true
+    weight: 1.5
+  - name: duckduckgo videos
+    disabled: true
+    weight: 1.5
+  - name: duckduckgo news
+    disabled: true
+    weight: 1.5
+  - name: stackoverflow
+    disabled: false
+  - name: github
+    disabled: false
+  - name: brave
+    disabled: true
+    weight: 1.5
+  - name: brave.images
+    weight: 1.5
+  - name: brave.videos
+    weight: 1.5
+  - name: brave.news
+    weight: 1.5
+  - name: startpage
+    disabled: false
+  - name: mojeek
+    disabled: false

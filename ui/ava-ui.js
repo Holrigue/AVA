@@ -711,10 +711,13 @@
   const svg = (n) => `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${I[n]}</svg>`;
 
   const WEB_CHAT_MODELS = ['ava-famille-web']; // modèles du mode Web en conversation (l'onglet Web reste allumé)
+  // « Ava – Code » de la famille : pour tout le monde dans une Ava installée par la trousse, administrateur compris ;
+  let CODE_FAMILLE_SEULE = false;
   // Raccourcis : chaque entrée ouvre une nouvelle conversation avec le bon assistant, ou une page d'Open WebUI
   const ITEMS = [
     { href: '/', icon: 'chat', tip: 'Nouvelle conversation (Ava)', match: (u) => u.pathname === '/' && !u.searchParams.get('model') && !u.searchParams.get('ava') || u.pathname.startsWith('/c/') },
     { href: '/?ava=recherche', icon: 'globe', tip: 'Web', match: (u) => isSearchUrl(u) || WEB_CHAT_MODELS.includes(u.searchParams.get('model') || '') },
+    { href: '/?model=ava-famille-code', icon: 'code', user: CODE_FAMILLE_SEULE, tip: 'Ava – Code', match: (u) => u.searchParams.get('model') === 'ava-famille-code' },
     { href: '/?ava=travail', icon: 'briefcase', work: true, tip: 'Travail', match: isTravailUrl },
     { href: '/?ava=notes', icon: 'note', tip: 'Notes', match: (u) => u.pathname.startsWith('/notes') || isNotesUrl(u) },
   ];
@@ -748,6 +751,7 @@
     const M = [
       ['a.item[href="/"]', 'Nouvelle conversation', 1],
       ['a.item[href="/?ava=recherche"]', 'Web', 2],
+      ['a.item[href="/?model=ava-famille-code"]', 'Code', 3],
       ['a.item[href="/?ava=travail"]', 'Travail', 4],
       ['#ava-recent-btn', 'Récentes', 5], ['#ava-search-btn', 'Recherche', 6], ['a.item[href="/?ava=notes"]', 'Notes', 7],
       ['#ava-tools-btn', 'Autodéfense numérique', 11], ['#ava-family-btn', 'Famille', 15],
@@ -1007,6 +1011,168 @@
       await api('/api/models'); // le serveur relit sa liste de modèles : « Ava – Mes sources » répond tout de suite
       fait();
     } catch (e) {}
+  }
+
+  // ---------- Trousse : le reste d'Ava, installé tout seul par le navigateur de l'administrateur ----------
+  // Règle du projet : une Ava installée par la trousse a les mêmes fonctions que l'installation d'origine. Deux fichiers :
+  // /static/kit/installation.json (généré par scripts/trousse_manifeste.py depuis les sources de l'installation d'origine :
+  // préréglages Ava, Code, Web, Autodéfense et tâches, filtres âge, vérification et vision, relais Recherche, réglages) et
+  // /static/kit/machine.json (écrit par l'installateur : modèles choisis pour cet ordinateur, recherche web acceptée ou non).
+  // Les jetons {{…}} du premier sont remplacés par les valeurs du second. Appliqué une fois par contenu (empreinte) ; absent
+  // (installation d'origine) : rien. Un échec se reprend à la visite suivante. Les permissions que « Ma famille » gère
+  // (web, mémoire, fichiers, documents) ne sont jamais touchées ici ; une fonction désactivée par l'administrateur le reste.
+  // trousse:debut (fonctions pures, essayées par tests/kit/test_manifeste.py)
+  const TR_GERE = { features: ['web_search', 'memories'], chat: ['file_upload'], workspace: ['knowledge'] }; // = PERM_OWUI du gardien
+  const trEmpreinte = (t) => { let h = 2166136261; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h.toString(36); };
+  const trGere = (s, p) => (TR_GERE[s] || []).includes(p);
+  function trRemplir(v, M) { // jeton seul → valeur typée (null : la clé disparaît) ; jeton dans un texte → texte
+    if (typeof v === 'string') {
+      const seul = /^\{\{([A-Z_]+)\}\}$/.exec(v);
+      if (seul && seul[1] in M) return M[seul[1]] === null ? undefined : M[seul[1]];
+      return v.replace(/\{\{([A-Z_]+)\}\}/g, (x, k) => (k in M && M[k] !== null && typeof M[k] !== 'object' ? String(M[k]) : x));
+    }
+    if (Array.isArray(v)) return v.map((x) => trRemplir(x, M)).filter((x) => x !== undefined);
+    if (v && typeof v === 'object') { const o = {}; for (const [k, x] of Object.entries(v)) { const y = trRemplir(x, M); if (y !== undefined) o[k] = y; } return o; }
+    return v;
+  }
+  function trPermissions(p, R) { // même profil que owui_famille.family_permissions, sans les permissions de « Ma famille »
+    p = JSON.parse(JSON.stringify(p || {}));
+    for (const s of R.tout_faux) for (const k of Object.keys(p[s] || {})) if (!trGere(s, k)) p[s][k] = false;
+    p.chat = p.chat || {};
+    for (const k of R.chat_faux) if (!trGere('chat', k)) p.chat[k] = false;
+    for (const k of R.chat_vrai) if (!trGere('chat', k)) p.chat[k] = true;
+    for (const k of Object.keys(p.features || {})) if (!trGere('features', k)) p.features[k] = R.features_seulement.includes(k);
+    return p;
+  }
+  // trousse:fin
+  let trTente = false;
+  async function trousseInstaller() {
+    if (trTente || !me || !majAdmin()) return;
+    trTente = true;
+    const api = (p, o = {}) => nativeFetch(p, { ...o, headers: { Authorization: 'Bearer ' + (get('token') || ''), 'Content-Type': 'application/json', ...(o.headers || {}) } });
+    const post = (p, b) => api(p, { method: 'POST', body: JSON.stringify(b) });
+    const lire = async (p) => { const r = await nativeFetch(p, { cache: 'no-store' }); return r.ok ? r.text() : null; };
+    // listes paginées d'Open WebUI 0.14 (30 par page) : toutes les pages
+    const toutes = async (p) => { const out = []; for (let n = 1; n <= 50; n++) {
+      const r = await api(p + (p.includes('?') ? '&' : '?') + 'page=' + n); if (!r.ok) return null;
+      const j = await r.json(), it = Array.isArray(j) ? j : j.items || []; out.push(...it);
+      if (!it.length || Array.isArray(j) || (j.total != null && out.length >= j.total)) break; } return out; };
+    try {
+      const [ti, tm, ta] = await Promise.all([lire('/static/kit/installation.json'), lire('/static/kit/machine.json'), lire('/static/kit/autodefense.json')]);
+      if (!ti || !tm) return;
+      const emp = trEmpreinte(ti + tm + (ta || '') + AVA_VERSION);
+      if (get('ava-trousse') === emp) return;
+      // un seul onglet à la fois (le téléversement des fiches prend une minute ou deux)
+      const enCours = Number(get('ava-trousse-encours') || 0);
+      if (enCours && Date.now() - enCours < 10 * 60000) return;
+      set('ava-trousse-encours', String(Date.now()));
+      const I = JSON.parse(ti), M = JSON.parse(tm), C = I.config || {};
+      const actif = (x) => !x.si || !!M[x.si];
+      const tous = [{ principal_type: 'user', principal_id: '*', permission: 'read' }];
+      const grants = (a) => (a === 'tous' ? tous : []);
+      let ok = true;
+      const essai = async (nom, f) => { try { if ((await f()) === false) { ok = false; console.warn('[Ava] trousse :', nom); } } catch (e) { ok = false; console.warn('[Ava] trousse :', nom, e); } };
+      const modele = async (m) => { // crée la fiche ; sinon met à jour son contenu (les droits d'accès restent ceux choisis)
+        const { acces, si, ...corps } = m;
+        const r = await api('/api/v1/models/model?id=' + encodeURIComponent(corps.id));
+        if (r.ok) {
+          const cur = await r.json();
+          if (corps.base_model_id === null && cur.id) return true; // fiche de modèle de base déjà là
+          return (await post('/api/v1/models/model/update?id=' + encodeURIComponent(corps.id), { ...corps, is_active: cur.is_active !== false })).ok;
+        }
+        const c = await post('/api/v1/models/create', { ...corps, access_grants: grants(acces), is_active: true });
+        if (!c.ok) return false;
+        return (await post('/api/v1/models/model/access/update', { id: corps.id, access_grants: grants(acces) })).ok;
+      };
+      // 1. Fonctions : code servi par /static/kit/<fichier> ; une version plus récente remplace l'ancienne
+      for (const f of (I.fonctions || []).filter(actif)) await essai(f.id, async () => {
+        const code = await lire('/static/kit/' + f.fichier);
+        if (!code || !/^class (Filter|Pipe)\b/m.test(code)) return false;
+        const desc = ((/^\s*description:\s*(.+)$/m.exec(code) || [])[1] || '').trim();
+        const l = await api('/api/v1/functions/'); if (!l.ok) return false;
+        const existe = (await l.json()).some((x) => x.id === f.id);
+        const valves = trRemplir(f.valves || {}, M);
+        if (existe) {
+          const c = await api(`/api/v1/functions/id/${f.id}`); if (!c.ok) return false;
+          const cur = await c.json();
+          if (fnPlusRecente(fnVersion(code), fnVersion(cur.content))
+              && !(await post(`/api/v1/functions/id/${f.id}/update`, { id: f.id, name: cur.name || f.nom, content: code, meta: cur.meta || { description: desc } })).ok) return false;
+        } else {
+          const c = await post('/api/v1/functions/create', { id: f.id, name: f.nom, content: code, meta: { description: desc } });
+          if (!c.ok) return false;
+          const j = await c.json().catch(() => ({}));
+          if (!j.is_active) await post(`/api/v1/functions/id/${f.id}/toggle`, {});
+          if (f.global && !j.is_global) await post(`/api/v1/functions/id/${f.id}/toggle/global`, {});
+        }
+        const v0 = await api(`/api/v1/functions/id/${f.id}/valves`);
+        const cur = v0.ok ? (await v0.json().catch(() => null)) || {} : {};
+        if (!(await post(`/api/v1/functions/id/${f.id}/valves/update`, { ...cur, ...valves })).ok) return false;
+        if (f.fiche) return modele({ id: f.id, base_model_id: null, name: f.fiche.name, params: {}, meta: f.fiche.meta, acces: f.fiche.acces });
+      });
+      // 2. Base « Autodéfense numérique » : les fiches de la boîte à outils, téléversées une fois par version des fiches
+      M.BASE_AUTODEFENSE = null;
+      const B = C.base_autodefense;
+      if (B && ta) await essai('base autodéfense', async () => {
+        const A = JSON.parse(ta), desc = `${B.description} · fiches v${A.version || 0}`;
+        const bases = await toutes('/api/v1/knowledge/'); if (!bases) return false;
+        let k = bases.find((x) => x.name === B.nom);
+        if (!k) { const c = await post('/api/v1/knowledge/create', { name: B.nom, description: desc, access_grants: grants(B.acces) }); if (!c.ok) return false; k = await c.json(); }
+        const fichiers = await toutes(`/api/v1/knowledge/${k.id}/files`); if (!fichiers) return false;
+        const deja = new Map(fichiers.map((x) => [(x.meta && x.meta.name) || x.filename, x.id]));
+        const neuve = (k.description || '') !== desc && fichiers.length > 0; // fiches d'une version précédente : remplacées
+        for (const fi of A.fiches || []) {
+          if (!fi.fichier || !fi.md) continue;
+          if (deja.has(fi.fichier)) { if (!neuve) continue; await post(`/api/v1/knowledge/${k.id}/file/remove`, { file_id: deja.get(fi.fichier) }); }
+          const fd = new FormData(); fd.append('file', new Blob([fi.md], { type: 'text/markdown' }), fi.fichier);
+          const u = await nativeFetch('/api/v1/files/?process=true&process_in_background=false', { method: 'POST', headers: { Authorization: 'Bearer ' + (get('token') || '') }, body: fd });
+          if (!u.ok) return false;
+          const a = await post(`/api/v1/knowledge/${k.id}/file/add`, { file_id: (await u.json()).id });
+          if (!a.ok && !/duplicate/i.test(await a.text())) return false;
+        }
+        if ((k.description || '') !== desc && !(await post(`/api/v1/knowledge/${k.id}/update`, { name: B.nom, description: desc, access_grants: grants(B.acces) })).ok) return false;
+        M.BASE_AUTODEFENSE = [{ id: k.id, name: B.nom, type: 'collection' }];
+      });
+      // 3. Préréglages et fiches des modèles de base
+      for (const m of (I.modeles || []).filter(actif)) {
+        if (m.id === 'ava-autodefense' && !M.BASE_AUTODEFENSE) { ok = false; continue; } // reprise à la prochaine visite
+        await essai(m.id, () => modele(trRemplir(m, M)));
+      }
+      // 4. Réglages : permissions de la famille, fichiers joints, tâches d'arrière-plan, recherche web, modèle par défaut
+      if (C.permissions_famille) await essai('permissions', async () => {
+        const r = await api('/api/v1/users/default/permissions'); if (!r.ok) return false;
+        return (await post('/api/v1/users/default/permissions', trPermissions(await r.json(), C.permissions_famille))).ok;
+      });
+      if (C.fichiers) await essai('fichiers', async () => (await post('/api/v1/retrieval/config/update', C.fichiers)).ok);
+      await essai('modèle système', async () => {
+        const r = await api('/api/v1/system_model/config'); if (!r.ok) return false;
+        return (await post('/api/v1/system_model/config/update', { ...(await r.json()), ...(C.modele_systeme || {}), ...(M.WEB_ACTIF ? C.modele_systeme_web || {} : {}) })).ok;
+      });
+      await essai('recherche web', async () => {
+        const r = await api('/api/v1/retrieval/config'); if (!r.ok) return false;
+        const web = { ...((await r.json()).web || {}), ...(M.WEB_ACTIF ? trRemplir(C.web || {}, M) : { ENABLE_WEB_SEARCH: false }) };
+        return (await post('/api/v1/retrieval/config/update', { web })).ok;
+      });
+      if (C.modele_par_defaut) await essai('groupe Famille', async () => { // la famille ouvre « Ava » ; l'administrateur garde son Ava
+        const l = await api('/api/v1/groups/'); if (!l.ok) return false;
+        let g = (await l.json()).find((x) => x.name === 'Famille'), neuf = false;
+        if (!g) { const c = await post('/api/v1/groups/create', { name: 'Famille', description: 'Géré par Ava : Ma famille' }); if (!c.ok) return false; g = await c.json(); neuf = true; }
+        const full = await (await api('/api/v1/groups/id/' + g.id)).json();
+        const data = { ...(full.data || {}) }, cfg = { ...(data.config || {}) };
+        if (!neuf && (cfg.default_models || []).length) return true;
+        cfg.default_models = [C.modele_par_defaut]; data.config = cfg;
+        let perms = full.permissions || {};
+        if (neuf) { // un groupe créé par l'API reçoit TOUTES les permissions : profil de la famille, comme le gardien le veut
+          const d = await api('/api/v1/users/default/permissions');
+          perms = trPermissions(d.ok ? await d.json() : {}, C.permissions_famille || { tout_faux: [], chat_faux: [], chat_vrai: [], features_seulement: [] });
+          for (const [s, ks] of Object.entries(TR_GERE)) for (const k of ks) { perms[s] = perms[s] || {}; perms[s][k] = false; }
+        }
+        return (await post(`/api/v1/groups/id/${g.id}/update`, { name: full.name, description: full.description || '', permissions: perms, data })).ok;
+      });
+      await api('/api/models'); // le serveur relit sa liste de modèles
+      if (ok) set('ava-trousse', emp);
+      console.info('[Ava] trousse :', ok ? 'installée' : 'incomplète (reprise à la prochaine visite)');
+    } catch (e) { console.warn('[Ava] trousse', e); }
+    set('ava-trousse-encours', null);
   }
   function buildReport() {
     buildVersion();
@@ -1668,6 +1834,7 @@
   const DR_MODES = [
     { href: '/', icon: 'chat', label: 'Ava', note: 'par défaut', match: (u) => u.pathname === '/' && !u.searchParams.get('model') && !u.searchParams.get('ava') },
     { href: '/?ava=recherche', icon: 'globe', label: 'Web', match: (u) => isSearchUrl(u) },
+    { href: '/?model=ava-famille-code', icon: 'code', label: 'Code', who: CODE_FAMILLE_SEULE ? 'user' : undefined },
     { href: '/?ava=travail', icon: 'briefcase', label: 'Travail', who: 'travail', match: isTravailUrl },
   ];
   const DR_TOOLS = [
@@ -2914,6 +3081,7 @@
   I.lock = '<path d="M12 3 5 6v5c0 4.5 3 8.3 7 9.5 4-1.2 7-5 7-9.5V6z"/><path d="m9 12 2 2 4-4"/>';
   let sr = null;
   const isSearchUrl = (u) => u.pathname === '/' && u.searchParams.get('ava') === 'recherche';
+  let webChatModel = () => 'ava-famille-web'; // mode Web de la famille (trousse : installé avec la recherche web)
   // Filtre de recherche : adultes et ados choisissent (0 aucun, 1 modéré, 2 strict ; modéré par défaut), mémorisé sur cet appareil. Enfants : le relais impose strict.
   const SR_SAFE = [['1', 'modéré'], ['2', 'strict'], ['0', 'désactivé']];
   const srSafe = () => { const v = get('ava-sr-safe'); return v === '0' ? 0 : v === '2' ? 2 : 1; }; // attention : Number(null) vaut 0 (aucun filtre) : on compare le texte
@@ -2956,7 +3124,7 @@
     const d = sr.data;
     if (sr.loading && !d) return '<div class="sr-skel">' + '<div></div>'.repeat(5) + '</div>';
     if (!d) return '';
-    if (d.error) return `<div class="sr-empty">${srEsc(d.error)} Réessaie dans un instant.</div>`;
+    if (d.error) return `<div class="sr-empty">${srEsc(d.error)}${d.off ? '' : ' Réessaie dans un instant.'}</div>`;
     const list = sr.list;
     if (!list.length) return `<div class="sr-empty">Aucun résultat pour « ${srEsc(sr.q)} ». Essaie d'autres mots.</div>`;
     if (sr.cat === 'images') return `<div class="sr-imgs">${list.map((x) => `<a href="${srEsc(x.url)}" target="_blank" rel="noopener noreferrer" title="${srEsc(x.title)}"><img src="${x.thumb}" alt="${srEsc(x.title)}" loading="lazy"><span>${srEsc(x.host)}</span></a>`).join('')}</div>` + srMore();
@@ -3043,7 +3211,14 @@
       if (sr !== mine) return;
       sr.data = d; sr.list = cat === 'news' ? srByDate(d.results || []) : d.results || []; sr.more = sr.list.length >= 8;
       if (cat === 'images') sr.shown = sr.list.length;
-    } catch (e) { if (sr !== mine) return; sr.data = { error: 'La recherche n\'a pas abouti.' }; }
+    } catch (e) {
+      if (sr !== mine) return;
+      // Ava installée sans recherche web (choix fait à l'installation) : le relais n'existe pas ; on le dit simplement
+      const off = modelMap && !modelMap.ava_recherche;
+      sr.data = off ? { off: true, error: 'La recherche web n\'est pas activée sur cette Ava. ' + (me && me.role === 'admin'
+        ? 'Pour l\'activer, relance l\'installateur d\'Ava et accepte la recherche web.' : 'Le parent administrateur peut l\'activer.') }
+        : { error: 'La recherche n\'a pas abouti.' };
+    }
     sr.loading = false; srRender();
     if (sr === mine && (cat === 'general' || cat === 'news') && sr.list.length >= 2) { srContext(); srSummary(); }
   }
@@ -3865,6 +4040,7 @@
     majTick();
     sourcesInstaller();
     gardienInstaller();
+    trousseInstaller();
     partageCheck(); appareilCheck(); parentsAuto();
     if (location.hash === '#famille') { if (!document.getElementById('ava-family')?.classList.contains('show')) openFamily(); } else closeFamily();
     if (!location.hash.startsWith('#outils')) closeTools(); else if (!document.getElementById('ava-tools')?.classList.contains('show')) openTools();

@@ -6,9 +6,13 @@ Mettre Ava à jour : relancer l'installateur d'un kit plus récent. Les comptes 
 Ce qu'il fait, dans l'ordre, en te demandant ton accord :
   1. vérifie l'ordinateur (Windows, mémoire, carte graphique, espace disque) et choisit le modèle d'IA adapté ;
   2. installe Ollama (le moteur des modèles) et Docker Desktop (pour l'interface) s'ils manquent ;
-  3. copie Ava dans %USERPROFILE%\Ava, télécharge le modèle, démarre l'interface ;
-  4. crée l'icône « Ava » sur le Bureau et ouvre Ava dans le navigateur.
-Aucune donnée n'est envoyée nulle part ; Internet sert seulement à télécharger les logiciels et le modèle.
+  3. te demande si Ava peut chercher sur le Web (relais privé SearXNG) et décrire les images jointes (vision locale) ;
+  4. copie Ava dans %USERPROFILE%\Ava, télécharge les modèles, démarre l'interface ;
+  5. crée l'icône « Ava » sur le Bureau et ouvre Ava dans le navigateur.
+À la première visite de l'administrateur, l'interface installe d'elle-même le reste d'Ava (modes Ava, Web, Code et
+Autodéfense, encadrement selon l'âge, vérification des faits, vision, réglages) : les mêmes fonctions que l'Ava d'origine.
+Aucune conversation n'est envoyée nulle part. Internet sert à télécharger les logiciels et les modèles et, si tu l'acceptes,
+aux recherches web (mots-clés seulement, par le relais privé) et aux avis de mise à jour.
 #>
 $ErrorActionPreference = 'Stop'
 $kit = $PSScriptRoot
@@ -62,6 +66,13 @@ elseif ($ramGb -ge 16) { $model = 'qwen3:4b'; $ctx = 8192; $why = 'pas de carte 
 else { $model = 'qwen3:1.7b'; $ctx = 8192; $why = 'ordinateur modeste : petit modèle 1.7B (simple, mais il fonctionne)' }
 Say ''
 Say "  Modèle choisi : $model — $why." 'Green'
+$modelNom = 'Qwen3 ' + $model.Split(':')[1].ToUpper()
+$taches = 'qwen3:1.7b'   # petit modèle des tâches d'arrière-plan (titres, suggestions, requêtes) : l'interface reste rapide
+# Mode Web : le modèle de l'Ava d'origine (gpt-oss 20B) si la carte graphique le permet ; sinon le modèle choisi, sans réflexion
+$webModel = $model; $webCtx = $ctx; $webThink = $false; $webTemp = $null
+$webGros = ($vramGb -ge 16)
+# Les yeux d'Ava (décrire une photo jointe) : modèle de vision local, si l'ordinateur peut le faire tourner
+$vision = if ($vramGb -ge 8 -or $ramGb -ge 16) { 'qwen3-vl:8b-instruct' } else { '' }
 
 # ---------- 2. Ollama ----------
 Step 2 'Ollama (le moteur qui fait tourner l''IA)'
@@ -109,6 +120,25 @@ Say '  Docker : OK' 'Green'
 Step 4 'Préparation d''Ava'
 $prenom = Read-Host '  Quel est ton prénom ? (Ava l''utilisera pour te parler)'
 if (-not $prenom) { $prenom = 'son utilisateur' }
+Say ''
+Say '  Recherche sur le Web (recommandée)' 'Yellow'
+Say '   Ava peut chercher sur le Web : vérifier ses réponses, donner les nouvelles, les prix et les horaires à jour,'
+Say '   et la page « Recherche » (un moteur de recherche privé, avec un filtre selon l''âge).'
+Say '   Les recherches passent par un relais privé installé sur ce PC (SearXNG) : aucun compte, aucun témoin, rien de gardé.'
+Say '   Par contre, les mots cherchés et l''adresse Internet de ta maison iront aux moteurs de recherche (Google, Bing…).'
+Say '   Pour couper ce lien, tu pourras faire passer la recherche par un RPV (VPN) ou par Tor : Boîte à outils, fiches 33, 17 et 15.'
+Say '   Sans recherche web, Ava répond avec son savoir et son savoir local, sans jamais rien envoyer sur Internet.'
+$web = Ask '  Activer la recherche sur le Web ?'
+if ($web -and $webGros) {
+    Say ''
+    Say '  Ta carte graphique peut faire tourner le modèle Web de l''Ava d''origine (gpt-oss 20B) : réponses Web mieux sourcées.'
+    if ($freeGb -ge 45 -and (Ask '  Le télécharger aussi ? (environ 13 Go de plus)')) { $webModel = 'gpt-oss:20b'; $webCtx = 32768; $webThink = $null; $webTemp = 1 }
+}
+if ($vision) {
+    Say ''
+    Say '  Les yeux d''Ava : Ava peut regarder une photo ou une capture d''écran que tu joins (tout reste sur ce PC).'
+    if (-not ($freeGb -ge 38 -and (Ask '  Ajouter le modèle de vision ? (environ 6 Go)'))) { $vision = '' }
+}
 # copie:debut (vérifié par tests/kit/test_installateur.py : chaque fichier que docker-compose.yml monte doit exister)
 New-Item -ItemType Directory -Force $dest | Out-Null
 Copy-Item (Join-Path $kit 'docker-compose.yml') $dest -Force
@@ -118,11 +148,33 @@ if (Test-Path (Join-Path $kit 'ava.ico')) { Copy-Item (Join-Path $kit 'ava.ico')
 $mf = (Get-Content (Join-Path $kit 'Modelfile.ava.template') -Raw -Encoding UTF8).Replace('{{MODEL}}', $model).Replace('{{CTX}}', "$ctx").Replace('{{PRENOM}}', $prenom.Trim())
 [IO.File]::WriteAllText((Join-Path $dest 'Modelfile.ava'), $mf, (New-Object Text.UTF8Encoding $false))
 # copie:fin
+# config:debut (vérifié par tests/kit/test_installateur.py) — choix de cet ordinateur, lus par l'interface et par Docker
+$utf8 = New-Object Text.UTF8Encoding $false
+$machine = [ordered]@{
+    MODELE = $model; MODELE_NOM = $modelNom; TACHES = $taches
+    MODELE_WEB = $webModel; CTX_WEB = $webCtx; THINK_WEB = $webThink; TEMPERATURE_WEB = $webTemp
+    VISION = $vision; VISION_ACTIVE = [bool]$vision
+    WEB_ACTIF = [bool]$web; SEARXNG = $(if ($web) { 'http://searxng:8080/search' } else { '' }); WIKIPEDIA = $(if ($web) { 'fr' } else { '' })
+}
+New-Item -ItemType Directory -Force (Join-Path $dest 'ui\kit') | Out-Null
+[IO.File]::WriteAllText((Join-Path $dest 'ui\kit\machine.json'), ($machine | ConvertTo-Json), $utf8)
+[IO.File]::WriteAllText((Join-Path $dest '.env'), "COMPOSE_PROFILES=$(if ($web) { 'web' } else { '' })`nAVA_WEB=$(if ($web) { 'True' } else { 'False' })`n", $utf8)
+# SearXNG : la clé secrète est générée ici, une fois, et gardée lors des mises à jour (jamais écrite ailleurs)
+$sx = Join-Path $dest 'searxng'; New-Item -ItemType Directory -Force $sx | Out-Null
+$sxf = Join-Path $sx 'settings.yml'; $secret = $null
+if (Test-Path $sxf) { $m = Select-String -Path $sxf -Pattern '^\s*secret_key:\s*"([0-9a-f]{64})"' | Select-Object -First 1; if ($m) { $secret = $m.Matches[0].Groups[1].Value } }
+if (-not $secret) { $b = New-Object byte[] 32; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b); $secret = -join ($b | ForEach-Object { $_.ToString('x2') }) }
+$tpl = [IO.File]::ReadAllText((Join-Path $kit 'searxng\settings.yml.template'), [Text.Encoding]::UTF8)
+[IO.File]::WriteAllText($sxf, $tpl.Replace('{{SECRET}}', $secret), $utf8)
+# config:fin
 Say "  Dossier d'Ava : $dest" 'Green'
 
 Step 5 "Téléchargement du modèle $model (quelques Go, c'est l'étape la plus longue)"
 & $ollama pull $model; if ($LASTEXITCODE) { Stop-Kit 'Le téléchargement du modèle a échoué (connexion Internet ?).' }
 & $ollama pull nomic-embed-text; if ($LASTEXITCODE) { Stop-Kit 'Le téléchargement du modèle de recherche dans les documents a échoué.' }
+& $ollama pull $taches; if ($LASTEXITCODE) { Stop-Kit 'Le téléchargement du petit modèle des tâches a échoué.' }
+if ($vision) { & $ollama pull $vision; if ($LASTEXITCODE) { Stop-Kit 'Le téléchargement du modèle de vision a échoué (relance l''installateur ; tu pourras alors le refuser).' } }
+if ($webModel -ne $model) { & $ollama pull $webModel; if ($LASTEXITCODE) { Stop-Kit 'Le téléchargement du modèle Web a échoué (relance l''installateur ; tu pourras alors le refuser).' } }
 Push-Location $dest; & $ollama create ava -f Modelfile.ava; $rc = $LASTEXITCODE; Pop-Location
 if ($rc) { Stop-Kit 'La création du modèle « ava » a échoué.' }
 Say '  Modèle « ava » : prêt' 'Green'
@@ -130,6 +182,8 @@ Say '  Modèle « ava » : prêt' 'Green'
 Step 6 'Démarrage de l''interface (premier lancement : téléchargement d''environ 4 Go)'
 # --force-recreate : après une mise à jour, l'interface relit les nouveaux fichiers d'Ava (copiés au démarrage).
 # Les comptes et les conversations restent dans le volume « ava-data », qui n'est jamais effacé ici.
+# Sans recherche web : le relais SearXNG d'une installation précédente est arrêté (le fichier .env ne l'active plus)
+if (-not $web) { docker rm -f ava-searxng *> $null }
 Push-Location $dest; docker compose -p ava up -d --force-recreate; $rc = $LASTEXITCODE; Pop-Location
 if ($rc) { Stop-Kit 'Docker n''a pas pu démarrer l''interface.' }
 $t0 = Get-Date; $ok = $false
@@ -149,7 +203,9 @@ Say '  ✔ Ava est installée !' 'Green'
 Say ''
 Say '  Dernière étape, dans le navigateur qui s''ouvre :' 'Yellow'
 Say '   • crée ton compte : le premier compte devient l''administrateur (garde ton mot de passe en lieu sûr) ;'
-Say '   • ensuite, discute avec Ava. Tout reste sur ce PC.'
+Say '   • Ava termine alors son installation toute seule (une ou deux minutes) : modes Ava, Web, Code et Autodéfense,'
+Say '     encadrement selon l''âge, vérification des faits. Garde la page ouverte pendant ce temps ;'
+Say '   • ensuite, discute avec Ava, et ajoute ta famille dans « Ma famille ». Tes conversations restent sur ce PC.'
 Say ''
 Say "  Pour revenir plus tard : l'icône « Ava » sur le Bureau ($url)."
 Say "  Ava démarre avec Docker Desktop ; si la page ne répond pas, ouvre d'abord Docker Desktop."

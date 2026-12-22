@@ -1,6 +1,8 @@
 # Ava — IA privée et locale (installée par le kit Ava). Démarrer : docker compose -p ava up -d
-# Ollama (le moteur des modèles) tourne sous Windows ; ce fichier gère l'interface, Open WebUI.
+# Ollama (le moteur des modèles) tourne sous Windows ; ce fichier gère l'interface (Open WebUI) et, si tu as accepté la
+# recherche web, le relais privé de recherche (SearXNG, profil « web », choisi par l'installateur dans le fichier .env).
 # L'interface n'écoute que sur cet ordinateur (127.0.0.1) : personne d'autre sur le réseau ni sur Internet n'y a accès.
+# SearXNG ne publie aucun port : seule l'interface d'Ava peut l'interroger, par le réseau interne de Docker.
 name: ava
 
 services:
@@ -20,9 +22,12 @@ services:
       - ./ui/ava-ui.css:/app/build/static/ava-ui.css:ro
       - ./ui/ava-ui.js:/app/build/static/ava-ui.js:ro
       - ./ui/fonts:/app/build/static/fonts:ro
-      - ./ui/kit/autodefense.json:/app/build/static/kit/autodefense.json:ro
-      # « Mes sources » (répondre seulement à partir de ses documents) : installé par l'interface, pour l'administrateur
-      - ./ui/kit/ava_sources.py:/app/build/static/kit/ava_sources.py:ro
+      # Ce que l'interface installe toute seule à la première visite de l'administrateur : fiches de la boîte à outils,
+      # fonctions et filtres d'Ava (Mes sources, Ma famille, encadrement selon l'âge, vérification, vision, recherche),
+      # préréglages et réglages (installation.json), choix faits pour cet ordinateur (machine.json)
+      - ./ui/kit:/app/build/static/kit:ro
+      # Savoir local d'Ava (faits stables d'ici, tirés de Wikipédia, CC BY-SA 4.0) : vérification sans réseau
+      - ./ui/kit/ava-savoir-local.json:/app/backend/data/cache/ava-savoir-local.json:ro
       - ./branding:/app/build/static/branding:ro
       - ./branding/owui/favicon.png:/app/build/static/favicon.png:ro
       - ./branding/owui/favicon-96x96.png:/app/build/static/favicon-96x96.png:ro
@@ -44,13 +49,16 @@ services:
       WEBUI_AUTH: "True"
       ENABLE_SIGNUP: "False"
       ENABLE_COMMUNITY_SHARING: "False"
-      ENABLE_WEB_SEARCH: "False"
+      # Recherche web : seulement si tu l'as acceptée à l'installation (fichier .env) ; l'interface règle le reste
+      ENABLE_WEB_SEARCH: "${AVA_WEB:-False}"
+      WEB_SEARCH_ENGINE: searxng
+      SEARXNG_QUERY_URL: "http://searxng:8080/search?q=<query>"
       RAG_EMBEDDING_ENGINE: ollama
       RAG_EMBEDDING_MODEL: nomic-embed-text
       RAG_EMBEDDING_QUERY_PREFIX: "search_query: "
       RAG_EMBEDDING_CONTENT_PREFIX: "search_document: "
       RAG_SYSTEM_CONTEXT: "true"
-      # Vie privée : aucune requête sortante, aucune statistique d'utilisation.
+      # Vie privée : aucune statistique d'utilisation ; rien ne sort, sauf les mots-clés de la recherche web si tu l'as acceptée.
       OFFLINE_MODE: "true"
       ANONYMIZED_TELEMETRY: "False"
       SCARF_NO_ANALYTICS: "true"
@@ -66,5 +74,15 @@ services:
       retries: 3
       start_period: 120s
 
+  searxng:
+    image: searxng/searxng:2026.12.12-24d2ed53d
+    container_name: ava-searxng
+    restart: unless-stopped
+    profiles: ["web"]
+    volumes:
+      - ./searxng:/etc/searxng
+      - ava-searxng-cache:/var/cache/searxng
+
 volumes:
   ava-data:
+  ava-searxng-cache:

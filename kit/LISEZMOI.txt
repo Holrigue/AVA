@@ -7,13 +7,18 @@
 
 Ce qu'il faut : Windows 10 ou 11 (64 bits), 16 Go de mémoire (8 au minimum), 30 Go libres.
 Une carte graphique NVIDIA (8 Go ou plus) rend Ava beaucoup plus rapide, mais n'est pas obligatoire.
-Internet sert seulement pendant l'installation (logiciels et modèle d'IA, 10 à 15 Go), puis, si tu l'acceptes, pour les avis de mise à jour.
+Internet sert pendant l'installation (logiciels et modèles d'IA : 10 à 35 Go selon ton ordinateur et tes choix), puis,
+seulement si tu l'acceptes, pour la recherche web et pour les avis de mise à jour.
 
-Ce qui est installé : Ollama (moteur des modèles), Docker Desktop (interface), et Ava dans %USERPROFILE%\Ava.
+Ce qui est installé : Ollama (moteur des modèles), Docker Desktop (interface), et Ava dans %USERPROFILE%\Ava, avec les
+mêmes fonctions que l'Ava d'origine. À ta première visite comme administrateur, Ava termine son installation toute seule
+(une ou deux minutes, garde la page ouverte) : modes Ava, Web, Code, Autodéfense numérique et Mes sources, encadrement
+selon l'âge, vérification des faits, vision (si tu l'as choisie) et « Ma famille ».
 Aucune conversation ni donnée n'est envoyée à une entreprise. Ava répond seulement sur cet ordinateur (http://127.0.0.1:3000).
-Vie privée : cette Ava ne fait aucune recherche sur le web. Si tu en ajoutes une, les mots cherchés et l'adresse de
-ta maison sortiront vers les moteurs ; pour couper ce lien, fais passer la recherche par un RPV (VPN) ou par Tor.
-Détails : Boîte à outils d'Ava, fiches 33 (recherche web), 17 (RPV) et 15 (Tor).
+Vie privée : la recherche web est un choix fait à l'installation. Elle passe par un relais privé installé sur ce PC
+(SearXNG : aucun compte, aucun témoin, rien de gardé), mais les mots cherchés et l'adresse de ta maison sortent vers
+les moteurs ; pour couper ce lien, fais passer la recherche par un RPV (VPN) ou par Tor. Sans recherche web, rien ne sort.
+Pour changer d'avis : relance « Installer Ava » et réponds autrement. Détails : Boîte à outils, fiches 33, 17 et 15.
 
 Mes sources : à ta première visite comme administrateur, Ava ajoute toute seule le mode « Ava – Mes sources ». Il répond
 seulement à partir des documents que tu lui donnes (PDF, Word, PowerPoint, texte), avec la source de chaque affirmation.

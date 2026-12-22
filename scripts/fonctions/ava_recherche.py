@@ -26,7 +26,7 @@ CATS = {"general", "news", "images", "videos"}
 # Petits mots de question : un dictionnaire qui ne définit que l'un d'eux n'est pas un résultat utile (« comment », « pourquoi »…)
 STOP = {"comment", "pourquoi", "quoi", "quel", "quelle", "quels", "quelles", "combien", "qui", "est", "les", "des", "une", "how", "what", "why",
         "where", "when", "which", "the", "sont", "faire", "peut", "dans", "pour", "avec", "sur"}
-# Moteurs préférés (2026-12-18) : à pertinence égale, leurs résultats passent devant ceux de Google et Bing.
+# Moteurs préférés du projet (2026-12-18) : à pertinence égale, leurs résultats passent devant ceux de Google et Bing.
 PREFERES = ("brave", "duckduckgo")
 # Banc du 2026-12-21. Enfants : les réseaux sociaux et forums (Reddit, Facebook…) ne sont pas faits pour eux, même avec
 # le filtre strict. Enfants et ados : les fiches de commerces que Google glisse dans les « Recherches liées »

@@ -39,6 +39,11 @@ def bloc_copie(ps1):
     return m.group(1) if m else None
 
 
+def bloc_config(ps1):
+    m = re.search(r"# config:debut[^\n]*\n(.*?)\n# config:fin", ps1, re.S)
+    return m.group(1) if m else ""
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--zip", default=str(ROOT / "ui" / "kit" / "ava-kit.zip"))
@@ -61,13 +66,33 @@ def main():
         ok("bloc de copie trouvé dans l'installateur", bool(bloc.strip()))
         dest = tmp / "Ava"
         script = tmp / "copie.ps1"
+        config = bloc_config(ps1)
+        # Choix d'un ordinateur avec recherche web, sans vision ni gros modèle Web
         script.write_text("$ErrorActionPreference = 'Stop'\nfunction Say { }\n"
-                          f"$kit = '{kit}'\n$dest = '{dest}'\n$model = 'qwen3:8b'\n$ctx = 16384\n$prenom = 'Testeur'\n" + bloc + "\n",
+                          f"$kit = '{kit}'\n$dest = '{dest}'\n$model = 'qwen3:8b'\n$ctx = 16384\n$prenom = 'Testeur'\n"
+                          "$modelNom = 'Qwen3 8B'\n$taches = 'qwen3:1.7b'\n$webModel = $model\n$webCtx = $ctx\n$webThink = $false\n"
+                          "$webTemp = $null\n$vision = ''\n$web = $true\n" + bloc + "\n" + config + "\n",
                           encoding="utf-8-sig")
+        secrets = []
         for passage in (1, 2):
             r = subprocess.run(["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(script)],
                                capture_output=True, text=True, encoding="utf-8", errors="replace")
             ok(f"copie, passage {passage} ({'installation' if passage == 1 else 'mise à jour'})", r.returncode == 0, (r.stderr or r.stdout)[-300:])
+            sx = (dest / "searxng" / "settings.yml").read_text(encoding="utf-8") if (dest / "searxng" / "settings.yml").exists() else ""
+            secrets.append((re.search(r'secret_key:\s*"([0-9a-f]{64})"', sx) or [None, None])[1])
+        ok("bloc de configuration (machine.json, .env, SearXNG) trouvé dans l'installateur", bool(config.strip()))
+        import json
+        mj = json.loads((dest / "ui" / "kit" / "machine.json").read_text(encoding="utf-8-sig")) if (dest / "ui" / "kit" / "machine.json").exists() else {}
+        jetons = set(re.findall(r"\{\{([A-Z_]+)\}\}", (kit / "ui" / "kit" / "installation.json").read_text(encoding="utf-8")))
+        manquants_j = sorted(jetons - set(mj) - {"CURRENT_DATE", "CURRENT_TIME", "CURRENT_WEEKDAY", "BASE_AUTODEFENSE"})
+        ok("machine.json donne une valeur à chaque jeton de installation.json", mj and not manquants_j, ", ".join(manquants_j) or "machine.json absent")
+        ok("machine.json : recherche web acceptée, sans vision, modèle Web = modèle choisi",
+           mj.get("WEB_ACTIF") is True and mj.get("SEARXNG") == "http://searxng:8080/search" and mj.get("VISION_ACTIVE") is False
+           and mj.get("MODELE_WEB") == "qwen3:8b" and mj.get("THINK_WEB") is False and mj.get("TEMPERATURE_WEB") is None, str(mj)[:300])
+        env = (dest / ".env").read_text(encoding="utf-8") if (dest / ".env").exists() else ""
+        ok(".env active le profil « web » de docker-compose", "COMPOSE_PROFILES=web" in env and "AVA_WEB=True" in env, env)
+        ok("SearXNG : clé secrète générée sur place (64 caractères), gardée à la mise à jour", secrets[0] and secrets[0] == secrets[1], str(secrets))
+        ok("SearXNG : aucun jeton {{…}} restant dans settings.yml", "{{" not in sx)
 
         compose = (dest / "docker-compose.yml").read_text(encoding="utf-8")
         montages = [(m["src"], m["dst"]) for m in MONTAGE.finditer(compose)]

@@ -102,9 +102,9 @@ Pour mettre à jour, téléchargez le nouveau `ava-kit.zip` et refaites les éta
 <details>
 <summary>Bon à savoir</summary>
 
-- Internet ne sert que pendant l'installation (et, si vous l'acceptez, pour vérifier une fois par jour s'il existe une nouvelle version). Ensuite, Ava fonctionne seulement sur votre ordinateur.
+- Internet sert pendant l'installation (logiciels et modèles d'IA). Ensuite, seulement si vous l'acceptez : pour la recherche web (les mots-clés passent par un relais privé installé sur votre ordinateur, sans compte ni témoin) et pour vérifier une fois par jour s'il existe une nouvelle version. Vos conversations restent sur votre ordinateur.
 - Si Ava ne s'ouvre pas, ouvrez d'abord **Docker Desktop**, attendez qu'il soit prêt, puis double-cliquez sur l'icône **Ava**.
-- Le kit installe le cœur d'Ava. La recherche web, l'encadrement selon l'âge et les comptes de la famille demandent encore une configuration manuelle ; leur installation automatique est prévue.
+- Le kit installe Ava au complet, avec les mêmes fonctions que l'Ava d'origine. À votre première visite comme administrateur, Ava termine son installation d'elle-même (une ou deux minutes) : modes Ava, Web, Code, Autodéfense numérique et Mes sources, encadrement selon l'âge, vérification des faits, vision et « Ma famille ». Gardez la page ouverte pendant ce temps.
 - Pour désinstaller, suivez le fichier `LISEZMOI.txt` du dossier `ava-kit`.
 
 </details>
@@ -270,7 +270,6 @@ L'ordre peut changer d'ici la version 1.0.
 - **Un mentor et une mascotte** pour les enfants et les ados.
 - **Fonctions vocales, voix et transcriptions vocales.**
 - **Notes, prochaine version** : documents et carnets, images et vidéos.
-- **Installation complète en un clic** : recherche web, encadrement selon l'âge et comptes de la famille inclus dans le kit.
 - **Application Android** et accès depuis les appareils de la maison.
 - **Espace de fichiers familial**, gardé à la maison.
 - **Version Linux.**
