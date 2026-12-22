@@ -1142,7 +1142,12 @@
         const r = await api('/api/v1/users/default/permissions'); if (!r.ok) return false;
         return (await post('/api/v1/users/default/permissions', trPermissions(await r.json(), C.permissions_famille))).ok;
       });
-      if (C.fichiers) await essai('fichiers', async () => (await post('/api/v1/retrieval/config/update', C.fichiers)).ok);
+      if (C.dictee && M.DICTEE) await essai('dictée', async () => {
+        const r = await api('/api/v1/audio/config'); if (!r.ok) return false;
+        const a = await r.json();
+        return (await post('/api/v1/audio/config/update', { tts: a.tts, stt: { ...a.stt, ...trRemplir(C.dictee, M) } })).ok;
+      });
+      if (C.fichiers || C.sources) await essai('fichiers', async () => (await post('/api/v1/retrieval/config/update', { ...(C.fichiers || {}), ...(C.sources || {}) })).ok);
       await essai('modèle système', async () => {
         const r = await api('/api/v1/system_model/config'); if (!r.ok) return false;
         return (await post('/api/v1/system_model/config/update', { ...(await r.json()), ...(C.modele_systeme || {}), ...(M.WEB_ACTIF ? C.modele_systeme_web || {} : {}) })).ok;

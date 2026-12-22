@@ -71,7 +71,7 @@ def main():
         script.write_text("$ErrorActionPreference = 'Stop'\nfunction Say { }\n"
                           f"$kit = '{kit}'\n$dest = '{dest}'\n$model = 'qwen3:8b'\n$ctx = 16384\n$prenom = 'Testeur'\n"
                           "$modelNom = 'Qwen3 8B'\n$taches = 'qwen3:1.7b'\n$webModel = $model\n$webCtx = $ctx\n$webThink = $false\n"
-                          "$webTemp = $null\n$vision = ''\n$web = $true\n" + bloc + "\n" + config + "\n",
+                          "$webTemp = $null\n$vision = ''\n$dictee = 'large-v3-turbo'\n$web = $true\n" + bloc + "\n" + config + "\n",
                           encoding="utf-8-sig")
         secrets = []
         for passage in (1, 2):
@@ -84,7 +84,7 @@ def main():
         import json
         mj = json.loads((dest / "ui" / "kit" / "machine.json").read_text(encoding="utf-8-sig")) if (dest / "ui" / "kit" / "machine.json").exists() else {}
         jetons = set(re.findall(r"\{\{([A-Z_]+)\}\}", (kit / "ui" / "kit" / "installation.json").read_text(encoding="utf-8")))
-        manquants_j = sorted(jetons - set(mj) - {"CURRENT_DATE", "CURRENT_TIME", "CURRENT_WEEKDAY", "BASE_AUTODEFENSE"})
+        manquants_j = sorted(jetons - set(mj) - {"CURRENT_DATE", "CURRENT_TIME", "CURRENT_WEEKDAY", "CONTEXT", "BASE_AUTODEFENSE"})
         ok("machine.json donne une valeur à chaque jeton de installation.json", mj and not manquants_j, ", ".join(manquants_j) or "machine.json absent")
         ok("machine.json : recherche web acceptée, sans vision, modèle Web = modèle choisi",
            mj.get("WEB_ACTIF") is True and mj.get("SEARXNG") == "http://searxng:8080/search" and mj.get("VISION_ACTIVE") is False

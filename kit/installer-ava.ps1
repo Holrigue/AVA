@@ -73,6 +73,9 @@ $webModel = $model; $webCtx = $ctx; $webThink = $false; $webTemp = $null
 $webGros = ($vramGb -ge 16)
 # Les yeux d'Ava (décrire une photo jointe) : modèle de vision local, si l'ordinateur peut le faire tourner
 $vision = if ($vramGb -ge 8 -or $ramGb -ge 16) { 'qwen3-vl:8b-instruct' } else { '' }
+# Dictée vocale : le modèle Whisper de l'Ava d'origine (large-v3-turbo, 1,6 Go, bien meilleur en français québécois)
+# si la mémoire le permet ; sinon le petit modèle de base, déjà inclus dans l'interface
+$dictee = if ($ramGb -ge 16) { 'large-v3-turbo' } else { '' }
 
 # ---------- 2. Ollama ----------
 Step 2 'Ollama (le moteur qui fait tourner l''IA)'
@@ -153,7 +156,7 @@ $utf8 = New-Object Text.UTF8Encoding $false
 $machine = [ordered]@{
     MODELE = $model; MODELE_NOM = $modelNom; TACHES = $taches
     MODELE_WEB = $webModel; CTX_WEB = $webCtx; THINK_WEB = $webThink; TEMPERATURE_WEB = $webTemp
-    VISION = $vision; VISION_ACTIVE = [bool]$vision
+    VISION = $vision; VISION_ACTIVE = [bool]$vision; DICTEE = $dictee
     WEB_ACTIF = [bool]$web; SEARXNG = $(if ($web) { 'http://searxng:8080/search' } else { '' }); WIKIPEDIA = $(if ($web) { 'fr' } else { '' })
 }
 New-Item -ItemType Directory -Force (Join-Path $dest 'ui\kit') | Out-Null
@@ -191,6 +194,17 @@ while (-not $ok -and ((Get-Date) - $t0).TotalMinutes -lt 10) {
     try { $ok = (Invoke-WebRequest "$url/health" -UseBasicParsing -TimeoutSec 5).StatusCode -eq 200 } catch { Start-Sleep 5 }
 }
 if (-not $ok) { Stop-Kit "L'interface ne répond pas encore. Attends quelques minutes puis ouvre $url" }
+# Dictée vocale : l'interface est hors ligne (OFFLINE_MODE) ; le modèle Whisper est téléchargé ici, une fois, dans ses données
+if ($dictee) {
+    Say "  Téléchargement du modèle de dictée vocale ($dictee, 1,6 Go)…"
+    Push-Location $dest
+    docker compose -p ava exec -T -e HF_HUB_OFFLINE=0 open-webui python -c "from faster_whisper.utils import download_model; download_model('$dictee', cache_dir='/app/backend/data/cache/whisper/models')" *> $null
+    $rc = $LASTEXITCODE; Pop-Location
+    if ($rc) {
+        Say '  Le modèle de dictée n''a pas pu être téléchargé : Ava gardera le petit modèle de base (relance l''installateur pour réessayer).' 'DarkYellow'
+        $machine.DICTEE = ''; [IO.File]::WriteAllText((Join-Path $dest 'ui\kit\machine.json'), ($machine | ConvertTo-Json), $utf8)
+    } else { Say '  Dictée vocale : prête' 'Green' }
+}
 
 # Icône sur le Bureau
 $lnk = Join-Path ([Environment]::GetFolderPath('Desktop')) 'Ava.url'

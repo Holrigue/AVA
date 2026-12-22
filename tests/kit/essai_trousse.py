@@ -181,6 +181,11 @@ def main():
            and w.get("WEB_SEARCH_RESULT_COUNT") == 8 and w.get("BYPASS_WEB_SEARCH_EMBEDDING_AND_RETRIEVAL") is True, w)
     else:
         ok("recherche web : désactivée (refusée à l'installation)", w.get("ENABLE_WEB_SEARCH") is False, w.get("ENABLE_WEB_SEARCH"))
+    if M.get("DICTEE"):
+        stt = (api.get("/api/v1/audio/config") or {}).get("stt") or {}
+        ok(f"dictée vocale : modèle {M['DICTEE']}", stt.get("WHISPER_MODEL") == M["DICTEE"], stt.get("WHISPER_MODEL"))
+    rc = api.get("/api/v1/retrieval/config") or {}
+    ok("sources : gabarit français d'Ava", (rc.get("RAG_TEMPLATE") or "").strip() == I["config"]["sources"]["RAG_TEMPLATE"], (rc.get("RAG_TEMPLATE") or "")[:80])
     perms = api.get("/api/v1/users/default/permissions") or {}
     ok("permissions par défaut : profil de la famille", (perms.get("chat") or {}).get("controls") is False
        and not any((perms.get("workspace") or {}).get(k) for k in ("models", "prompts", "tools")) and (perms.get("features") or {}).get("notes") is True, perms)

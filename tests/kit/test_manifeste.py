@@ -22,7 +22,7 @@ ROOT = Path(__file__).resolve().parents[2]
 MANIFESTE = ROOT / "kit" / "ui" / "kit" / "installation.json"
 INSTALLATEUR = ROOT / "kit" / "installer-ava.ps1"
 UI = next(p for p in (ROOT / "ui").glob("*-ui.js"))
-OWUI = {"CURRENT_DATE", "CURRENT_TIME", "CURRENT_WEEKDAY"}  # jetons d'Open WebUI, laissés tels quels
+OWUI = {"CURRENT_DATE", "CURRENT_TIME", "CURRENT_WEEKDAY", "CONTEXT"}  # jetons d'Open WebUI, laissés tels quels
 CALCULES = {"BASE_AUTODEFENSE"}  # rempli par l'interface (base de fiches créée sur place)
 resultats = []
 
