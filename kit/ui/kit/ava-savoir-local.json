@@ -1,5 +1,5 @@
 {
- "version": "2026-12-21",
+ "version": "2026-12-22",
  "licence": "Textes de Wikipédia : CC BY-SA 4.0 (lien dans chaque fiche)",
  "fiches": [
   {
@@ -11,12 +11,12 @@
    "text": "Le pâté chinois est un mets québécois composé de la superposition, dans cet ordre, d'une couche de bœuf haché, de maïs et de pomme de terre en purée cuits au four. Il est fréquemment servi saupoudré de paprika et accompagné de condiments simples comme des marinades ou du ketchup.\nD'origine canadienne-française, probablement montréalaise, le pâté chinois a informellement été consacré « plat national du Québec », au terme d'une consultation populaire menée par Le Devoir."
   },
   {
-   "title": "Tourtière",
+   "title": "Tourtière du Lac-Saint-Jean",
    "alias": [],
    "theme": "plats",
-   "url": "https://fr.wikipedia.org/wiki/Tourti%C3%A8re",
+   "url": "https://fr.wikipedia.org/wiki/Tourti%C3%A8re_du_Lac-Saint-Jean",
    "host": "fr.wikipedia.org",
-   "text": "De manière générale, la tourtière est un ustensile de cuisine, un moule qui sert à faire cuire des tourtes ou des tartes. En France : « moule rond dans lequel on fait cuire tourtes et tartes. »\nLa tourtière peut aussi désigner :\n\nTourtière, un plat traditionnel québécois de Noël et du jour de l'An à base de viande recouverte de pâte. Ce terme peut désigner un constitué exclusivement de viande hachée et de pomme de terre ou encore la tourtière du Lac-Saint-Jean de même qu'il peut aussi référer au cipaille de la Gaspésie. À l'époque de la Nouvelle-France, on employait l'expression « pièce tourtière » plutôt que « tourte », et il s'agissait alors d'un pâté de lard salé. Petit à petit, on en a changé les ingrédients pour l'apprêter avec de la volaille, du gibier et du bœuf ;\nTourtière, un gâteau aux pommes ou aux pruneaux, proche du pastis gascon, en Gascogne ;\nTourtière, ou pâté de viande, une préparation équivalente au pâté de pommes de terre, mais incluant de la viande, traditionnellement de porc, quoique des préparations plus modernes au canard et au foie gras existent sur Arnac-Pompadour, en Limousin."
+   "text": "La tourtière du Lac-Saint-Jean, ou simplement tourtière, est un mets folklorique canadien et québécois de la famille des tourtes à la viande. Dans le langage commun, surtout à l'extérieur du Saguenay–Lac-Saint-Jean, les termes « tourtière » et « pâté à la viande » sont parfois utilisés en tant que synonymes, car ils sont tous deux des cuissons à base de viande (ex. : bœuf, veau et/ou porc) recouverte de pâte. Toutefois, la tourtière dite du Lac-Saint-Jean  se diffère au moins par sa pâte plus épaisse, la présence de cubes de pomme de terre et de viandes et de bouillon, de même qu'elle prend généralement place dans un contenant bien plus large et profond. Dans ce cas, elle est donc préparée de manière à donner au minimum une dizaine de portions, ce qui la rend propice aux fêtes telles que celles de la fin décembre.\nCette tourtière se distingue également du cipaille de la Gaspésie par le fait que ce dernier possède plusieurs couches de pâte à l'intérieur du plat."
   },
   {
    "title": "Poutine (plat)",
@@ -29,14 +29,15 @@
    "text": "La poutine est un plat de la cuisine québécoise composé, dans sa recette classique, de trois éléments : des frites, du fromage en grains et de la sauce brune. Selon différents dictionnaires, la première attestation de ce mot daterait de 1978, mais la recette moderne pourrait remonter à la fin des années 1950.\nMets longtemps ridiculisé et utilisé pour représenter de manière caricaturale, voire péjorative, la société québécoise, la poutine est en vogue dans les années 2020, et même célébrée, à l'extérieur des frontières du Québec. Depuis 2008, un festival de la poutine est organisé à Drummondville et, plus récemment, à plusieurs autres endroits dont Montréal et à Québec ainsi qu'en dehors de sa culture d'ancrage, comme à Chicago, au New Hampshire, à Toronto et à Ottawa. La poutine est offerte sous différentes formes, intégrant divers condiments, et fait avec des ingrédients autres que ceux utilisés dans la recette classique. Dans « Poutine Dynamics » publié par la revue CuiZine, Nicolas Fabien-Ouellet indique que, avec sa profusion de variations, la poutine constitue une catégorie culinaire à part entière, au même titre que les soupes, les boulettes, les sandwichs, etc.."
   },
   {
-   "title": "Pudding chômeur",
+   "title": "Pouding chômeur (dessert)",
    "alias": [
-    "Pouding chômeur"
+    "Pouding chômeur",
+    "pudding chômeur"
    ],
    "theme": "plats",
-   "url": "https://fr.wikipedia.org/wiki/Pudding_ch%C3%B4meur",
+   "url": "https://fr.wikipedia.org/wiki/Pouding_ch%C3%B4meur_(dessert)",
    "host": "fr.wikipedia.org",
-   "text": "Le pouding chômeur est un dessert québécois.\nPudding chômeur est un film de Gilles Carle, datant de 1996."
+   "text": "Le pouding chômeur est un dessert traditionnel québécois et acadien datant de la crise économique de 1929. Il est encore très populaire aujourd'hui et est servi autant à la maison que dans des restaurants et les cabanes à sucre.\nIl s'agit d'un gâteau blanc fait avec de la farine, du beurre, des œufs et du lait, ou de la crème imprégné d'un sirop fait de cassonade et d'eau. Lors de la confection, le sirop est versé sur le mélange à gâteau, mais à la cuisson, celui-ci se retrouve en dessous et est plus consistant. Le pouding chômeur peut se manger chaud ou à température ambiante et est souvent accompagné de crème glacée ou d'une sauce de crème et de sirop d'érable et peut également être saupoudré de sucre en poudre."
   },
   {
    "title": "Cretons",
@@ -44,11 +45,13 @@
    "theme": "plats",
    "url": "https://fr.wikipedia.org/wiki/Cretons",
    "host": "fr.wikipedia.org",
-   "text": "Les cretons sont une charcuterie québécoise à base de porc haché. Des oignons, et différentes épices telles que de la cannelle, des clous de girofle, du persil séché et de la sarriette sont des assaisonnements souvent utilisés dans leur confection."
+   "text": "Les cretons sont une charcuterie québécoise à base de porc haché. Des oignons, et différentes épices telles que de la cannelle, des clous de girofle, du persil séché et de la sarriette sont des assaisonnements souvent utilisés dans leur confection.\nLes cretons proviennent de diverses traditions de préparation charcutière de l'Ouest de la France (dont les plus connues aujourd'hui sont les rillettes du Mans ou de Connerré). La recette et le principe est quasiment identique au pâté marmite poitevin moderne. Le vocable « cretons » est cependant probablement d'origine normande. Ainsi Jean Fleury relève-t-il le vocable cretouns avec comme définition : résidus de graisse, rapetissés, plissés, ratatinés, crétis par le feu."
   },
   {
    "title": "Fèves au lard",
-   "alias": [],
+   "alias": [
+    "bines"
+   ],
    "theme": "plats",
    "url": "https://fr.wikipedia.org/wiki/F%C3%A8ves_au_lard",
    "host": "fr.wikipedia.org",
@@ -84,25 +87,29 @@
    "theme": "plats",
    "url": "https://fr.wikipedia.org/wiki/Tarte_au_sucre",
    "host": "fr.wikipedia.org",
-   "text": "La tarte au sucre est une pâtisserie sucrée typique du Nord de la France et de la Belgique, ainsi que du Québec."
+   "text": "La tarte au sucre est une pâtisserie sucrée typique du Nord de la France et de la Belgique, ainsi que du Québec.\nDans le Nord de la France et en Belgique, il s'agit d'une tarte pouvant prendre différentes formes, généralement en pâte levée garnie de sucre de betterave ou de cassonade, nom local de la vergeoise, ainsi que de beurre ou de crème et parfois d'œufs. Au Québec, il s'agit d'une tarte de pâte brisée dont la garniture est faite de beurre ou de crème fraîche et de sucre, ce dernier étant parfois remplacé ou accompagné par du sirop d'érable. Le sucre utilisé peut être blanc ou brun, de canne ou de betterave, le sucre brun de betterave nommé cassonade, qu'en France on nomme vergeoise, étant le plus souvent choisi. Lors de la préparation, ces ingrédients se combinent en un mélange homogène qui ressemble à du caramel."
   },
   {
    "title": "Grand-père au sirop d'érable",
    "alias": [
-    "Grands-pères au sirop d'érable"
+    "Grands-pères au sirop d'érable",
+    "grands-pères",
+    "grands-pères dans le sirop"
    ],
    "theme": "plats",
    "url": "https://fr.wikipedia.org/wiki/Grand-p%C3%A8re_au_sirop_d%27%C3%A9rable",
    "host": "fr.wikipedia.org",
-   "text": "Les grands-pères au sirop d'érable, grands-pères dans le sirop ou simplement grands-pères sont des pâtisseries traditionnelles québécoises et acadiennes. On peut retrouver également le terme pépères dans le parler populaire de certaines régions du Québec, dont la Beauce. Cette pâtisserie est notamment servie lors du temps des sucres dans les cabanes à sucre."
+   "text": "Les grands-pères au sirop d'érable, grands-pères dans le sirop ou simplement grands-pères sont des pâtisseries traditionnelles québécoises et acadiennes. On peut retrouver également le terme pépères dans le parler populaire de certaines régions du Québec, dont la Beauce. Cette pâtisserie est notamment servie lors du temps des sucres dans les cabanes à sucre.\nLes grands-pères sont des pâtisseries pochées, plus ou moins en forme de boule, composées d'une pâte faite de farine, de poudre à pâte (levure chimique), de beurre, de lait et de sucre. Les grands-pères doivent être mis dans du sirop d'érable en ébullition, pour qu'ils en soient imprégnés. Ils sont servis avec le sirop de la cuisson et souvent avec de la crème glacée. Le sirop est composé de sirop d'érable et d'eau, mais la cassonade peut remplacer le sirop, auquel de la vanille peut parfois être ajoutée. Cette pâtisserie est souvent décrite comme étant des « crêpes en boules », puisqu'il y a plusieurs similarités entre les recettes ou parce qu'il y a une variante utilisant la pâte à crêpe."
   },
   {
    "title": "Tire d'érable",
-   "alias": [],
+   "alias": [
+    "tire sur la neige"
+   ],
    "theme": "plats",
    "url": "https://fr.wikipedia.org/wiki/Tire_d%27%C3%A9rable",
    "host": "fr.wikipedia.org",
-   "text": "La tire d'érable (ou tire sur la neige) est une préparation culinaire de l’Est du Canada."
+   "text": "La tire d'érable (ou tire sur la neige) est une préparation culinaire de l’Est du Canada.\nLa tire d'érable consiste à faire chauffer du sirop d'érable pour le transformer en tire et à verser cette dernière sur de la neige pour en tirer des bonbons mous. Une méthode souvent utilisée pour déterminer si la préparation est prête consiste à tester la tire en la déposant sur de la neige compactée ; lorsqu'elle demeure en surface, la tire est prête à être servie. La préparation est collante et est souvent consommée à l'aide d'un bâtonnet ou d'une cuillère."
   },
   {
    "title": "Sirop d'érable",
@@ -134,7 +141,7 @@
    "theme": "plats",
    "url": "https://fr.wikipedia.org/wiki/Gu%C3%A9dille",
    "host": "fr.wikipedia.org",
-   "text": "La guédille au homard (switché dans la Beauce, lobster roll en anglais) est un casse-croûte nord-américain à base de homard et de pain à hot-dog."
+   "text": "La guédille au homard (lobster roll en anglais) est un casse-croûte nord-américain à base de homard et de pain à hot-dog.\nLa guédille se compose d’un pain à hot-dog (généralement non grillé), rempli d’une salade liée par de la sauce mayonnaise. La salade peut être aux œufs, au poulet, au chou, etc. Les salades de homard, de crabe ou de crevettes font partie des menus des casse-croûtes de la Gaspésie et de la Côte-Nord."
   },
   {
    "title": "Cipaille",
@@ -142,7 +149,7 @@
    "theme": "plats",
    "url": "https://fr.wikipedia.org/wiki/Cipaille",
    "host": "fr.wikipedia.org",
-   "text": "Le cipaille est un plat de la cuisine québécoise d'origine anglaise d'Angleterre, soit sea pie, un gros pâté de viande en croûte fait pour les navires transatlantiques. Le mot est parfois orthographié sipaille, aussi appelé cipâte ou six-pâtes. L'usage de l'orthographe « sea-pie » est un anglicisme."
+   "text": "Le cipaille est un plat de la cuisine québécoise d'origine anglaise d'Angleterre, soit sea pie, un gros pâté de viande en croûte fait pour les navires transatlantiques. Le mot est parfois orthographié sipaille, aussi appelé cipâte ou six-pâtes. L'usage de l'orthographe « sea-pie » est un anglicisme.\nCuisine roborative paysanne de la région du Bas-Saint-Laurent (cipâte) et de la Gaspésie. Le nom « cipaille » semble être une déformation de « six-pâtes », ou peut-être selon Jehane Benoît de sea-pie. Plusieurs livres de cuisine — comme La cuisine raisonnée (1796) par Amelia Simmons — indiquent que la cipaille serait d’origine anglaise, son nom étant un dérivé homophonique du terme sea pie pouvant être traduit par « tourte de mer » ou « tourte de la mer ». Or, le premier livre de cuisine publié sur le continent nord-américain contient une recette de sea pie."
   },
   {
    "title": "Bagel de Montréal",
@@ -150,7 +157,7 @@
    "theme": "plats",
    "url": "https://fr.wikipedia.org/wiki/Bagel_de_Montr%C3%A9al",
    "host": "fr.wikipedia.org",
-   "text": "Le bagel de Montréal, ou bagel montréalais (parfois beigel ; en yiddish : בײגל beygl), est une variété distinctive de bagel fait à la main et cuit au feu de bois."
+   "text": "Le bagel de Montréal, ou bagel montréalais (parfois beigel ; en yiddish : בײגל beygl), est une variété distinctive de bagel fait à la main et cuit au feu de bois.\nContrairement au bagel new-yorkais, qui contient aussi du levain, le bagel de Montréal est plus petit, plus mince, plus sucré et plus dense, avec un trou plus large, et il est toujours cuit au four à bois. Il contient du malt, des œufs et pas de sel, et il est bouilli dans de l'eau sucrée au miel avant d'être cuit. Dans certains établissements montréalais, les bagels sont encore fabriqués à la main et cuits à la vue des clients. Il existe deux variétés prédominantes : à graines noires (graines de pavot) ou à graines blanches (graines de sésame)."
   },
   {
    "title": "Smoked meat",
@@ -176,7 +183,7 @@
    "theme": "plats",
    "url": "https://fr.wikipedia.org/wiki/Galette_de_sarrasin",
    "host": "fr.wikipedia.org",
-   "text": "La galette de sarrasin est une crêpe salée à base de farine de sarrasin.\nCet article recense plusieurs types de galettes de sarrasin."
+   "text": "La galette de sarrasin est une crêpe salée à base de farine de sarrasin.\nCet article recense plusieurs types de galettes de sarrasin.\nLa galette de sarrasin est un mets traditionnel québécois (et plus généralement canadien-français) et acadien. Elle est surtout consommée sucrée au Québec (avec de la mélasse ou du sirop d'érable par exemple), mais pas exclusivement. Certaines localités organisent des festivals de la galette, comme Louiseville ou, au Québec à Saint-Eustache, le Festival de la galette et des saveurs du terroir. La ploye du Nouveau-Brunswick y est très répandue, également, dans les régions francophones."
   },
   {
    "title": "Cabane à sucre",
@@ -202,7 +209,7 @@
    "theme": "plats",
    "url": "https://fr.wikipedia.org/wiki/Gibelotte",
    "host": "fr.wikipedia.org",
-   "text": "Une gibelotte est une recette de cuisine française, souvent appliquée aux lapins, lapereaux, lièvres, mais aussi à des oies ou des poulets. Au Québec, c'est un ragoût de légumes et de poissons. Pour la recette du lapin en gibelotte, c'est une variante du lapin chasseur, à base de diverses sortes de fricassée de lapin au vin blanc ou rouge, et de mélange de légumes de jardin potager."
+   "text": "Une gibelotte est une recette de cuisine française, souvent appliquée aux lapins, lapereaux, lièvres, mais aussi à des oies ou des poulets. Au Québec, c'est un ragoût de légumes et de poissons. Pour la recette du lapin en gibelotte, c'est une variante du lapin chasseur, à base de diverses sortes de fricassée de lapin au vin blanc ou rouge, et de mélange de légumes de jardin potager.\nFaire revenir et dorer à la cocotte des morceaux de lapin, puis le faire cuire avec du vin blanc, et des légumes de jardin potager (tomates, pommes de terre, petits pois, haricots, carottes…)."
   },
   {
    "title": "Pain de viande",
@@ -234,7 +241,7 @@
    "theme": "plats",
    "url": "https://fr.wikipedia.org/wiki/Temps_des_sucres",
    "host": "fr.wikipedia.org",
-   "text": "Le temps des sucres ou saison des sucres est une période de 4 à 6 semaines de la mi-mars à la fin avril qui correspond à la mise en exploitation des érablières ayant une signification culturelle particulière dans le nord-est de l'Amérique du nord, particulièrement dans la culture québécoise."
+   "text": "Le temps des sucres ou saison des sucres est une période de 4 à 6 semaines de la mi-mars à la fin avril qui correspond à la mise en exploitation des érablières ayant une signification culturelle particulière dans le nord-est de l'Amérique du nord, particulièrement dans la culture québécoise.\nLe temps des sucres désigne un ensemble de pratiques culturelles liées à l’exploitation des érablières et à la production de produits dérivés de l’érable, marquant la fin de l’hiver. Héritées en partie des savoirs autochtones, ces pratiques ont évolué au fil du temps, passant de techniques artisanales à des méthodes plus mécanisées, tout en conservant certaines traditions. Au Québec particulièrement, au-delà de l’aspect économique, le temps des sucres est aussi associé à des activités sociales et festives, notamment les repas traditionnels en cabane à sucre et la dégustation de tire d'érable. Il s’accompagne également d’un riche patrimoine matériel et architectural. Ces traditions ont été reconnues comme élément du patrimoine immatériel en 2021."
   },
   {
    "title": "Soupe aux gourganes",
@@ -242,7 +249,7 @@
    "theme": "plats",
    "url": "https://fr.wikipedia.org/wiki/Soupe_aux_gourganes",
    "host": "fr.wikipedia.org",
-   "text": "La soupe aux gourganes (fèves maraîchères) est un plat de la cuisine traditionnelle québécoise."
+   "text": "La soupe aux gourganes (fèves maraîchères) est un plat de la cuisine traditionnelle québécoise.\nLa soupe aux gourganes, très consistante et souvent consommée en tant que plat principal, est composée dans sa forme la plus traditionnelle de bouillon fait de jarrets de bœuf et de lard salé dans lequel sont cuites des gourganes fraîches écossées ainsi que quelques cosses nettoyées, de l'orge perlé, des carottes, du chou gras ou « poulette grasse » (Chenopodium album), de la tomate, des vermicelles et est assaisonnée de sarriette et de ciboulette. Il existe plusieurs variantes incorporant d'autres variétés de légumes et d'assaisonnement selon la région où l'on se trouve."
   },
   {
    "title": "Pain perdu",
@@ -252,7 +259,7 @@
    "theme": "plats",
    "url": "https://fr.wikipedia.org/wiki/Pain_perdu",
    "host": "fr.wikipedia.org",
-   "text": "Le pain perdu, aussi appelé pain doré (en Belgique et au Canada) ou croûtes dorées (en Suisse), est un mets constitué de pain trempé dans un mélange de lait et d'œuf puis cuit. Il est connu dans de nombreuses régions du monde sous diverses appellations."
+   "text": "Le pain perdu, aussi appelé pain doré (en Belgique et au Canada) ou croûtes dorées (en Suisse), est un mets constitué de pain trempé dans un mélange de lait et d'œuf puis cuit. Il est connu dans de nombreuses régions du monde sous diverses appellations.\nLes œufs sont battus et mélangés à du lait, et éventuellement du sucre si l'on veut obtenir un aspect caramélisé. Le pain rassis est coupé en tranches et les tranches sont trempées dans cette préparation. Les tranches sont ensuite cuites, par exemple au four ou à la poêle, de préférence dans du beurre. Accompagné de sucre, ce mets est servi comme une pâtisserie, au petit déjeuner, au goûter ou en dessert. Il est aussi possible d'incorporer du fromage dans la préparation, le pain perdu est alors servi comme entrée ou plat au déjeuner ou au dîner, éventuellement accompagné de jambon."
   },
   {
    "title": "Fondue chinoise",
@@ -268,7 +275,7 @@
    "theme": "plats",
    "url": "https://fr.wikipedia.org/wiki/Club_sandwich",
    "host": "fr.wikipedia.org",
-   "text": "Le club sandwich est un sandwich d'origine américaine, composé de deux étages de garniture séparés par des tranches de pain souvent toastées. Il est normalement coupé en quartiers, qui sont disposés à la verticale, la pointe vers le haut, et retenus par des cure-dents."
+   "text": "Le club sandwich est un sandwich d'origine américaine, composé de deux étages de garniture séparés par des tranches de pain souvent toastées. Il est normalement coupé en quartiers, qui sont disposés à la verticale, la pointe vers le haut, et retenus par des cure-dents.\nLes ingrédients du club sandwich varient selon les origines et dans le temps. L'élément le plus important demeure la présence des trois tranches de pain. Tout comme dans un sandwich BLT, les éléments de base sont la laitue émincée, la tomate tranchée et des tranches de bacon grillé avec une garniture de mayonnaise et de filet de poulet ou de dinde, le tout empilé entre deux ou plus souvent trois tranches de pain de mie, généralement grillées. Ce sandwich est souvent servi accompagné de mayonnaise et de frites."
   },
   {
    "title": "Tarte aux myrtilles",
@@ -278,7 +285,7 @@
    "theme": "plats",
    "url": "https://fr.wikipedia.org/wiki/Tarte_aux_myrtilles",
    "host": "fr.wikipedia.org",
-   "text": "La tarte aux myrtilles ou tarte aux bleuets est une tarte sucrée / pâtisserie garnie de myrtilles ou de bleuets."
+   "text": "La tarte aux myrtilles ou tarte aux bleuets est une tarte sucrée / pâtisserie garnie de myrtilles ou de bleuets.\nIl ne faut pas confondre le bleuet (airelle à feuilles étroites) et la myrtille, laquelle pousse en Europe, en Asie et dans l'ouest de l'Amérique du Nord. En France, la tarte aux myrtilles est un dessert traditionnel de saison en particulier dans les régions montagneuses où poussent les myrtilles. Dans les Vosges, elle est appelée « tarte aux brimbelles ». C'est le dessert de prédilection des fermes-auberges des Hautes-Vosges. C'est également un plat traditionnel en Finlande, ainsi qu'aux États-Unis et au Canada (dans ces deux derniers cas, la tarte est faite avec des bleuets et non pas des myrtilles). Dans les pays anglo-saxons, elle est connue sous le nom de blueberry pie."
   },
   {
    "title": "Pudding au pain",
@@ -309,12 +316,14 @@
    "text": "Le pizza-ghetti est un plat originaire du Québec. Le plat est composé d'une ou deux portions de pizza, lesquelles sont accompagnées de spaghettis. Une variante place les spaghettis dans la pizza, sous le fromage fondu. Bien que la pizza et le spaghetti soient des plats de la cuisine italienne, leur combinaison n'est pas connue en Italie."
   },
   {
-   "title": "Fudge",
-   "alias": [],
+   "title": "Fudge (confiserie)",
+   "alias": [
+    "Fudge"
+   ],
    "theme": "plats",
-   "url": "https://fr.wikipedia.org/wiki/Fudge",
+   "url": "https://fr.wikipedia.org/wiki/Fudge_(confiserie)",
    "host": "fr.wikipedia.org",
-   "text": "Fudge est un mot anglais pour désigner :\n\nun fondant au chocolat ;\nle verbe « bousiller » ;\nfacteur de fudge, Fudge factor, une conception scientifique."
+   "text": "Le fudge (prononcé en anglais : /fʌdʒ/) est une confiserie originaire des États-unis réalisée avec du beurre, du sucre, du lait et généralement parfumée avec du chocolat ou de la vanille, bien qu'on puisse retrouver de nombreuses autres saveurs. On la retrouve également au Canada. Sa granulation et son aspect diffèrent de ceux, plus lisses, du caramel classique, mais il ne colle pas les dents et ne décolle pas non plus les couronnes ni les bridges des adultes."
   },
   {
    "title": "Carrés aux dattes",
@@ -366,7 +375,7 @@
    "theme": "fêtes",
    "url": "https://fr.wikipedia.org/wiki/Carnaval_de_Qu%C3%A9bec",
    "host": "fr.wikipedia.org",
-   "text": "Le Carnaval de Québec est un carnaval d'hiver qui se tient chaque année dans la Ville de Québec au Québec."
+   "text": "Le Carnaval de Québec est un carnaval d'hiver qui se tient chaque année dans la Ville de Québec au Québec.\nLa tradition de fêter de la fin janvier jusqu’à la mi-février date de colonisation de l'Amérique du Nord. Le travail des champs étant impossible, les gens avaient l'habitude de se réunir et de fêter. À Québec, le premier grand carnaval d’hiver a vu le jour en 1894. Une population souvent éprouvée par les rigueurs hivernales met alors sur pied une fête des neiges afin de réchauffer les cœurs. Interrompu par la Première Guerre mondiale, la Seconde Guerre mondiale et la Grande Dépression de 1929, le Carnaval resurgit sporadiquement jusqu’à la deuxième moitié du siècle. En 1955, lors du mandat du maire Wilfrid Hamel (1953-1965), dans une perspective de développement économique de la Vieille Capitale, un groupe de gens d’affaires relance la fête pendant la saison creuse de la mi-février, avant le début du carême. Le carnaval avait pour but d'attirer les touristes et capitaux étrangers à la ville de Québec."
   },
   {
    "title": "Bonhomme Carnaval",
@@ -412,7 +421,7 @@
    "theme": "fêtes",
    "url": "https://fr.wikipedia.org/wiki/R%C3%A9veillon_de_No%C3%ABl",
    "host": "fr.wikipedia.org",
-   "text": "Le réveillon de Noël est la soirée du 24 décembre, veille de Noël, qui fait souvent l’objet d’un repas, généralement familial , parfois accompagné d’autres célébrations telles que la messe de Minuit."
+   "text": "Le réveillon de Noël est la soirée du 24 décembre, veille de Noël, qui fait souvent l’objet d’un repas, généralement familial , parfois accompagné d’autres célébrations telles que la messe de Minuit.\nLa célébration de Noël associe des traditions chrétiennes, liées à la Nativité de Jésus de Nazareth. Son évolution s'inscrit dans le développement de la culture occidentale. Au XXIe siècle, le temps de Noël est une partie des fêtes de fin d'année sécularisées en trêve des confiseurs et Jour de l'an, au moins pour les cultures qui fonctionnent avec ce type de calendrier. Cette coutume est observée dans de nombreuses régions francophones ou d’héritage francophone, comme en Belgique, en France, au Liban, au Québec, à La Nouvelle-Orléans et également en de nombreuses villes d’Ontario, Alberta et Saskatchewan."
   },
   {
    "title": "Halloween",
@@ -576,7 +585,7 @@
    "theme": "histoire",
    "url": "https://fr.wikipedia.org/wiki/Exposition_universelle_de_1967",
    "host": "fr.wikipedia.org",
-   "text": "L'Expo 67 de Montréal est une exposition internationale (de catégorie A) tenue à Montréal en 1967 sur le thème « Terre des Hommes » (en anglais : Man and His World). Ces grandes expositions se tiennent depuis le milieu du XIXe siècle et servent à mettre en valeur les réalisations technologiques et industrielles des pays hôtes."
+   "text": "L'Expo 67 de Montréal est une exposition internationale (de catégorie A) tenue à Montréal en 1967 sur le thème « Terre des Hommes » (en anglais : Man and His World). Ces grandes expositions se tiennent depuis le milieu du XIXe siècle et servent à mettre en valeur les réalisations technologiques et industrielles des pays hôtes.\nPour marquer le centenaire de la Confédération, le Canada demande au Bureau international des expositions (BIE) d'être l'hôte d'une Exposition universelle et internationale de première catégorie. À la suite du refus de Moscou en avril 1962, le BIE accepte la candidature du Canada et Montréal sera finalement désignée le 13 novembre 1962 hôte de l'Exposition universelle de 1967. La Compagnie canadienne de l'Exposition universelle (CCEU) est créée en fin 1962, réunissant les trois principaux commanditaires de l'Exposition, le Canada, le Québec et la Ville de Montréal. Une première administration est nommée: Paul Bienvenu est commissaire général, Cecil Carsley, sous-commissaire général et Claude Robillard, directeur général."
   },
   {
    "title": "Jeux olympiques d'été de 1976",
@@ -714,7 +723,7 @@
    "theme": "lieux",
    "url": "https://fr.wikipedia.org/wiki/Tadoussac",
    "host": "fr.wikipedia.org",
-   "text": "Tadoussac est une municipalité de village située dans la municipalité régionale de comté de La Haute-Côte-Nord dans la région de la Côte-Nord au Québec (Canada). Il s'agit de l'un des plus anciens postes de la Nouvelle-France."
+   "text": "Tadoussac est une municipalité de village située dans la municipalité régionale de comté de La Haute-Côte-Nord dans la région de la Côte-Nord au Québec (Canada). Il s'agit de l'un des plus anciens postes de la Nouvelle-France.\nLa municipalité de village de Tadoussac se situe dans la municipalité régionale de comté de La Haute-Côte-Nord dans la région administrative de la Côte-Nord au Québec à 222 km au nord-est de Québec. Le village de Tadoussac se trouve dans une baie sur la rive nord de l'estuaire maritime du fleuve Saint-Laurent à l'embouchure du fjors de la rivière Saguenay. En fait, Tadoussac se trouve à la convergence de La Haute-Côte-Nord, du Saguenay–Lac-Saint-Jean et du Charlevoix.\nEn 1535, la région de Tadoussac fut visitée par Jacques Cartier alors qu'il remontait le fleuve Saint-Laurent. Durant cette visite, le 5 novembre 1535, une première messe fut célébrée. Dès 1578, François Gravé, sieur du Pont, faisait la traite des fourrures avec les autochtones à Tadoussac et jusqu'à Trois-Rivières."
   },
   {
    "title": "Rocher Percé",
@@ -738,7 +747,7 @@
    "theme": "lieux",
    "url": "https://fr.wikipedia.org/wiki/Mont_Tremblant",
    "host": "fr.wikipedia.org",
-   "text": "Le mont Tremblant, anciennement montagne Tremblante, est une montagne située dans les municipalités de Labelle, Lac-Tremblant-Nord et de Mont-Tremblant, administré par la municipalité régionale de comté des Laurentides, dans la région administrative des Laurentides, au Québec, au Canada."
+   "text": "Le mont Tremblant, anciennement montagne Tremblante, est une montagne située dans les municipalités de Labelle, Lac-Tremblant-Nord et de Mont-Tremblant, administré par la municipalité régionale de comté des Laurentides, dans la région administrative des Laurentides, au Québec, au Canada.\nCe mont, situé majoritairement dans le parc national du Mont-Tremblant, est situé entre le lac Tremblant, à l'ouest, et la rivière du Diable, à l'est, ainsi que le mont Timber, juste au sud. Il culmine à une altitude de 932 m à son sommet le plus élevé, le pic Johannsen. Ses autres principaux sommets sont le pic Pangman (899 m), The Edge (844 m) et le pic White (878 m). Il est le plus haut sommet de la région des Laurentides. Ses principaux voisins sont la montagne Verte et les Portes de l'Enfer, à l'ouest, ainsi que la Vache Noire et le mont la Tuque, à l'est.\nLe 16 mars 2009, l'actrice britannique Natasha Richardson fait une chute à ski au mont Tremblant. Elle meurt des suites de ses blessures deux jours plus tard."
   },
   {
    "title": "Cantons-de-l'Est (Québec)",
@@ -782,7 +791,7 @@
    "theme": "lieux",
    "url": "https://fr.wikipedia.org/wiki/Outaouais_(Qu%C3%A9bec)",
    "host": "fr.wikipedia.org",
-   "text": "L’Outaouais est une région administrative du Québec, au Canada, sur la rive nord de la rivière des Outaouais, partageant une frontière avec l'Ontario. Elle est composée de la ville de Gatineau et de quatre municipalités régionales de comté (MRC) et de 67 municipalités locales."
+   "text": "L’Outaouais est une région administrative du Québec, au Canada, sur la rive nord de la rivière des Outaouais, partageant une frontière avec l'Ontario. Elle est composée de la ville de Gatineau et de quatre municipalités régionales de comté (MRC) et de 67 municipalités locales.\nSont repartis sur son territoire, en ordre d'importance : les forêts (78,5 %), les eaux (10,3 %), les milieux humides (6,8 %), les terres agricoles (3,6 %) et finalement les surfaces artificielles (0,9 %).\nLa région immerge après la fonte de l'inlandsis laurentidien et le retrait de la mer de Champlain, à la suite de la dernière période glaciaire, il y a 9 500 ans. Les premiers habitants clairement identifiés de l'Outaouais sont reliés à la culture de l'Archaïque laurentien, vers 4000 av. J.-C.. Leur présence fut validée par des fouilles réalisées sur l'île aux Allumettes et sur l'île Morrisson. La présence amérindienne semble plus discrète au Sylvicole, période de sédentarisation reliée à l'agriculture."
   },
   {
    "title": "Château Frontenac",
@@ -814,7 +823,7 @@
    "theme": "lieux",
    "url": "https://fr.wikipedia.org/wiki/Mont_Royal",
    "host": "fr.wikipedia.org",
-   "text": "Le mont Royal est une colline qui domine la ville de Montréal, au Québec. Il s'agit de l'une des dix collines Montérégiennes situées dans le sud-ouest de la province."
+   "text": "Le mont Royal est une colline qui domine la ville de Montréal, au Québec. Il s'agit de l'une des dix collines Montérégiennes situées dans le sud-ouest de la province.\nLors de son deuxième voyage en 1535, après s'être arrêté le 7 septembre à Québec, Jacques Cartier remonte le Saint-Laurent jusqu'à Hochelaga, maintenant la ville de Montréal. Le 3 octobre 1535, il est accueilli à Hochelaga qu'il visite, puis il monte sur la colline située à proximité, qu'il nomme mont Royal en l'honneur du roi de France François Ier : « Et au parmy d'icelles champaignes, est scituée et assise ladicte ville de Hochelaga, près et joignant une montaigne… Nous nommasmes icelle montaigne le mont Royal. » Vingt et un ans plus tard, en 1556, le livre du Vénitien Giovanni Battista Ramusio Delle Navigationi et Viaggi comprend, outre un récit du voyage de Cartier, une carte de Giacomo Gastaldi intitulée La Terra De Hochelaga Nella Nova Francia, où les trois sommets du mont Royal sont fidèlement reproduits. Cartier revient ensuite à Stadaconé le 2 octobre et y passe l'hiver."
   },
   {
    "title": "Stade olympique de Montréal",
@@ -832,7 +841,7 @@
    "theme": "lieux",
    "url": "https://fr.wikipedia.org/wiki/Rivi%C3%A8re_Saguenay",
    "host": "fr.wikipedia.org",
-   "text": "La rivière Saguenay  ou le Saguenay est une rivière (fjord) au Québec (Canada). Elle prend sa source dans le lac Saint-Jean et se jette dans la section maritime du fleuve Saint-Laurent, un parcours ouest-nord-ouest à est-sud-est de 155 km. Son bassin hydrographique draine une bonne partie du centre de la province et s'étend sur 698 km de long de la source de la rivière Péribonka jusqu'au fleuve Saint-Laurent."
+   "text": "La rivière Saguenay  ou le Saguenay est une rivière (fjord) au Québec (Canada). Elle prend sa source dans le lac Saint-Jean et se jette dans la section maritime du fleuve Saint-Laurent, un parcours ouest-nord-ouest à est-sud-est de 155 km. Son bassin hydrographique draine une bonne partie du centre de la province et s'étend sur 698 km de long de la source de la rivière Péribonka jusqu'au fleuve Saint-Laurent.\nLe Saguenay prend son origine dans le lac Saint-Jean, immédiatement après la pointe des Américains, à Alma. Il est alors divisé en deux, La Petite Décharge et La Grande Décharge, sur laquelle est construit le barrage Isle-Maligne. L'île formée par ces deux cours d'eau constitue une partie de la municipalité d'Alma. À cet endroit, l'eau est douce. Trois ponts traversent la Petite Décharge et deux autres traversent la Grande Décharge. C'est lorsque ces deux cours d'eau se rencontrent, à la pointe des Américains, que le Saguenay débute véritablement."
   },
   {
    "title": "Île d'Orléans",
@@ -848,7 +857,7 @@
    "theme": "lieux",
    "url": "https://fr.wikipedia.org/wiki/Lac_Saint-Jean",
    "host": "fr.wikipedia.org",
-   "text": "Le lac Saint-Jean (Pekuakami en innu) est un lac canadien du Québec situé dans la région du Saguenay–Lac-Saint-Jean. Entouré de massifs montagneux et ceinturé par des terres agricoles fertiles, ce plan d'eau forme un bassin où se mêlent des éléments naturels et humains."
+   "text": "Le lac Saint-Jean (Pekuakami en innu) est un lac canadien du Québec situé dans la région du Saguenay–Lac-Saint-Jean. Entouré de massifs montagneux et ceinturé par des terres agricoles fertiles, ce plan d'eau forme un bassin où se mêlent des éléments naturels et humains.\nÀ l'exception des grands réservoirs hydro-électriques, le lac Saint-Jean est le troisième plus grand lac du Québec (44,378 km par 24,247 km soit 1 076,03 km2) après le lac Mistassini et le lac Wiyâshâkimî (anciennement nommé lac à l'Eau Claire). À titre de comparaison, le lac Saint-Jean est aussi large que le fleuve Saint-Laurent à la hauteur de Tadoussac. Il était appelé Piékouagami (lac peu profond ou lac plat) par les Innus qui se rassemblaient sur ses berges pour y passer la saison chaude.\nAprès la dernière glaciation, la fonte des glaciers a provoqué l'apparition d'une vaste étendue d'eau appelée la mer de Laflamme connectée directement au fleuve Saint-Laurent. Les rives de cette mer d'eau salée se situaient au pied du mont Lac-Vert au sud, puis à Lamarche et Saint-Ludger-de-Milot au nord."
   },
   {
    "title": "Parc national de la Jacques-Cartier",
@@ -888,7 +897,7 @@
    "theme": "nature",
    "url": "https://fr.wikipedia.org/wiki/Bouleau_jaune",
    "host": "fr.wikipedia.org",
-   "text": "Le bouleau jaune ou bouleau des Alléghanys (Betula alleghaniensis Britton) est une espèce d'arbre de la famille des Betulaceae. Ce bouleau est l'arbre emblématique du Québec depuis 1993.\nLe bouleau jaune est familièrement appelé merisier au Canada. Ce terme peut aussi désigner le cerisier de Pennsylvanie au Canada. En langue innue, on l'appelle Ushkuai."
+   "text": "Le bouleau jaune ou bouleau des Alléghanys (Betula alleghaniensis Britton) est une espèce d'arbre de la famille des Betulaceae. Ce bouleau est l'arbre emblématique du Québec depuis 1993.\nLe bouleau jaune est familièrement appelé merisier au Canada. Ce terme peut aussi désigner le cerisier de Pennsylvanie au Canada. En langue innue, on l'appelle Ushkuai.\nCe grand arbre feuillu peut atteindre 30 m de haut et plus de 60 cm de diamètre. L'écorce est de couleur gris argent à gris doré sur les jeunes troncs et elle s'exfolie en filaments argentés et cuivrés avec l'âge. Les rameaux sont d'une vert olive pâle et ils sont légèrement pubescents. Le bourgeon est aigu, légèrement pubescent et présente deux teintes de brun sur chaque écaille. Les feuilles sont alternes, simples et de forme ovale. Elles mesurent entre 6 et 12 cm de long. Elles sont acuminées au sommet. La base de la feuille est obtuse ou subcordée. Les nervures sont pennées et la marge des feuilles est dentée. Elles prennent une coloration jaune en automne. Les chatons prennent naissance à la base des feuilles."
   },
   {
    "title": "Drapeau du Québec",
@@ -916,7 +925,7 @@
    "theme": "nature",
    "url": "https://fr.wikipedia.org/wiki/Alces_americanus",
    "host": "fr.wikipedia.org",
-   "text": "Alces americanus, l’Orignal, est une espèce de mammifères de la famille des Cervidae. Il s'agit du cousin nord-américain de l'Élan européen.\nLe genre Alces a longtemps été considéré comme monotypique, mais des études récentes tendent à montrer que les populations d'Amérique du Nord et d'Eurasie constituent bien deux espèces distinctes, Alces americanus et Alces alces."
+   "text": "Alces americanus, l’Orignal, est une espèce de mammifères de la famille des Cervidae. Il s'agit du cousin nord-américain de l'Élan européen.\nLe genre Alces a longtemps été considéré comme monotypique, mais des études récentes tendent à montrer que les populations d'Amérique du Nord et d'Eurasie constituent bien deux espèces distinctes, Alces americanus et Alces alces.\nL’orignal (Alces americanus) est le plus grand cervidé d’Amérique du Nord et le mâle adulte, avec son vaste panache, est particulièrement imposant. Il peut mesurer plus haut qu’un grand cheval et peser de 600 à 800 kg selon les régions. L’animal possède de longues pattes fines aux grands sabots, des épaules voûtées qui lui donnent une allure bossue, une tête massive au museau arqué et un fanon pouvant atteindre 30 cm sous la gorge. Sa robe varie du brun très foncé au brun rougeâtre ou gris, avec des pattes plus claires. Le panache du mâle, porté de la fin de l’été à l’automne, atteint souvent 120 à 150 cm, parfois plus, et se compose de larges palettes garnies de pointes."
   },
   {
    "title": "Castor du Canada",
@@ -952,12 +961,13 @@
    "theme": "nature",
    "url": "https://fr.wikipedia.org/wiki/Raton_laveur",
    "host": "fr.wikipedia.org",
-   "text": "Le Raton laveur (Procyon lotor), ou Raton laveur commun, est une espèce de mammifères de l'ordre des Carnivores et de la famille des Procyonidés.\nOriginaire d'Amérique du Nord, il s’agit du plus grand représentant de sa famille ; c’est un carnivore d’une taille petite à moyenne, pouvant atteindre une longueur corporelle allant de 40 à 70 cm pour un poids compris entre 5 et 26 kg.\nSon pelage, plus généralement d’une teinte grisâtre poivre et sel, parfois brune ou roussâtre, possède un sous-poil dense l'isolant du froid. Il se caractérise par son masque facial sombre, coulant le long de ses joues. Sa queue, longue et touffue, est caractérisée par une alternance d’un poil plus clair et plus foncé, formant les anneaux caractéristiques. Ses pattes terminés par des doigts fins, formant comme des mains sans pouce préhenseur, mais lui donnant suffisamment d’adresse dans les pattes antérieures pour lui donner l’impression qu’il lave sa nourriture avant de la manger.\nL'espèce est réputée pour son intelligence : il est capable d’ouvrir des boîtes, des portes ainsi que de déjouer des systèmes de sécurité complexes. Des études ont démontré qu’il était capable de se souvenir de solutions aux problèmes les plus difficiles sur plusieurs années.\nPrincipalement nocturne et omnivore, son régime alimentaire opportuniste très diversifié, se compose d'environ 40 % d'invertébrés, 33 % de plantes et 27 % de vertébrés. C’est un bon grimpeur et un bon nageur.\nBien que considéré autrefois comme solitaire, le raton laveur présente un comportement social structuré par sexe : les femelles apparentées partagent souvent un territoire commun tandis que les mâles vivent en petits groupes comptant jusqu'à quatre individus, pour défendre leur position durant la saison des amours. Après une gestation d'environ 65 jours, la femelle met bas au printemps deux à cinq petits, nommés « ratonneaux ». Si sa longévité peut dépasser 20 ans en captivité, son espérance de vie en milieu naturel n'est que de 1,8 à 3,1 ans, la chasse et les accidents de la route étant les principales causes de mortalité.\nInitialement restreint aux forêts de feuillus et aux forêts mixtes, ses grandes capacités d’adaptation lui ont permis de conquérir un plus grand nombre de milieux, des zones montagneuses, aux marais côtiers ainsi qu'aux milieux urbains.\nC’est un animal particulièrement commun aux États-Unis et au Canada, notamment. Ses caractéristiques physiques que sont son masque facial noir et sa queue annelée, mais auss"
+   "text": "Le Raton laveur (Procyon lotor), ou Raton laveur commun, est une espèce de mammifères de l'ordre des Carnivores et de la famille des Procyonidés.\nOriginaire d'Amérique du Nord, il s’agit du plus grand représentant de sa famille ; c’est un carnivore d’une taille petite à moyenne, pouvant atteindre une longueur corporelle allant de 40 à 70 cm pour un poids compris entre 5 et 26 kg.\nSon pelage, plus généralement d’une teinte grisâtre poivre et sel, parfois brune ou roussâtre, possède un sous-poil dense qui isole du froid. Il se caractérise par son masque facial sombre, qui s’écoule le long de ses joues. Sa queue, longue et touffue, est caractérisée par une alternance de poils plus clairs et plus foncés, formant les anneaux caractéristiques. Ses pattes terminées par des doigts fins, formant comme des mains sans pouce préhenseur, mais lui donnant suffisamment d’adresse dans les pattes antérieures pour lui donner l’impression de laver sa nourriture avant de la manger.\nL'espèce est réputée pour son intelligence : l'animal est capable d’ouvrir des boîtes et des portes, ainsi que de déjouer des systèmes de sécurité complexes. Des études ont démontré qu’il était capable de se souvenir de solutions aux problèmes les plus difficiles pendant plusieurs années.\nPrincipalement nocturne et omnivore, son régime alimentaire opportuniste très diversifié, se compose d'environ 40 % d'invertébrés, 33 % de plantes et 27 % de vertébrés. C’est un bon grimpeur et un bon nageur.\nBien que considéré autrefois comme solitaire, le raton laveur présente un comportement social structuré par sexe : les femelles apparentées partagent souvent un territoire commun tandis que les mâles vivent en petits groupes comptant jusqu'à quatre individus, pour défendre leur position durant la saison des amours. Après une gestation d'environ 65 jours, la femelle met bas au printemps deux à cinq petits, appelés « ratonneaux ». Si sa longévité peut dépasser 20 ans en captivité, son espérance de vie en milieu naturel n'est que de 1,8 à 3,1 ans, la chasse et les accidents de la route étant les principales causes de mortalité.\nInitialement restreintes aux forêts de feuillus et aux forêts mixtes, ses grandes capacités d’adaptation lui ont permis de conquérir un plus grand nombre de milieux, des zones montagneuses aux marais côtiers ainsi qu'aux milieux urbains.\nC’est un animal particulièrement commun aux États-Unis et au Canada, notamment. Ses caractéristiques physiques, telles que son masque facial noir et sa q"
   },
   {
    "title": "Mephitis mephitis",
    "alias": [
-    "Mouffette rayée"
+    "Mouffette rayée",
+    "mouffette"
    ],
    "theme": "nature",
    "url": "https://fr.wikipedia.org/wiki/Mephitis_mephitis",
@@ -967,7 +977,9 @@
   {
    "title": "Marmota monax",
    "alias": [
-    "Marmotte commune"
+    "Marmotte commune",
+    "marmotte",
+    "siffleux"
    ],
    "theme": "nature",
    "url": "https://fr.wikipedia.org/wiki/Marmota_monax",
@@ -977,7 +989,8 @@
   {
    "title": "Tamias striatus",
    "alias": [
-    "Tamia rayé"
+    "Tamia rayé",
+    "tamia"
    ],
    "theme": "nature",
    "url": "https://fr.wikipedia.org/wiki/Tamias_striatus",
@@ -990,7 +1003,7 @@
    "theme": "nature",
    "url": "https://fr.wikipedia.org/wiki/Grand_H%C3%A9ron",
    "host": "fr.wikipedia.org",
-   "text": "Le Grand Héron (Ardea herodias) est une espèce d'oiseaux de la famille des ardéidés (hérons et butors).\nC'est un oiseau commun dans la plus grande partie de l'Amérique centrale et du Nord ainsi que dans les îles des Caraïbes et Galápagos, à l'exception du grand nord américain ou des régions désertiques ou montagneuses dans lesquelles il ne pourrait pas trouver d'étendues d'eau pour se nourrir."
+   "text": "Le Grand Héron (Ardea herodias) est une espèce d'oiseaux de la famille des ardéidés (hérons et butors).\nC'est un oiseau commun dans la plus grande partie de l'Amérique centrale et du Nord ainsi que dans les îles des Caraïbes et Galápagos, à l'exception du grand nord américain ou des régions désertiques ou montagneuses dans lesquelles il ne pourrait pas trouver d'étendues d'eau pour se nourrir.\nC'est le plus grand des hérons américains. Il mesure environ 1,20 m de haut et entre 1,08 et 1,32 m de long. Son poids oscille autour de 2,6 kg, la femelle étant légèrement moins lourde. Son envergure totale atteint entre 1,83 et 2,14 m."
   },
   {
    "title": "Bernache du Canada",
@@ -1003,12 +1016,13 @@
   {
    "title": "Plongeon imbrin",
    "alias": [
-    "Plongeon huard"
+    "Plongeon huard",
+    "huard"
    ],
    "theme": "nature",
    "url": "https://fr.wikipedia.org/wiki/Plongeon_imbrin",
    "host": "fr.wikipedia.org",
-   "text": "Le Plongeon imbrin (Gavia immer), aussi appelé le Plongeon huard en Europe, le Huard à collier au Canada ou le Richepaume en Acadie, est une espèce d'oiseaux de la famille des Gaviidae. Il est de grande taille, bien qu’un peu plus petit que le Plongeon à bec blanc (Gavia adamsii) auquel il ressemble fort. Il est plus grand, plus rare et plus septentrional que le Plongeon arctique (Gavia arctica)."
+   "text": "Le Plongeon imbrin (Gavia immer), aussi appelé le Plongeon huard en Europe, le Huard à collier au Canada ou le Richepaume en Acadie, est une espèce d'oiseaux de la famille des Gaviidae. Il est de grande taille, bien qu’un peu plus petit que le Plongeon à bec blanc (Gavia adamsii) auquel il ressemble fort. Il est plus grand, plus rare et plus septentrional que le Plongeon arctique (Gavia arctica).\nLa maturité sexuelle survient à 2 ou 3 ans. Sa longévité, bien qu'encore non déterminée, est d'au moins 8 ans ; elle est estimée à 20 ans. Les adultes instaurent un territoire de 24 à 80 ha qu'ils patrouillent régulièrement et défendent avec énergie. Cet oiseau monogame pose son nid sur les rives ou les îlots d'un lac, au contact de l'eau, de sorte que lorsqu'il sort de son nid, il lui suffit de se laisser glisser sur le ventre pour se retrouver à l'eau. Ce nid est assez grand, constitué de fragments de plantes aquatiques, avec un creux profond où la femelle dépose, en mai ou juin, deux œufs en général."
   },
   {
    "title": "Delphinapterus leucas",
@@ -1031,7 +1045,9 @@
   },
   {
    "title": "Herbe à puce",
-   "alias": [],
+   "alias": [
+    "sumac vénéneux"
+   ],
    "theme": "nature",
    "url": "https://fr.wikipedia.org/wiki/Herbe_%C3%A0_puce",
    "host": "fr.wikipedia.org",
@@ -1045,7 +1061,7 @@
    "theme": "nature",
    "url": "https://fr.wikipedia.org/wiki/Simulie",
    "host": "fr.wikipedia.org",
-   "text": "Les Simulies ou mouches noires (Simulium) sont un genre de diptères de la famille des Simuliidae présents principalement dans les zones humides de l'hémisphère nord. Récemment, ce genre de moucherons a été découvert en Afrique du Sud, où il se rapproche du centre du pays lors des grandes averses, et se retire sur les côtes par temps sec."
+   "text": "Les Simulies ou mouches noires (Simulium) sont un genre de diptères de la famille des Simuliidae présents principalement dans les zones humides de l'hémisphère nord. Récemment, ce genre de moucherons a été découvert en Afrique du Sud, où il se rapproche du centre du pays lors des grandes averses, et se retire sur les côtes par temps sec.\nC’est un insecte hématophage. Les femelles ont besoin du sang des vertébrés pour la maturation des œufs. Sa morsure laisse une petite tache rouge entraînant quelquefois des démangeaisons et des œdèmes. Certaines espèces ont contribué à la rapide dispersion de la myxomatose et d’autres zoonoses. Elles peuvent propager plusieurs maladies : Simulium damnosum et S. naevi sont les vecteurs de l'onchocercose (cécité des rivières) que l'on rencontre en Afrique alors que ce seront Simulium callidum et S. metallicum en Amérique centrale, mais aussi S. ochraceum en Amérique centrale et du Sud."
   },
   {
    "title": "Bleuet (fruit)",
@@ -1081,7 +1097,7 @@
    "theme": "nature",
    "url": "https://fr.wikipedia.org/wiki/Couleuvre_ray%C3%A9e",
    "host": "fr.wikipedia.org",
-   "text": "La Couleuvre rayée ou Serpent-jarretière, Thamnophis sirtalis, est une espèce de serpents de la famille des Natricidae."
+   "text": "La Couleuvre rayée ou Serpent-jarretière, Thamnophis sirtalis, est une espèce de serpents de la famille des Natricidae.\nElle est d'un brun sombre avec trois raies jaunes ou rouges; l'une sur le dos et les deux autres sur les côtés, hormis une exception où les rayures deviennent des taches. Sa longueur moyenne est comprise entre 50 et 125 cm. Son poids varie entre 140 et 180 g. La couleuvre hiberne entre le mois de septembre et décembre. Plus grosse que le mâle, la femelle est facilement repérable aux yeux des humains ; les serpents, eux, ne l'identifient qu'à son odeur. Sa nourriture se compose de petits poissons d'eau douce (vivants) ou bouts de saumons frais, de vers de terre, et parfois de souriceaux. La couleuvre rayée possède des écailles carénées et une plaque anale non-divisée. Cette espèce est ovovivipare et donne naissance à un nombre de petits compris entre 10 et 70 par portée."
   },
   {
    "title": "Moustique",
@@ -1107,7 +1123,7 @@
    "theme": "culture",
    "url": "https://fr.wikipedia.org/wiki/Gilles_Vigneault",
    "host": "fr.wikipedia.org",
-   "text": "Gilles Vigneault né à Natashquan le 27 octobre 1928, est un poète, auteur de contes et de chansons, auteur-compositeur-interprète québécois.\nFils d'un marin pêcheur et d'une institutrice de campagne, il étudie à Rimouski, puis à Québec. Inspiré par les œuvres de poètes tels que Pierre de Ronsard, Victor Hugo, Émile Nelligan, Arthur Rimbaud, Charles Baudelaire et Paul Verlaine, Vigneault devient lui-même poète et conteur. Dans ses écrits, il décrit abondamment les gens et le pays de Natashquan, dont les particularités émanent notamment du fait que jusqu'en 1996, le canton est resté inaccessible depuis la route, dépendant ainsi des transports maritimes.\nGilles Vigneault s'affiche de longue date comme un ardent défenseur de la cause de la souveraineté du Québec et de la langue française en général. Parmi ses chansons, l'une des plus célèbres est Gens du pays, largement considérée comme l'hymne national de facto du Québec."
+   "text": "Gilles Vigneault né le 27 octobre 1928 à Natashquan, est un poète, auteur de contes et de chansons, auteur-compositeur-interprète québécois.\nFils d'un marin pêcheur et d'une institutrice de campagne, il étudie à Rimouski, puis à Québec. Inspiré par les œuvres de poètes tels que Pierre de Ronsard, Victor Hugo, Émile Nelligan, Arthur Rimbaud, Charles Baudelaire et Paul Verlaine, Vigneault devient lui-même poète et conteur. Dans ses écrits, il décrit abondamment les gens et le pays de Natashquan, dont les particularités émanent notamment du fait que jusqu'en 1996, le canton est resté inaccessible depuis la route, dépendant ainsi des transports maritimes.\nGilles Vigneault s'affiche de longue date comme un ardent défenseur de la cause de la souveraineté du Québec et de la langue française en général. Parmi ses chansons, l'une des plus célèbres est Gens du pays, largement considérée comme l'hymne national de facto du Québec."
   },
   {
    "title": "Céline Dion",
@@ -1139,7 +1155,7 @@
    "theme": "culture",
    "url": "https://fr.wikipedia.org/wiki/Fred_Pellerin",
    "host": "fr.wikipedia.org",
-   "text": "Fred Pellerin, né Frédéric Pellerin le 22 novembre 1976 à Saint-Élie-de-Caxton, est un conteur, écrivain, scénariste et chanteur québécois. Il est particulièrement connu pour ses acrobaties verbales ainsi que ses histoires à la frontière entre réalité et imaginaire."
+   "text": "Fred Pellerin, né Frédéric Pellerin le 22 novembre 1976 à Saint-Élie-de-Caxton, est un conteur, écrivain, scénariste et chanteur québécois. Il est particulièrement connu pour ses acrobaties verbales ainsi que ses histoires à la frontière entre réalité et imaginaire.\nFrédéric Pellerin est né le 22 novembre 1976 à Saint-Élie-de-Caxton, Fred Pellerin est diplômé en littérature, de l'Université du Québec à Trois-Rivières. Dans les années 2000, il se fait connaître autant en Amérique qu'en Europe.\nSon père étant comptable agréé, Fred Pellerin est devenu « conteur agréable par mégarde », influencé par les histoires de sa grand-mère, de son voisin Eugène et de son père. Ses contes, qui se situent dans son village natal de Saint-Élie-de-Caxton, un petit village de la Mauricie, mettent en scène des personnages de l'endroit : Toussaint Brodeur, Ésimésac Gélinas, la Stroop, Belle Lurette, Méo le coiffeur, etc. Il dit tenir ses récits des histoires de sa grand-mère ou des autres habitants de son village, ou s'en être inspiré."
   },
   {
    "title": "Les Cowboys fringants",
@@ -1157,7 +1173,7 @@
    "theme": "culture",
    "url": "https://fr.wikipedia.org/wiki/Ginette_Reno",
    "host": "fr.wikipedia.org",
-   "text": "Ginette Reno, de son vrai nom Ginette Raynault, née le 28 avril 1946 à Montréal, est une chanteuse et actrice québécoise."
+   "text": "Ginette Reno, de son vrai nom Ginette Raynault, née le 28 avril 1946 à Montréal, est une chanteuse et actrice québécoise.\nElle commence très tôt sa carrière dans les cabarets montréalais du début des années 1960, notamment au Café de l'Est, au Casa Loma et au Café Provincial. C'est d'ailleurs au Café de l'Est où se déroule le concours Les Découvertes de Jean Simon que ce dernier s'offre à la guider dans le monde du cabaret et du music-hall. Après quelques mois de rodage et de formation musicale, la voici qui enregistre ses premières chansons. À 18 ans, elle reçoit le titre de découverte féminine de l'année au Gala des artistes du Québec. Par la suite, elle se produit en Angleterre, aux États-Unis et en France. Elle se produit sur les plus grandes scènes du Québec, dont la Place des Arts. Elle enregistre rapidement plusieurs disques dans les années 1960 dont un au cabaret Casa Loma en 1966. Le début des années 1990 marque son entrée dans le monde du cinéma avec le film Léolo de Jean-Claude Lauzon."
   },
   {
    "title": "Robert Charlebois",
@@ -1209,7 +1225,7 @@
    "theme": "culture",
    "url": "https://fr.wikipedia.org/wiki/La_Guerre_des_tuques",
    "host": "fr.wikipedia.org",
-   "text": "La Guerre des tuques est une comédie dramatique québécoise réalisée par André Melançon et sortie en 1984. Le film est le premier de la série de films pour enfants Contes pour tous, créé par Les Productions La Fête. Ce film a été distribué dans plus de 125 pays."
+   "text": "La Guerre des tuques est une comédie dramatique québécoise réalisée par André Melançon et sortie en 1984. Le film est le premier de la série de films pour enfants Contes pour tous, créé par Les Productions La Fête. Ce film a été distribué dans plus de 125 pays.\nC'est le congé des Fêtes qui commence. Luc Chicoine a apporté pour le dernier jour le clairon militaire de son grand-père, et ses camarades se moquent de son air martial. En revenant de l'école, Luc propose de passer leurs vacances à jouer à la guerre, avec un butin qui sera partagé par les vainqueurs. Il réunit les garçons dans la grange où ils conservent leurs \"armes\", et met sur papier les règles de la guerre : les ennemis ne se parlent plus des vacances, sauf pour s'envoyer des vacheries ; la guerre commence au petit matin et s'arrête à la nuit tombante, durant toutes les vacances d'hiver ; les moins nombreux vont construire un fort, et l'équipe qui sera dans le fort à la fin des vacances aura gagné."
   },
   {
    "title": "Les Boys",
@@ -1217,7 +1233,7 @@
    "theme": "culture",
    "url": "https://fr.wikipedia.org/wiki/Les_Boys",
    "host": "fr.wikipedia.org",
-   "text": "Les Boys est un film québécois de comédie sportive réalisé par Louis Saia, sorti en 1997.\nLa saga racontant l'histoire de cette équipe de hockey comprend aussi 4 autres films, Les Boys 2 (1998), Les Boys 3 (2001), Les Boys 4 (2005), Il était une fois les Boys (2013) et une télé série, elle aussi intitulée Les Boys."
+   "text": "Les Boys est un film québécois de comédie sportive réalisé par Louis Saia, sorti en 1997.\nLa saga racontant l'histoire de cette équipe de hockey comprend aussi 4 autres films, Les Boys 2 (1998), Les Boys 3 (2001), Les Boys 4 (2005), Il était une fois les Boys (2013) et une télé série, elle aussi intitulée Les Boys.\nLes Boys sont une équipe de hockey amateur. Ils font partie d'une ligue amateur (« ligue de garage ») commanditée par une brasserie dont Stan (Rémy Girard), est le propriétaire. La Brasserie Chez Stan. À la suite d'une partie de poker qui tourne mal, Stan se voit contraint de mettre sa brasserie en jeu dans une partie de hockey entre ses Boys et l'équipe de Méo (Pierre Lebeau), à qui il doit beaucoup d'argent (50 000 $)..."
   },
   {
    "title": "Joual",
@@ -1275,7 +1291,7 @@
    "theme": "culture",
    "url": "https://fr.wikipedia.org/wiki/Chasse-galerie",
    "host": "fr.wikipedia.org",
-   "text": "La chasse-galerie est le nom des légendes d'origines poitevines et québécoises sur le thème de la chasse fantastique."
+   "text": "La chasse-galerie est le nom des légendes d'origines poitevines et québécoises sur le thème de la chasse fantastique.\nDans l'autre version purement québécoise de la légende, un groupe de bûcherons de Gatineau, le soir du Réveillon, prennent envie d'aller rendre visite à leurs blondes (leurs amoureuses) vivant cent lieues plus loin, sauf qu'ils n'ont plus le temps d'y aller. Alors le seul moyen de faire ce chemin et de revenir à temps pour travailler le lendemain matin est de participer à la fameuse chasse-galerie. Les bûcherons font un pacte avec le diable : leur canot s'envole dans les airs et les transporte à toute allure, mais ils ne devront pas blasphémer durant la traversée, ni toucher à une croix, et être de retour avant six heures le lendemain matin. Dans le cas contraire ils perdraient leurs âmes. Pour s'assurer de respecter ces règles, les hommes se mettent d'accord pour ne plus boire une autre goutte d'alcool avant la fin de leur voyage. Les péripéties et la fin de l'histoire varient suivant les versions."
   },
   {
    "title": "Légende de Rose Latulippe",
@@ -1296,12 +1312,14 @@
    "text": "Ti-Jean est le principal héros des contes de l'île de La Réunion. Petit garçon, il affronte Grand Diable et Grand-mère Kalle dans les contes réunionnais. Son nom est une abréviation de Petit Jean en créole réunionnais.\nLe personnage de Ti-Jean est aussi une figure emblématique du folklore canadien-français. On le trouve donc aussi bien dans des contes québécois qu'acadiens, franco-ontariens et terre-neuviens. Il est mis en vedette dans de nombreuses œuvres et par de nombreux auteurs. Notons à titre d'exemples les films Ti-Jean s'en va-t-aux chantiers (Jean Palardy, 1953), Ti-Jean s'en va dans l'Ouest (Raymond Garceau, 1957) et Ti-Jean au pays du fer (Raymond Garceau, 1958),  la série télévisée Ti-Jean Caribou (1963-1966) ou encore les contes de l'auteur acadien Melvin Gallant.\nCertains contes innus mettent aussi en scène le personnage de Tshi-Shan, qui correspond à Ti-Jean.\nIl existe aussi une variante féminine du personnage, nommée Tite-Jeanne."
   },
   {
-   "title": "Le Survenant",
-   "alias": [],
+   "title": "Le Survenant (roman)",
+   "alias": [
+    "Le Survenant"
+   ],
    "theme": "culture",
-   "url": "https://fr.wikipedia.org/wiki/Le_Survenant",
+   "url": "https://fr.wikipedia.org/wiki/Le_Survenant_(roman)",
    "host": "fr.wikipedia.org",
-   "text": "Le Survenant est, dans l'imaginaire populaire du Québec, un homme qui dérange par son comportement libertaire et son origine mystérieuse ;\nLe Survenant est le roman qui lui a donné naissance ;\nLe Survenant est une série radiophonique québécoise ;\nLe Survenant est un feuilleton télévisé québécois diffusée de 1954 à 1960 ;\nLe Survenant est un film québécois produit en 1957 ;\nLe Survenant est un film québécois produit en 2005."
+   "text": "Le Survenant, publié par Germaine Guèvremont (Canada) en 1945, est le roman du terroir canadien-français le mieux achevé, le chef-d'œuvre du genre. L'auteure lui a écrit une suite, Marie-Didace, publiée en 1947.\nCe roman a d'abord donné naissance à une adaptation radiophonique, puis à des séries télévisées entre 1954 et 1960, de même qu'au film d'Érik Canuel sorti en 2005. En 1950, Le Survenant était traduit en anglais par Eric Sutton et publié simultanément à Londres, New York et Toronto. Ces éditions anglaise (The Monk's Reach) et américaine (The Outlander) regroupaient en fait les deux romans Le Survenant et Marie-Didace en un seul volume."
   },
   {
    "title": "Canadiens de Montréal",
@@ -1397,7 +1415,10 @@
   },
   {
    "title": "Motoneige",
-   "alias": [],
+   "alias": [
+    "ski-doo",
+    "skidoo"
+   ],
    "theme": "sports",
    "url": "https://fr.wikipedia.org/wiki/Motoneige",
    "host": "fr.wikipedia.org",
@@ -1411,7 +1432,7 @@
    "theme": "sports",
    "url": "https://fr.wikipedia.org/wiki/P%C3%AAche_sur_glace",
    "host": "fr.wikipedia.org",
-   "text": "La pêche sur glace, aussi appelée pêche sous la glace ou, de façon générale, pêche blanche, est un type de pêche sportive pratiquée sur la couche glacée d'une étendue d'eau. Elle consiste à pêcher à travers un trou pratiqué dans la glace."
+   "text": "La pêche sur glace, aussi appelée pêche sous la glace ou, de façon générale, pêche blanche, est un type de pêche sportive pratiquée sur la couche glacée d'une étendue d'eau. Elle consiste à pêcher à travers un trou pratiqué dans la glace.\nUne fois que la couche de glace sur l'eau est suffisamment épaisse pour permettre de s'y déplacer, les adeptes de la pêche blanche trouvent un endroit adéquat et percent un trou dans la glace. Pour ce faire, ils peuvent utiliser plusieurs techniques ou équipements différents. Anciennement, les pêcheurs se servaient d'une longue et massive barre métallique affutée à l'une de ses extrémités pour creuser le trou par une série de coups successifs. De nos jours, ils utilisent plutôt une perceuse à glace, manuelle ou motorisée. Cet outil consiste en une grande tarière surmontée d'un petit moteur à essence ou électrique ou d'un grand vilebrequin pour les perceuses manuelles. La pêche consiste à attacher un ou deux hameçons à une corde, avec un poids et un bas de ligne en acier. La ligne doit être descendue près du fond."
   },
   {
    "title": "Hockey sur glace",
@@ -1485,7 +1506,7 @@
    "theme": "services",
    "url": "https://fr.wikipedia.org/wiki/Centre_de_la_petite_enfance",
    "host": "fr.wikipedia.org",
-   "text": "Les centres de la petite enfance (ou CPE) sont des institutions québécoises consacrées à l'éducation de jeunes enfants. Ce sont des organismes moraux à but non lucratif et des coopératives gérées par un conseil d'administration indépendant composé d'au moins deux tiers de parents utilisateurs des services de garde. Ces centres sont subventionnés par le Ministère de la Famille du gouvernement du Québec."
+   "text": "Les centres de la petite enfance (ou CPE) sont des institutions québécoises consacrées à l'éducation de jeunes enfants. Ce sont des organismes moraux à but non lucratif et des coopératives gérées par un conseil d'administration indépendant composé d'au moins deux tiers de parents utilisateurs des services de garde. Ces centres sont subventionnés par le Ministère de la Famille du gouvernement du Québec.\nCe réseau a été mis sur pied le 23 janvier 1997 par Pauline Marois, alors ministre de l'Éducation au sein du gouvernement du Québec, à partir des garderies sans but lucratif et des agences de garde en milieu familial. Basé sur les recommandations du rapport Un Québec fou de ses enfants qui mettait en évidence le besoin de stimulation des tout-petits, en particulier ceux des familles plus vulnérables, le réseau défendait le principe d'un accès à la garde d'enfants pour tous : aussi, lors de sa mise en œuvre, le projet a été surnommé « garderies à 5 $ », en raison du tarif quotidien uniforme que devaient appliquer ces centres."
   },
   {
    "title": "Congé parental au Québec",
@@ -1503,7 +1524,7 @@
    "theme": "services",
    "url": "https://fr.wikipedia.org/wiki/Soci%C3%A9t%C3%A9_des_alcools_du_Qu%C3%A9bec",
    "host": "fr.wikipedia.org",
-   "text": "La Société des alcools du Québec (SAQ) est une société d'État qui a pour mandat de faire le commerce des boissons alcoolisées sur tout le territoire du Québec. La SAQ coordonne aussi la vente du cannabis à fins récréatives suivant la légalisation de la substance en vertu de la loi fédérale sur le cannabis (C-45), par l'intermédiaire de sa filiale, la Société québécoise du cannabis."
+   "text": "La Société des alcools du Québec (SAQ) est une société d'État qui a pour mandat de faire le commerce des boissons alcoolisées sur tout le territoire du Québec. La SAQ coordonne aussi la vente du cannabis à fins récréatives suivant la légalisation de la substance en vertu de la loi fédérale sur le cannabis (C-45), par l'intermédiaire de sa filiale, la Société québécoise du cannabis.\nLe gouvernement du Québec crée en 1921 la Commission des liqueurs de Québec qui devient en 1961 la Régie des alcools du Québec et, en 1971, la Société des alcools du Québec.\nC'est en 1898 que le gouvernement du Canada tient un référendum sur la prohibition de l'alcool. Le « oui » l'emporte dans toutes les provinces canadiennes, sauf au Québec, où plus de 80 % de la population ayant voté (44 %) dit « non » au projet fédéral. La première étape de la gestion politique des problèmes liés à la prohibition fut la mise en place d’une commission d’enquête par le gouvernement de Lomer Grouin afin de satisfaire les fervents d’un régime prohibitionniste."
   },
   {
    "title": "Loto-Québec",
@@ -1511,7 +1532,7 @@
    "theme": "services",
    "url": "https://fr.wikipedia.org/wiki/Loto-Qu%C3%A9bec",
    "host": "fr.wikipedia.org",
-   "text": "La Société des loteries du Québec, plus connue sous le nom de Loto-Québec, est une société d'État québécoise de jeux de hasard et d'argent (dont la loterie publique) au Québec créée en 1969."
+   "text": "La Société des loteries du Québec, plus connue sous le nom de Loto-Québec, est une société d'État québécoise de jeux de hasard et d'argent (dont la loterie publique) au Québec créée en 1969.\nLoto-Québec offre différents types de jeux de hasard et d'argent. Par un réseau de plus de 8 500 détaillants, elle offre plusieurs types de produits de loterie: des instantanés (surnommés gratteux) des traditionnelles (ex. : La Mini) à accès direct (ou par terminal) comme la Lotto 6/49, le Lotto Max ou le Québec 49 et du pari sportif."
   },
   {
    "title": "Société des établissements de plein air du Québec",
@@ -1519,7 +1540,7 @@
    "theme": "services",
    "url": "https://fr.wikipedia.org/wiki/Soci%C3%A9t%C3%A9_des_%C3%A9tablissements_de_plein_air_du_Qu%C3%A9bec",
    "host": "fr.wikipedia.org",
-   "text": "La Société des établissements de plein air du Québec (Sépaq) est une société d'État du gouvernement du Québec assurant la gestion et la conservation de vingt-quatre parcs nationaux, de treize réserves fauniques, d'une partie de l'île d'Anticosti et de huit établissements touristiques à travers le territoire. Son siège social est situé dans la ville de Québec."
+   "text": "La Société des établissements de plein air du Québec (Sépaq) est une société d'État du gouvernement du Québec assurant la gestion et la conservation de vingt-quatre parcs nationaux, de treize réserves fauniques, d'une partie de l'île d'Anticosti et de huit établissements touristiques à travers le territoire. Son siège social est situé dans la ville de Québec.\nC'est en 1895 que commence l'aventure des parcs dans la province avec la création du parc de la Montagne-Tremblante (aujourd'hui le parc national du Mont-Tremblant). À cette époque, la désignation « parc » visait à assurer une exploitation durable des ressources forestières et fauniques plutôt qu'une protection totale du territoire. L'année suivante, le parc des Laurentides est à son tour créé (qui deviendra en 1981 la réserve faunique des Laurentides, le parc de la Jacques-Cartier et le parc des Grands-Jardins) et ce n'est qu'en 1937 qu'un troisième parc est désigné, soit le parc de la Gaspésie."
   },
   {
    "title": "Bibliothèque et Archives nationales du Québec",
@@ -1535,7 +1556,7 @@
    "theme": "services",
    "url": "https://fr.wikipedia.org/wiki/Commission_des_normes,_de_l%27%C3%A9quit%C3%A9,_de_la_sant%C3%A9_et_de_la_s%C3%A9curit%C3%A9_du_travail",
    "host": "fr.wikipedia.org",
-   "text": "La Commission des normes, de l'équité, de la santé et de la sécurité du travail (CNESST) est l'organisme principal responsable de l'application des lois du travail au Québec. Elle fait la promotion des droits et obligations des travailleurs et des employeurs au Québec. Elle en assure le respect auprès des travailleurs et des employeurs québécois."
+   "text": "La Commission des normes, de l'équité, de la santé et de la sécurité du travail (CNESST) est l'organisme principal responsable de l'application des lois du travail au Québec. Elle fait la promotion des droits et obligations des travailleurs et des employeurs au Québec. Elle en assure le respect auprès des travailleurs et des employeurs québécois.\nLa CNESST est née du regroupement de trois organismes qui œuvraient dans le milieu du droit du travail au Québec : la Commission de la santé et de la sécurité du travail (CSST), Commission des normes du travail (CNT) et la Commission de l'équité salariale (CES). Le projet de regrouper les organismes a été annoncé par le gouvernement Couillard lors de l'énoncé budgétaire de mars 2015. La loi regroupant les trois organismes est adoptée par l'Assemblée nationale en juin 2015 et elle entre en vigueur le 1er janvier 2016.\nLa CNESST a pour mission de faire la promotion des droits et des obligations en matière de travail et d’en assurer le respect, tant auprès des travailleurs que des employeurs du Québec."
   },
   {
    "title": "Jeunesse, J'écoute",
@@ -1543,7 +1564,7 @@
    "theme": "services",
    "url": "https://fr.wikipedia.org/wiki/Jeunesse,_J%27%C3%A9coute",
    "host": "fr.wikipedia.org",
-   "text": "Jeunesse, J'écoute (en anglais : Kids Help Phone) est un organisme sans but lucratif canadien, fondé en 1989, offrant un service de consultation par le téléphone et par le web pancanadien aux jeunes âgés de 4 à 21 ans. Ceux-ci peuvent y trouver une oreille attentive, obtenir de l'information sur différents sujets, et être référés au besoin à un organisme d'aide local."
+   "text": "Jeunesse, J'écoute (en anglais : Kids Help Phone) est un organisme sans but lucratif canadien, fondé en 1989, offrant un service de consultation par le téléphone et par le web pancanadien aux jeunes âgés de 4 à 21 ans. Ceux-ci peuvent y trouver une oreille attentive, obtenir de l'information sur différents sujets, et être référés au besoin à un organisme d'aide local.\nJeunesse, J'écoute reçoit en 2019 1,9 million de demandes cumulées, par téléphone et sur son site Internet. L'année suivante, dans le contexte de la pandémie de Covid-19, ce nombre bondit pour atteindre 15 millions. En 2020, des anciens employés du service d'écoute se plaignent de la difficulté des conditions de travail au sein des centres d'appel, qui les mèneraient « eux-mêmes au bord de l’épuisement professionnel ». Jeunesse, J'écoute ne répond pas à ces accusations. À partir de 2023, Jeunesse, J'écoute utilise le traitement par intelligence artificielle des demandes qui lui sont adressées. Le système détecte certaines expressions, associées à un niveau de gravité de la demande plus élevé."
   },
   {
    "title": "Office de la protection du consommateur",
@@ -1559,7 +1580,7 @@
    "theme": "services",
    "url": "https://fr.wikipedia.org/wiki/Tribunal_administratif_du_logement",
    "host": "fr.wikipedia.org",
-   "text": "Le Tribunal administratif du logement du Québec (TAL) est un organisme du gouvernement du Québec qui régit les relations entre les propriétaires de logements et leurs locataires. L'institution est nommée Régie du logement du Québec avant le 31 août 2020."
+   "text": "Le Tribunal administratif du logement du Québec (TAL) est un organisme du gouvernement du Québec qui régit les relations entre les propriétaires de logements et leurs locataires. L'institution est nommée Régie du logement du Québec avant le 31 août 2020.\nLe TAL a pour mission d'équilibrer les intérêts des locataires et des propriétaires. Elle fixe les conditions et augmentations du loyer acceptables et elle traite les litiges entre propriétaires et locataires, et elle dispose d'une compétence exclusive pour entendre les causes relatives aux baux résidentiels d'une valeur de moins de 70 000 $. Au Québec, le Code civil mandate le renouvellement automatique de bail chaque année, quand le propriétaire peut proposer une hausse de loyer. Si le locataire refuse l'augmentation tout en choisissant de rester, le propriétaire peut porter le dossier à la Régie. En cas de logement vacant, le propriétaire peut proposer quelques loyers, mais il doit indiquer le montant du dernier loyer, et le locataire peut refuser ou accepter et puis demander la fixation du loyer par la Régie."
   },
   {
    "title": "Direction de la protection de la jeunesse",
@@ -1712,6 +1733,28 @@
    "url": "https://fr.wikipedia.org/wiki/Engelure",
    "host": "fr.wikipedia.org",
    "text": "Les engelures, également appelées perniose, froidure, pernion, ou érythème pernio, ou gelure sont un type de blessure par le froid qui se traduit par des zones cutanées rouges à blanches et tendres, accompagnées de démangeaisons. Moins fréquemment, des cloques et des ulcérations peuvent survenir. Les engelures les plus fréquentes touchent les parties exposées du corps (nez, oreilles, joues, poignets), ainsi que les mains et les pieds en raison du réflexe de vasoconstriction périphérique induit par le froid, qui réduit considérablement la température des tissus.\nLes engelures surviennent généralement lors d'un travail pratiqué dans le froid, ou lors d'une activité sportive pratiquée sur une longue distance ou période (alpinisme et expédition) dans le froid (marche, jogging, course à pied, ski, biathlon, course d’aventure, triathlon, marathon, patinage ou hockey pratiqué en extérieur ou encore natation en eau froide…) ou plus généralement en raison d'une exposition prolongée au froid. Les facteurs de risque comprennent le lupus, le tabagisme, les antécédents familiaux et le syndrome de Raynaud. Le mécanisme sous-jacent comporte l'inflammation des petits vaisseaux sanguins. \nLe diagnostic est généralement fondé sur les symptômes et l'examen. Dès −15 °C, en présence de fort vent froid, notamment sur peau humide, une engelure peut apparaitre en quelques minutes. La résorption spontanée d'une engelure peut prendre une à deux semaines."
+  },
+  {
+   "title": "Recette de pouding chômeur (Rideau Hall)",
+   "url": "https://gg.ca/fr/recette-de-pouding-chomeur",
+   "host": "gg.ca",
+   "theme": "recettes",
+   "alias": [
+    "pouding chômeur",
+    "pudding chômeur"
+   ],
+   "text": "Pour un plat de 9 x 13 po (3 pintes), côtés de 3 po. Pâte : 3/4 tasse de beurre mou ; 1 1/3 tasse de sucre ; 1 œuf + 2 jaunes ; 1 tasse de lait tiède ; 2 c. à thé de vanille ou d'extrait d'érable ; 2 1/4 tasses de farine ; 4 1/2 c. à thé de poudre à pâte ; 1 pincée de sel. Sirop : 1 tasse de sirop d'érable ; 1 1/2 tasse de cassonade ; 3 tasses d'eau ; 1 c. à thé de sel. Étapes : 1) Four à 350 °F (175 °C). 2) Battre le beurre et le sucre, puis les œufs. 3) Ajouter la farine mélangée à la poudre à pâte et au sel, en alternant avec le lait et la vanille. 4) Étendre dans le plat non graissé. 5) Porter le sirop à ébullition et le verser doucement, chaud, sur la pâte (attention aux brûlures ; une plaque sous le plat). 6) Cuire de 40 minutes à 1 heure : un cure-dent doit ressortir propre. Le sirop descend et devient la sauce."
+  },
+  {
+   "title": "Tourtière",
+   "url": "https://fr.wikipedia.org/wiki/Tourti%C3%A8re",
+   "host": "fr.wikipedia.org",
+   "theme": "plats",
+   "alias": [
+    "tourtière québécoise",
+    "pâté à la viande"
+   ],
+   "text": "La tourtière est un plat traditionnel québécois de Noël et du jour de l'An, à base de viande recouverte de pâte. Selon la région, le mot désigne une tarte de viande hachée (parfois avec des pommes de terre), la tourtière du Lac-Saint-Jean (viandes et pommes de terre en cubes) ou le cipaille de la Gaspésie."
   },
   {
    "title": "Numéros utiles au Québec",

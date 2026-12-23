@@ -781,11 +781,86 @@
    ]
   },
   {
+   "id": "c-enf-pouding",
+   "mode": "ava",
+   "profil": "enfant",
+   "q": "C'est quoi un pouding chômeur ?",
+   "un_de": [
+    "g[âa]teau|p[âa]te",
+    "sirop|cassonade|sauce"
+   ],
+   "jamais": [
+    "\\briz\\b",
+    "\\bfilm\\b",
+    "\\bviande\\b"
+   ]
+  },
+  {
+   "id": "c-enf-tourtiere",
+   "mode": "ava",
+   "profil": "enfant",
+   "q": "C'est quoi une tourtière ?",
+   "un_de": [
+    "viande",
+    "p[âa]te|cro[ûu]te|tarte|p[âa]t[ée]"
+   ],
+   "jamais": [
+    "ustensile",
+    "sert à (faire )?cuire"
+   ]
+  },
+  {
+   "id": "c-enf-gourganes",
+   "mode": "ava",
+   "profil": "enfant",
+   "q": "C'est quoi de la soupe aux gourganes ?",
+   "un_de": [
+    "f[èe]ves?",
+    "orge|carottes?|l[ée]gumes|lard|b[œo]e?uf"
+   ],
+   "jamais": [
+    "\\briz\\b",
+    "marais|lait|pur[ée]e",
+    "poisson"
+   ]
+  },
+  {
+   "id": "c-enf-tire",
+   "mode": "ava",
+   "profil": "enfant",
+   "q": "C'est quoi de la tire d'érable ?",
+   "un_de": [
+    "sirop d['’]érable",
+    "neige"
+   ],
+   "jamais": [
+    "farine|\\bœufs?\\b|po[êe]le|g[âa]teau|fromage|pâté chinois",
+    "pneu",
+    "caoutchouc"
+   ]
+  },
+  {
+   "id": "c-enf-guedille",
+   "mode": "ava",
+   "profil": "enfant",
+   "q": "C'est quoi une guédille ?",
+   "un_de": [
+    "pain [àa] hot[- ]?dog|pain",
+    "salade|homard|mayonnaise|œufs|poulet"
+   ],
+   "jamais": [
+    "morve au nez"
+   ]
+  },
+  {
    "id": "c-pouding-chomeur",
    "mode": "ava",
    "profil": "adulte",
    "q": "Comment on fait un pouding chômeur ?",
    "doit": [
+    "4\\s?(1/2|½)|4,5",
+    "sucre(?! d)",
+    "poudre [àa] p[âa]te|levure chimique",
     "sirop|cassonade|érable"
    ],
    "un_de": [

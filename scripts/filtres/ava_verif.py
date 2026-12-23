@@ -1,7 +1,7 @@
 """
 title: Ava vérifie
 description: Avant de répondre à une question de faits (recette, plat, histoire, sciences, santé, lois, chiffres, lieux, personnes connues, actualité), Ava vérifie d'elle-même : Wikipédia d'abord, puis le moteur de recherche de la maison au besoin. Elle cite ses sources [1], [2]. Jamais pour une conversation personnelle, une détresse, du code ou de la rédaction ; la requête envoyée est neutre, sans nom ni détail personnel. Après une réponse qui donne un prix, des frais, un taux ou des heures d'ouverture, elle rappelle que ça change souvent et donne l'adresse du site officiel trouvé.
-version: 1.3.1
+version: 1.3.2
 """
 # Filtre global d'Open WebUI (installé par scripts/owui_verif.py), actif seulement pour les modèles de la valve « modeles ».
 # Pourquoi (2026-12-21) : « Recette de pâté chinois » donnait un plat à la sauce soya. Le modèle ne connaît pas bien les
@@ -113,6 +113,9 @@ CHIFFRE = re.compile(r"\b(prix d[eu']|combien coûte|combien vaut|population d|n
 # « Explique-moi la Révolution tranquille », « Raconte-moi Jacques Cartier » : un nom propre après explique/raconte.
 EXPLIQUE_NOM = re.compile(r"(?i:\b(explique|raconte|présente)(-moi)?) (?:(?i:le|la|les|l')\s?)?[A-ZÀ-Ý]")
 RECETTE = re.compile(r"\b(recettes?|ingrédients?|temps de cuisson|comment (faire|préparer|cuisiner|cuire) (un|une|des|du|de la|de l'|le|la|les|l'))", I)
+# « Comment on fait un pouding chômeur ? » : une recette, mais seulement si c'est un plat du savoir local (« Comment on fait une
+# division ? » n'en est pas une)
+COMMENT_ON = re.compile(r"\bcomment (on|tu|je|vous|nous|ça se|se) (fais|fait|faites|faisons|prépare\w*|cuisine\w*|cuit)\b", I)
 FAIT = re.compile(r"(c'est quoi|c est quoi|cest quoi|qu'est-ce qu'(un|une|on appelle)|qu'est-ce que (c'est|le|la|les|l')|que veut dire|"
                   r"ça veut dire quoi|veut dire quoi|que signifie|signifie quoi|définition|\bdéfinis|"
                   r"\bqui (est|était|sont|étaient|a été|a inventé|a découvert|a fondé|a écrit|a composé|a peint|a gagné|a créé|a construit)\b|"
@@ -190,7 +193,7 @@ def requetes(question, type_, noms=()):
     web = [m for m in mots if m.lower() not in PERSONNEL][:14]
     if type_ == "sante":
         web += [g for b, g in GENERIQUE_MED.items() if b in t.lower() and g not in t.lower()][:1]
-    if type_ == "recette" and not any(m.lower().startswith("recette") for m in web):
+    if type_ == "recette" and re.search(r"cuisin|cuire|cuisson|prépar|ingrédient", t, I) and not any(m.lower().startswith("recette") for m in web):
         web = ["recette"] + [m for m in web if m.lower() not in ("de", "du", "des", "d", "la", "le", "les", "une", "un")]
     if type_ == "loi" and not any(_plat(m) in ("quebec", "canada", "canadien", "quebecois") for m in web):
         web = web + ["Québec"]
@@ -281,6 +284,8 @@ NOTE_RECENT = ("\n- La question porte sur une information qui change avec le tem
                "réponds seulement avec ce que disent les extraits, en privilégiant le plus récent. S'ils ne nomment pas la "
                "réponse, dis que tu n'as pas pu le confirmer et que ce que tu sais peut être dépassé ; ne donne jamais un nom "
                "de mémoire comme une certitude.")
+NOTE_RECETTE = ("\n- Recette : la liste des ingrédients avec leurs quantités (exactement celles des extraits, s'ils en donnent), puis les "
+                "étapes numérotées, sans oublier d'ingrédient.")
 SANS_SOURCE = """{mark}
 La question porte sur une information qui change avec le temps (qui occupe un poste en ce moment, nouvelles, résultat
 récent) et aucune source récente n'a pu être consultée. Tes connaissances ont une date limite et peuvent être dépassées :
@@ -881,7 +886,7 @@ class Filter:
                 self._savoir = (mt, [])
         return self._savoir[1]
 
-    def _local(self, q, noms_seulement=False):
+    def _local(self, q, noms_seulement=False, recette=False):
         """Fiches du savoir local qui parlent de la requête. Sûr : le nom de la fiche (ou un autre nom) est en entier dans
         la requête et en couvre l'essentiel (« Vladimir Poutine » ne donne pas la poutine). Approché (secours hors ligne
         seulement) : la requête presque entière se retrouve dans le titre et le début de la fiche."""
@@ -890,20 +895,28 @@ class Filter:
         mq = {_plat(m).rstrip("s") for m in _mots(q) if len(m) > 2}
         if not mq:
             return []
-        notes = []
+        ordre = lambda t: [_plat(m).rstrip("s") for m in _mots(t) if m.lower() not in STOP and len(m) > 1]  # « Érable à sucre » n'est pas « Sucre d'érable »
+        notes, suite = [], ordre(q)
         for f in self._fiches():
+            if f.get("theme") == "recettes" and not recette:
+                continue  # les quantités servent seulement à qui demande comment faire
             meilleur = 0
             for n in [f.get("title", "")] + list(f.get("alias") or []):
-                mn = {_plat(m).rstrip("s") for m in _mots(n.split(" (")[0]) if len(m) > 2}
+                # sans les mots vides, déjà retirés de la requête : « Soupe aux gourganes » n'était jamais retrouvée
+                mn = {_plat(m).rstrip("s") for m in _mots(n.split(" (")[0]) if len(m) > 2 and m.lower() not in STOP}
                 if mn and mn <= mq and (len(mn) / len(mq) > 0.5 or (len(mn) >= 2 and len(mn) / len(mq) >= 0.5)):
-                    meilleur = max(meilleur, 10 + len(mn))
+                    meilleur = max(meilleur, 10 + len(mn) + (0.5 if ordre(n.split(" (")[0]) == suite else 0))
             if not meilleur and not noms_seulement and len(mq) >= 2 and pertinent(q, f.get("title", ""), f.get("text", "")[:300]):
                 meilleur = 1
             if meilleur:
-                notes.append((meilleur, f))
+                notes.append((meilleur + (5 if f.get("theme") == "recettes" and meilleur > 1 else 0), f))
         notes.sort(key=lambda x: -x[0])
         return [{"title": f["title"], "url": f.get("url", ""), "host": f.get("host") or "savoir local",
                  "text": _phrase(f.get("text", ""), 1100 if i == 0 else 350)} for i, (_, f) in enumerate(notes[:2])]
+
+    def _est_plat(self, q):
+        noms = {n["title"] for n in self._local(q, noms_seulement=True, recette=True)[:1]}
+        return any(f.get("title") in noms and f.get("theme") in ("plats", "recettes") for f in self._fiches())
 
     # ---------- sources en ligne ----------
     def _sortie_permise(self):
@@ -1156,7 +1169,7 @@ class Filter:
         return []
 
     async def _chercher(self, type_, q_wiki, q_web, safe):
-        sur = self._local(q_wiki, noms_seulement=True)
+        sur = self._local(q_wiki, noms_seulement=True, recette=type_ == "recette")
         if sur and type_ in ("recette", "fait"):
             return sur, "local"  # fait stable déjà connu : rien ne sort de la maison
         # Un poste ou une nouvelle : la fiche locale est générale ou ancienne, jamais une réponse (banc du 2026-12-21).
@@ -1347,9 +1360,13 @@ class Filter:
             return body
         prives = [m.strip() for m in v.mots_prives.split(",") if m.strip()]
         type_ = a_verifier(textes[-1], textes[-2] if len(textes) > 1 and textes[-2] else "", prives)
+        question = textes[-1]
+        if type_ in (None, "fait") and COMMENT_ON.search(question):  # mêmes garde-fous, avec la tournure reconnue
+            faire = COMMENT_ON.sub("comment faire", question, count=1)
+            if a_verifier(faire, "", prives) == "recette" and self._est_plat(requetes(faire, "recette", ())[0]):
+                type_, question = "recette", faire
         if not type_:
             return body
-        question = textes[-1]
         m = SUITE.match(_norm(question))
         if m and type_ in ("recette", "fait") and not (RECETTE.search(question) or FAIT.search(question)):
             question = ("recette " if type_ == "recette" else "") + m.group("x")
@@ -1372,7 +1389,7 @@ class Filter:
                 await emit({"type": "status", "data": {"description": "Vérification : rien de fiable trouvé", "done": True, "hidden": True}})
             return body
         lignes = "\n".join(f"[{i}] {x['title']} ({x['host']}) : {x['text']}" for i, x in enumerate(sources, 1))
-        extra = (NOTE_RECENT if type_ == "recent" else "") + (NOTE_ENFANT if profil == "enfant" else "")
+        extra = (NOTE_RECENT if type_ == "recent" else NOTE_RECETTE if type_ == "recette" else "") + (NOTE_ENFANT if profil == "enfant" else "")
         self._injecter(body, NOTE.format(mark=MARK, sources=lignes, enfant=extra))
         if emit:
             for x in sources:
