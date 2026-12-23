@@ -24,11 +24,16 @@ Mes sources : à ta première visite comme administrateur, Ava ajoute toute seul
 seulement à partir des documents que tu lui donnes (PDF, Word, PowerPoint, texte), avec la source de chaque affirmation.
 Tes documents restent sur ce PC. Dans une conversation : choisis « Ava – Mes sources », puis tape # pour choisir tes documents.
 
+Pause pendant les jeux (facultative) : si Steam est installé, l'installateur te la propose. Quand un jeu Steam est ouvert,
+Ava éteint son moteur d'IA et laisse toute la carte graphique au jeu. Pendant la partie, elle affiche « Ava fait une petite
+pause » à toute la famille, puis revient seule à la fermeture. Pour l'activer ou la retirer : relance « Installer Ava ».
+
 Mettre à jour : télécharge le nouveau ava-kit.zip, débloque-le et extrais-le comme ci-dessus, puis relance « Installer Ava ».
 Tes comptes et tes conversations sont gardés. Avec ton accord, Ava t'avertit dans l'appli quand une nouvelle version est
 publiée : une fois par jour, elle regarde la page publique du projet sur GitHub, sans rien envoyer sur toi ni sur ta famille.
 
-Désinstaller : dans le dossier %USERPROFILE%\Ava, « docker compose -p ava down -v » (efface aussi les conversations),
+Désinstaller : si tu as activé la pause pendant les jeux, relance d'abord « Installer Ava » et réponds non à cette question.
+Ensuite, dans le dossier %USERPROFILE%\Ava, « docker compose -p ava down -v » (efface aussi les conversations),
 puis désinstaller Ollama et Docker Desktop depuis les Paramètres de Windows.
 
 Licence : l'installation d'Ava est gratuite. La vente et la revente sont interdites, y compris pour les

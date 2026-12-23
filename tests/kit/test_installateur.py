@@ -44,6 +44,32 @@ def bloc_config(ps1):
     return m.group(1) if m else ""
 
 
+def essai_pause(ps1, tmp):
+    """Questions de la pause pendant les jeux : clavier, Steam et tâche planifiée simulés ; rien n'est installé."""
+    bloc = lambda n: (re.search(rf"# {n}:debut[^\n]*\n(.*?)\n# {n}:fin", ps1, re.S) or [None, ""])[1]
+    fonctions = "\n".join(re.findall(r"^function Ask(?:Non)?\(.*$", ps1, re.M))
+    dest = tmp / "pause"
+    dest.mkdir()
+    (dest / "ava-pause-jeux.ps1").write_text("param([switch]$Install, [switch]$Retirer)\nSet-Content \"$PSScriptRoot\\appel.txt\" "
+                                             "$(if ($Install) { 'Install' } elseif ($Retirer) { 'Retirer' })", encoding="utf-8-sig")
+    for nom, steam, deja, clavier, choix, appel in (
+            ("sans Steam : aucune question, rien d'installé", 0, 0, None, "False", ""),
+            ("Steam, Entrée : non par défaut", 1, 0, "", "False", ""),
+            ("Steam, « o » : activée", 1, 0, "o", "True", "Install"),
+            ("mise à jour, Entrée : reste activée", 1, 1, "", "True", "Install"),
+            ("mise à jour, « n » : retirée", 1, 1, "n", "False", "Retirer")):
+        (dest / "appel.txt").unlink(missing_ok=True)
+        s = dest / "essai.ps1"
+        s.write_text("$ErrorActionPreference = 'Stop'\n$script:q = 0\nfunction Say { }\n"
+                     f"function Read-Host($t) {{ $script:q++; '{clavier or ''}' }}\n"
+                     f"function Get-ScheduledTask {{ if ({deja}) {{ 'tache' }} }}\nfunction Test-Path($p) {{ [bool]{steam} }}\n"
+                     f"$dest = '{dest}'\n{fonctions}\n{bloc('question-pause')}\n{bloc('tache-pause')}\nWrite-Output \"$pauseJeux $script:q\"\n", encoding="utf-8-sig")
+        r = subprocess.run(["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(s)], capture_output=True, text=True,
+                           encoding="utf-8", errors="replace")
+        fait = (dest / "appel.txt").read_text(encoding="utf-8-sig").strip() if (dest / "appel.txt").exists() else ""
+        ok(f"pause pendant les jeux, {nom}", r.stdout.split() == [choix, "0" if clavier is None else "1"] and fait == appel, f"{r.stdout.strip()} / {fait} / {r.stderr[-200:]}")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--zip", default=str(ROOT / "ui" / "kit" / "ava-kit.zip"))
@@ -71,7 +97,7 @@ def main():
         script.write_text("$ErrorActionPreference = 'Stop'\nfunction Say { }\n"
                           f"$kit = '{kit}'\n$dest = '{dest}'\n$model = 'qwen3:8b'\n$ctx = 16384\n$prenom = 'Testeur'\n"
                           "$modelNom = 'Qwen3 8B'\n$taches = 'qwen3:1.7b'\n$webModel = $model\n$webCtx = $ctx\n$webThink = $false\n"
-                          "$webTemp = $null\n$vision = ''\n$dictee = 'large-v3-turbo'\n$web = $true\n" + bloc + "\n" + config + "\n",
+                          "$webTemp = $null\n$vision = ''\n$dictee = 'large-v3-turbo'\n$web = $true\n$pauseJeux = $false\n" + bloc + "\n" + config + "\n",
                           encoding="utf-8-sig")
         secrets = []
         for passage in (1, 2):
@@ -89,6 +115,11 @@ def main():
         ok("machine.json : recherche web acceptée, sans vision, modèle Web = modèle choisi",
            mj.get("WEB_ACTIF") is True and mj.get("SEARXNG") == "http://searxng:8080/search" and mj.get("VISION_ACTIVE") is False
            and mj.get("MODELE_WEB") == "qwen3:8b" and mj.get("THINK_WEB") is False and mj.get("TEMPERATURE_WEB") is None, str(mj)[:300])
+        ok("pause pendant les jeux : désactivée par défaut (question « o/N », filtre non installé)",
+           mj.get("PAUSE_JEUX") is False and re.search(r"AskNon '  Activer la pause pendant les jeux", ps1))
+        ok("pause pendant les jeux : script copié dans le dossier d'Ava, prêt si on l'active plus tard", (dest / "ava-pause-jeux.ps1").is_file())
+        if not a.installateur:
+            essai_pause(ps1, tmp)
         env = (dest / ".env").read_text(encoding="utf-8") if (dest / ".env").exists() else ""
         ok(".env active le profil « web » de docker-compose", "COMPOSE_PROFILES=web" in env and "AVA_WEB=True" in env, env)
         ok("SearXNG : clé secrète générée sur place (64 caractères), gardée à la mise à jour", secrets[0] and secrets[0] == secrets[1], str(secrets))

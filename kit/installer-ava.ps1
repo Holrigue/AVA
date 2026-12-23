@@ -8,7 +8,8 @@ Ce qu'il fait, dans l'ordre, en te demandant ton accord :
   2. installe Ollama (le moteur des modèles) et Docker Desktop (pour l'interface) s'ils manquent ;
   3. te demande si Ava peut chercher sur le Web (relais privé SearXNG) et décrire les images jointes (vision locale) ;
   4. copie Ava dans %USERPROFILE%\Ava, télécharge les modèles, démarre l'interface ;
-  5. crée l'icône « Ava » sur le Bureau et ouvre Ava dans le navigateur.
+  5. si Steam est installé, te propose la pause pendant les jeux (facultative, désactivée par défaut) ;
+  6. crée l'icône « Ava » sur le Bureau et ouvre Ava dans le navigateur.
 À la première visite de l'administrateur, l'interface installe d'elle-même le reste d'Ava (modes Ava, Web, Code et
 Autodéfense, encadrement selon l'âge, vérification des faits, vision, réglages) : les mêmes fonctions que l'Ava d'origine.
 Aucune conversation n'est envoyée nulle part. Internet sert à télécharger les logiciels et les modèles et, si tu l'acceptes,
@@ -22,6 +23,7 @@ $url = 'http://127.0.0.1:3000'
 function Say($t, $c = 'Gray') { Write-Host $t -ForegroundColor $c }
 function Step($n, $t) { Write-Host ''; Write-Host "── Étape $n · $t" -ForegroundColor Yellow }
 function Ask($q) { $r = Read-Host "$q (O/n)"; return ($r -eq '' -or $r -match '^[oOyY]') }
+function AskNon($q) { return ((Read-Host "$q (o/N)") -match '^[oOyY]') }   # Entrée = non
 function Stop-Kit($t) { Say $t 'Red'; Say 'Rien n''est perdu : corrige ce point, puis relance « Installer Ava ».' 'Red'; Read-Host 'Appuie sur Entrée pour fermer'; exit 1 }
 function Find-Ollama {
     $c = Get-Command ollama -ErrorAction SilentlyContinue; if ($c) { return $c.Source }
@@ -143,12 +145,26 @@ if ($vision) {
     Say '  Les yeux d''Ava : Ava peut regarder une photo ou une capture d''écran que tu joins (tout reste sur ce PC).'
     if (-not ($freeGb -ge 38 -and (Ask '  Ajouter le modèle de vision ? (environ 6 Go)'))) { $vision = '' }
 }
+# question-pause:debut (vérifié par tests/kit/test_installateur.py)
+# Pause pendant les jeux : proposée seulement si Steam est là ; « non » par défaut, sauf si elle est déjà activée (mise à jour)
+$pauseDeja = [bool](Get-ScheduledTask -TaskName 'Ava - pause pendant les jeux' -ErrorAction SilentlyContinue)
+$pauseJeux = $false
+if ($pauseDeja -or (Test-Path 'HKCU:\Software\Valve\Steam')) {
+    Say ''
+    Say '  Pause pendant les jeux (facultative)' 'Yellow'
+    Say '   Quand un jeu Steam est ouvert, Ava peut éteindre son moteur d''IA (Ollama) et laisser toute la carte graphique au jeu.'
+    Say '   Pendant la partie, elle ne répond à personne : un message dit qu''elle fait une petite pause. Elle revient seule à la fermeture.'
+    Say '   Un petit script invisible, lancé à l''ouverture de ta session, regarde si un jeu Steam est ouvert. Rien n''est envoyé ni gardé.'
+    if ($pauseDeja) { $pauseJeux = Ask '  La pause est activée. La garder ?' } else { $pauseJeux = AskNon '  Activer la pause pendant les jeux ?' }
+}
+# question-pause:fin
 # copie:debut (vérifié par tests/kit/test_installateur.py : chaque fichier que docker-compose.yml monte doit exister)
 New-Item -ItemType Directory -Force $dest | Out-Null
 Copy-Item (Join-Path $kit 'docker-compose.yml') $dest -Force
 Copy-Item (Join-Path $kit 'ui') $dest -Recurse -Force
 Copy-Item (Join-Path $kit 'branding') $dest -Recurse -Force
 if (Test-Path (Join-Path $kit 'ava.ico')) { Copy-Item (Join-Path $kit 'ava.ico') $dest -Force }
+Copy-Item (Join-Path $kit 'ava-pause-jeux.ps1') $dest -Force
 $mf = (Get-Content (Join-Path $kit 'Modelfile.ava.template') -Raw -Encoding UTF8).Replace('{{MODEL}}', $model).Replace('{{CTX}}', "$ctx").Replace('{{PRENOM}}', $prenom.Trim())
 [IO.File]::WriteAllText((Join-Path $dest 'Modelfile.ava'), $mf, (New-Object Text.UTF8Encoding $false))
 # copie:fin
@@ -159,6 +175,7 @@ $machine = [ordered]@{
     MODELE_WEB = $webModel; CTX_WEB = $webCtx; THINK_WEB = $webThink; TEMPERATURE_WEB = $webTemp
     VISION = $vision; VISION_ACTIVE = [bool]$vision; DICTEE = $dictee
     WEB_ACTIF = [bool]$web; SEARXNG = $(if ($web) { 'http://searxng:8080/search' } else { '' }); WIKIPEDIA = $(if ($web) { 'fr' } else { '' })
+    PAUSE_JEUX = [bool]$pauseJeux
 }
 New-Item -ItemType Directory -Force (Join-Path $dest 'ui\kit') | Out-Null
 [IO.File]::WriteAllText((Join-Path $dest 'ui\kit\machine.json'), ($machine | ConvertTo-Json), $utf8)
@@ -206,6 +223,15 @@ if ($dictee) {
         $machine.DICTEE = ''; [IO.File]::WriteAllText((Join-Path $dest 'ui\kit\machine.json'), ($machine | ConvertTo-Json), $utf8)
     } else { Say '  Dictée vocale : prête' 'Green' }
 }
+
+# tache-pause:debut (vérifié par tests/kit/test_installateur.py)
+# Pause pendant les jeux : tâche planifiée dans ton profil (sans droits d'administrateur), retirée si tu réponds non
+if ($pauseJeux -or $pauseDeja) {
+    & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $dest 'ava-pause-jeux.ps1') $(if ($pauseJeux) { '-Install' } else { '-Retirer' }) | Out-Null
+    if ($LASTEXITCODE) { Say '  La pause pendant les jeux n''a pas pu être réglée. Ava fonctionne quand même ; relance l''installateur pour réessayer.' 'DarkYellow' }
+    else { Say $(if ($pauseJeux) { '  Pause pendant les jeux : activée' } else { '  Pause pendant les jeux : retirée' }) 'Green' }
+}
+# tache-pause:fin
 
 # Icône sur le Bureau
 $lnk = Join-Path ([Environment]::GetFolderPath('Desktop')) 'Ava.url'

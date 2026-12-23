@@ -125,6 +125,7 @@ def bureau(b):
     # Recherche
     page.locator("#rail .item[aria-label='Web : recherche privée']").click()
     check("recherche : page d'accueil", page.locator("#v-search .sr-land").is_visible())
+    check("recherche : menu Ava, Web, Code, Travail présent, Web allumé", page.locator("#v-search .modes button").all_inner_texts() == ["Ava", "Web", "Code", "Travail"] and page.locator("#v-search .modes .on").inner_text() == "Web")
     check("recherche adulte : filtre réglable", page.locator("#v-search select").count() == 1)
     page.locator("#v-search [data-s='hameçonnage']").click()
     page.wait_for_timeout(1500)
@@ -133,6 +134,10 @@ def bureau(b):
     page.fill("#v-search input", "aurores boréales")
     page.keyboard.press("Enter")
     check("recherche libre : liens vers de vrais moteurs", page.locator(".sr-item a[href*='duckduckgo.com']").count() == 1 and page.locator(".sr-item a[href*='wikipedia.org']").count() == 1)
+
+    check("recherche avec résultats : menu toujours là", page.locator("#v-search .sr-head .modes button").count() == 4 and page.locator("#v-search .modes button", has_text="Code").is_visible())
+    page.locator("#v-search .modes button", has_text="Code").click()
+    check("recherche : le menu mène à Code", page.locator("#v-home .modes .on").inner_text() == "Code")
 
     # Notes
     page.locator("#rail .item[aria-label='Notes']").click()

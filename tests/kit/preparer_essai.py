@@ -32,6 +32,7 @@ def main():
     ap.add_argument("--modele-web", default="", help="gros modèle du mode Web (ex. gpt-oss:20b) ; vide : le modèle choisi")
     ap.add_argument("--vision", default="", help="modèle de vision (ex. qwen3-vl:8b-instruct) ; vide : sans vision")
     ap.add_argument("--dictee", default="large-v3-turbo", help="modèle Whisper de la dictée (1,6 Go) ; vide : modèle de base")
+    ap.add_argument("--pause-jeux", action="store_true", help="activer l'option de pause pendant les jeux (le guetteur lui-même n'est pas installé)")
     ap.add_argument("--retirer", action="store_true")
     a = ap.parse_args()
     racine = Path(a.dossier)
@@ -62,7 +63,7 @@ def main():
             "".join(f"${k} = {ps(v)}\n" for k, v in {
                 "kit": str(kit), "dest": str(dest), "model": a.modele, "ctx": a.ctx, "prenom": "Essai", "modelNom": nom, "taches": "qwen3:1.7b",
                 "webModel": a.modele_web if gros else a.modele, "webCtx": 32768 if gros else a.ctx, "webThink": None if gros else False,
-                "webTemp": 1 if gros else None, "vision": a.vision, "dictee": a.dictee, "web": web}.items()))
+                "webTemp": 1 if gros else None, "vision": a.vision, "dictee": a.dictee, "web": web, "pauseJeux": a.pause_jeux}.items()))
     script = racine / "preparer.ps1"
     script.write_text(tete + copie + "\n" + config + "\n", encoding="utf-8-sig")
     r = subprocess.run(["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(script)], capture_output=True, text=True)

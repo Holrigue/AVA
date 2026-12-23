@@ -749,22 +749,22 @@ html:not(.dark) :is(#ava-family, #ava-import, #ava-parents, #ava-profils) .fm-da
 html.ava-drawer-open [data-tippy-root] { display: none !important; }
 
 /* Accueil : onglets de mode (Ava · Recherche web · Code), bien visibles sous la salutation */
-#ava-hello .ava-modes { display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 18px 0 0; padding: 5px; border-radius: 999px;
+:is(#ava-hello, #ava-search) .ava-modes { display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 18px 0 0; padding: 5px; border-radius: 999px;
   background: var(--glass-strong, var(--surface)); border: 1px solid var(--glass-edge, var(--line)); }
-#ava-hello .ava-modes a { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 0 16px 0 12px; border-radius: 999px; text-decoration: none;
+:is(#ava-hello, #ava-search) .ava-modes a { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 0 16px 0 12px; border-radius: 999px; text-decoration: none;
   color: var(--text-dim); font-size: 14.5px; font-weight: 650; transition: background .15s ease, color .15s ease; }
-#ava-hello .ava-modes a svg { width: 17px; height: 17px; }
-#ava-hello .ava-modes a:hover { color: var(--text); background: var(--surface-2); }
-#ava-hello .ava-modes a.on { background: var(--accent); color: var(--on-accent); }
+:is(#ava-hello, #ava-search) .ava-modes a svg { width: 17px; height: 17px; }
+:is(#ava-hello, #ava-search) .ava-modes a:hover { color: var(--text); background: var(--surface-2); }
+:is(#ava-hello, #ava-search) .ava-modes a.on { background: var(--accent); color: var(--on-accent); }
 .text-start > .ava-hero-host #ava-hello .ava-modes { align-self: flex-start; }
-#ava-hello .ava-modes a { white-space: nowrap; }
-#ava-hello .ava-modes .s { display: none; }
+:is(#ava-hello, #ava-search) .ava-modes a { white-space: nowrap; }
+:is(#ava-hello, #ava-search) .ava-modes .s { display: none; }
 @media (max-width: 767px), (max-height: 500px) and (pointer: coarse) {
   /* Une seule rangée, cases égales, libellés courts (Ava · Web · Code) : tient même avec un grand texte sur le téléphone */
-  #ava-hello .ava-modes { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; flex-wrap: nowrap; gap: 4px; width: min(100%, 340px); box-sizing: border-box; }
-  #ava-hello .ava-modes a { justify-content: center; gap: 6px; min-height: 42px; padding: 0 8px; font-size: 14px; min-width: 0; }
-  #ava-hello .ava-modes .l { display: none; }
-  #ava-hello .ava-modes .s { display: inline; overflow: hidden; text-overflow: ellipsis; }
+  :is(#ava-hello, #ava-search) .ava-modes { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; flex-wrap: nowrap; gap: 4px; width: min(100%, 340px); box-sizing: border-box; }
+  :is(#ava-hello, #ava-search) .ava-modes a { justify-content: center; gap: 6px; min-height: 42px; padding: 0 8px; font-size: 14px; min-width: 0; }
+  :is(#ava-hello, #ava-search) .ava-modes .l { display: none; }
+  :is(#ava-hello, #ava-search) .ava-modes .s { display: inline; overflow: hidden; text-overflow: ellipsis; }
 }
 /* Tiroir : nouveau projet */
 #ava-drawer .dr-newp { display: flex; gap: 6px; padding: 4px 4px 2px; }
@@ -938,8 +938,8 @@ html.ava-ui .ava-continue a .font-medium, html.ava-ui .ava-continue a b { color:
   html.ava-ui input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), html.ava-ui select, html.ava-ui textarea,
   html.ava-ui #chat-input, html.ava-ui #chat-input p, html.ava-ui [contenteditable="true"] { font-size: 16px !important; }
   /* Onglets de mode : icône au-dessus du libellé (« Travail » n'est plus coupé), 52 px de haut */
-  #ava-hello .ava-modes a { flex-direction: column; gap: 2px; min-height: 52px; padding: 4px 4px; font-size: 12.5px; }
-  #ava-hello .ava-modes a .l { overflow: visible; text-overflow: clip; }
+  :is(#ava-hello, #ava-search) .ava-modes a { flex-direction: column; gap: 2px; min-height: 52px; padding: 4px 4px; font-size: 12.5px; }
+  :is(#ava-hello, #ava-search) .ava-modes a .l { overflow: visible; text-overflow: clip; }
   /* M1 (projets) : bouton Menu d'Ava dans la vue à onglets d'Open WebUI ; le tiroir passe par-dessus */
   #ava-tabs-menu { flex-shrink: 0; width: 40px; height: 40px; display: grid; place-items: center; border: 0; border-radius: 12px; background: var(--accent); color: var(--on-accent); margin-right: 6px; }
   #ava-tabs-menu svg { width: 18px; height: 18px; }
@@ -962,11 +962,11 @@ html.ava-ui #chat-input .is-editor-empty:first-child::before, html.ava-ui #chat-
    accueil réduit aux onglets de mode, marges d'Open WebUI retirées pour que la zone de texte reste visible */
 @media (max-height: 500px) and (pointer: coarse) {
   /* 2026-12-19 : on garde le bouton Menu de gauche (il ne bouge plus quand le clavier s'ouvre) ; la pastille centrale ne sert que s'il manque */
-  html.ava-ui:not(.ava-auth):not(.ava-drawer-open):not(.ava-sidebar-open):not(.ava-has-toggle) #ava-mnav { display: inline-flex !important; top: 6px; padding-top: 4px; padding-bottom: 4px; }
+  html.ava-ui:not(.ava-auth):not(.ava-drawer-open):not(.ava-sidebar-open):not(.ava-has-toggle):not(.ava-search-on) #ava-mnav { display: inline-flex !important; top: 6px; padding-top: 4px; padding-bottom: 4px; }
   html.ava-ui .py-24 { padding-top: 44px !important; padding-bottom: 4px !important; }
   #ava-hello .ava-hello-t { display: none; }
-  #ava-hello .ava-modes { margin-top: 0; }
-  #ava-hello .ava-modes a { min-height: 44px; flex-direction: row; }
+  :is(#ava-hello, #ava-search) .ava-modes { margin-top: 0; }
+  :is(#ava-hello, #ava-search) .ava-modes a { min-height: 44px; flex-direction: row; }
 }
 
 /* =====================  Recherche web façon moteur de recherche (#ava-search) — maquette branding/maquettes/recherche-web.html  ===================== */
@@ -977,7 +977,7 @@ html.ava-ui #chat-input .is-editor-empty:first-child::before, html.ava-ui #chat-
 #ava-search svg.icon { width: 18px; height: 18px; flex-shrink: 0; }
 #ava-search button { font-family: inherit; color: inherit; }
 .sr-wrap { max-width: 1180px; margin: 0 auto; padding: 18px 28px 48px; }
-.sr-head { display: flex; align-items: center; gap: 16px; position: sticky; top: -18px; z-index: 3; padding: 18px 0 10px; margin-top: -18px;
+.sr-head { display: flex; align-items: center; gap: 16px; position: sticky; top: -10px; z-index: 3; padding: 18px 0 10px; margin-top: -18px;
   background: linear-gradient(color-mix(in srgb, var(--bg) 94%, transparent) 75%, transparent); }
 .sr-brand { display: flex; align-items: center; gap: 10px; white-space: nowrap; }
 .sr-brand .sr-logo { width: 64px; height: auto; display: block; }
@@ -1047,14 +1047,31 @@ html:not(.dark) .sr-priv svg.icon { color: var(--ava-olive); }
 .sr-land .sr-box { width: min(680px, 100%); flex: none; height: 56px; }
 .sr-land-p { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 13px; color: var(--text-dim); }
 .sr-land .sr-menu { position: absolute; top: 14px; left: 14px; }
+/* Menu des modes (Ava, Web, Code, Travail) : sous le titre à l'arrivée, dans la barre du haut avec les résultats */
+.sr-modes { display: flex; justify-content: center; max-width: 100%; }
+.sr-modes:empty { display: none; }
+#ava-search .ava-modes { margin: 0; }
+.sr-land .sr-modes { width: 100%; }
+#ava-search .sr-head .ava-modes { padding: 4px; gap: 2px; flex-wrap: nowrap; }
+#ava-search .sr-head .ava-modes a { min-height: 40px; padding: 0 13px 0 10px; font-size: 13.5px; }
+.sr-head .sr-modes { flex-shrink: 0; }
+@media (max-width: 1180px) { .sr-head .sr-brand { display: none; } }
 /* Cellulaire et tablette étroite */
 @media (max-width: 860px) { .sr-grid { grid-template-columns: 1fr; gap: 0; } .sr-side { margin-top: 18px; } .sr-news { grid-template-columns: 1fr 1fr; } .sr-news a:nth-child(3) { display: none; } }
 @media (max-width: 767px), (max-height: 500px) and (pointer: coarse) {
-  .sr-wrap { padding: 8px 16px 40px; } .sr-head { flex-wrap: wrap; gap: 10px; top: -8px; padding-top: 10px; margin-top: -8px; }
+  .sr-wrap { padding: 8px 16px 40px; } .sr-head { flex-wrap: wrap; gap: 10px; top: -4px; padding-top: 10px; margin-top: -8px; }
   .sr-menu { display: grid; } .sr-brand .sr-logo { width: 52px; } .sr-head .sr-box { flex-basis: 100%; height: 48px; }
   .sr-vid img, .sr-vph { width: 120px; } .sr-imgs { grid-template-columns: 1fr 1fr; }
   .sr-ask small { display: none; }
   html.ava-search-on #ava-mnav, html.ava-search-on #ava-report-btn { display: none !important; }
+}
+@media (max-height: 500px) and (pointer: coarse) { .sr-land { gap: 12px; padding: 14px 24px 20px; } .sr-land .sr-logo-big { width: 92px; } .sr-land h1 { font-size: 20px; } }
+/* Cellulaire, avec les résultats : le bouton Menu et les modes sur une ligne, la barre de recherche dessous */
+@media (max-width: 767px), (max-height: 500px) and (pointer: coarse) {
+  .sr-head .sr-modes { flex: 1; min-width: 0; }
+  #ava-search .sr-head .ava-modes { width: 100%; padding: 3px; }
+  #ava-search .sr-head .ava-modes a { flex-direction: row; min-height: 40px; padding: 0 3px; font-size: 13px; }
+  #ava-search .sr-head .ava-modes a svg.icon { display: none; }
 }
 /* Étape 2 : « Ava résume » */
 .sr-ai { border-radius: 22px; padding: 18px 20px 14px; margin: 0 0 20px; position: relative; border: 1px solid var(--glass-edge);

@@ -239,6 +239,7 @@ Chaque membre a son compte, avec un encadrement adapté à son âge (voir [Selon
 - **Travail** : un espace séparé dont la mémoire ne se mélange pas à la vie de famille.
 - **Les yeux d'Ava** : joignez une photo ou une capture d'écran, Ava la décrit ou vous aide à repérer une arnaque. Le modèle de vision est local : l'image ne quitte pas l'ordinateur.
 - **Dictée et mode vocal** en français québécois.
+- **Pause pendant les jeux** (facultative, proposée à l'installation) : quand un jeu Steam est ouvert, Ava laisse toute la carte graphique au jeu, l'indique à la famille, puis revient seule à la fermeture.
 - **Cloner Ava** : un kit pour installer sa propre Ava sur un autre PC.
 
 </td>

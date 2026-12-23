@@ -654,6 +654,10 @@
     web: 'Mode Web : Ava cherche sur Internet et cite ses sources.',
     travail: 'Courriels, plans, synthèses, réunions : ce que tu me confies ici reste dans ton espace Travail.',
   };
+  // Façons de discuter (Ava, Web, Code, Travail) : le même menu sur l'accueil et sur la page de recherche web
+  const modesNav = (modes, actif) => (modes.length > 1 ? `<nav class="ava-modes" aria-label="Façon de discuter">${modes.map((m) => { const on = m.href === actif;
+    return `<a href="${m.href}" class="${on ? 'on' : ''}"${on ? ' aria-current="true"' : ''} aria-label="${esc(m.label)}">${svg(m.icon)}<span class="l">${esc(m.label)}</span><span class="s" aria-hidden="true">${esc(m.label)}</span></a>`; }).join('')}</nav>` : '');
+  const modesClic = (box) => box.querySelectorAll('.ava-modes a').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); location.assign(a.getAttribute('href')); }));
   function homeHello() {
     const onHome = location.pathname === '/';
     doc.classList.toggle('ava-hello-on', false);
@@ -675,11 +679,9 @@
     if (box.dataset.key !== key) { box.dataset.key = key;
       const known = !curId || modes.some((m) => m.href.endsWith('model=' + curId));
       box.innerHTML = avaLogo('ava-logo-home') + `<h2 class="ava-hello-t">${esc(title)}</h2><p class="ava-hello-s">${esc(sub)}</p>` +
-        (modes.length > 1 ? `<nav class="ava-modes" aria-label="Façon de discuter">${modes.map((m) => { const on = tr ? m.href === '/?ava=travail' : curId ? m.href.endsWith('model=' + curId) : m.href === '/';
-          const sh = m.label;
-          return `<a href="${m.href}" class="${on ? 'on' : ''}"${on ? ' aria-current="true"' : ''} aria-label="${esc(m.label)}">${svg(m.icon)}<span class="l">${esc(m.label)}</span><span class="s" aria-hidden="true">${esc(sh)}</span></a>`; }).join('')}</nav>` : '') +
+        modesNav(modes, tr ? '/?ava=travail' : isWeb ? '/?ava=recherche' : curId ? '/?model=' + curId : '/') +
         (md && !known ? `<p class="ava-hello-mode" role="status">${svg(md.web ? 'globe' : 'sparkle')}${esc(md.name)}${md.desc ? ' <span>· ' + esc(md.desc) + '</span>' : ''}</p>` : '');
-      box.querySelectorAll('.ava-modes a').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); location.assign(a.getAttribute('href')); }));
+      modesClic(box);
     }
     doc.classList.add('ava-hello-on');
   }
@@ -825,7 +827,7 @@
   // Dépôt GitHub d'Ava : un adulte peut AUSSI y publier son signalement (sujet public, rempli d'avance, sans conversation
   // ni nom de compte ; il faut un compte GitHub). Jamais proposé aux enfants ni aux ados. Modèle : .github/ISSUE_TEMPLATE/signalement.yml
   const AVA_DEPOT = 'https://github.com/Holrigue/AVA';
-  const AVA_VERSION = '0.1.6';
+  const AVA_VERSION = '0.1.7';
   function reportGithubUrl(kind, text, ctx) {
     const q = new URLSearchParams({ template: 'signalement.yml', title: `[${REPORT_KINDS[kind] || 'Observation'}] ${text.replace(/\s+/g, ' ').slice(0, 70)}`,
       description: text, contexte: `Version d'Ava : ${AVA_VERSION}\nType : ${REPORT_KINDS[kind] || kind}\nPage : ${ctx.page}\nÉcran : ${ctx.screen}, thème ${ctx.theme}\nLangue : ${ctx.lang}` });
@@ -3177,6 +3179,13 @@
     h += `<div class="sr-card sr-priv">${svg('shield')}<div><b>Ta recherche reste privée.</b> Elle passe par le relais SearXNG de la maison, sans compte ni pistage. Les sites ne voient pas qui tu es, et les images sont chargées par la maison.</div></div>`;
     return h;
   }
+  // Menu Ava, Web, Code, Travail : reste là pendant la recherche (le profil peut arriver après l'affichage : vérifié à chaque passage)
+  function srModes() {
+    const slot = document.querySelector('#ava-search .sr-modes'); if (!slot) return;
+    const modes = DR_MODES.filter(visibleFor), key = modes.map((m) => m.href).join(',');
+    if (slot.dataset.key === key) return;
+    slot.dataset.key = key; slot.innerHTML = modesNav(modes, '/?ava=recherche'); modesClic(slot);
+  }
   function srRender() {
     const el = document.getElementById('ava-search'); if (!el || !sr) return;
     const kid = (sr.data && sr.data.profil === 'enfant') || exProfil === 'enfant';
@@ -3191,15 +3200,16 @@
       `${sr.q ? `<button type="button" class="sr-x" data-sr="clear" aria-label="Effacer">${svg('close')}</button>` : ''}<button type="submit" class="sr-go" aria-label="Rechercher">${svg('arrow')}</button></form>`;
     const menu = `<button type="button" class="sr-menu" data-sr="menu" aria-label="Menu d'Ava">${svg('menu')}</button>`;
     if (!sr.q) {
-      el.innerHTML = `<div class="sr-land">${menu}${avaLogo('sr-logo-big')}<h1>Que cherches-tu ?</h1>${box}<p class="sr-land-p">${svg('shield')}Recherche anonyme, faite depuis la maison : sans compte, sans pistage.</p></div>`;
+      el.innerHTML = `<div class="sr-land">${menu}${avaLogo('sr-logo-big')}<h1>Que cherches-tu ?</h1><div class="sr-modes"></div>${box}<p class="sr-land-p">${svg('shield')}Recherche anonyme, faite depuis la maison : sans compte, sans pistage.</p></div>`;
     } else {
       const tabs = SR_CATS.filter(([c]) => !(kid && c === 'videos')).map(([c, l, ic]) => `<button type="button" data-cat="${c}" class="${sr.cat === c ? 'on' : ''}">${svg(ic)}${l}</button>`).join('');
       const times = `<select class="sr-time" aria-label="Période">${SR_TIMES.map(([v, l]) => `<option value="${v}"${sr.time === v ? ' selected' : ''}>${l}</option>`).join('')}</select>`;
-      el.innerHTML = `<div class="sr-wrap"><div class="sr-head">${menu}${brand}${box}</div><nav class="sr-tabs" aria-label="Type de résultats">${tabs}<span class="sr-sp"></span>${times}</nav>` +
+      el.innerHTML = `<div class="sr-wrap"><div class="sr-head">${menu}${brand}<div class="sr-modes"></div>${box}</div><nav class="sr-tabs" aria-label="Type de résultats">${tabs}<span class="sr-sp"></span>${times}</nav>` +
         `<div class="sr-meta"><span class="sr-badge">${svg('shield')}Recherche anonyme, depuis la maison</span>${safeSel}${safe ? `<span class="sr-badge safe">${safe}</span>` : ''}` +
         `${sr.data && !sr.data.error ? `<span>${sr.list.length} résultats · ${(sr.data.ms / 1000).toFixed(1).replace('.', ',')} s</span>` : ''}</div>` +
         `<div class="sr-grid"><div class="sr-col"><div class="sr-guide-slot"></div><div class="sr-ai-slot"></div><div class="sr-body" aria-live="polite">${srBody()}</div></div><aside class="sr-side">${sr.data ? srSide() : ''}</aside></div></div>`;
     }
+    srModes();
     const f = el.querySelector('.sr-box');
     f.addEventListener('submit', (e) => { e.preventDefault(); const q = f.q.value.trim(); if (q) srGo({ q, page: 1 }); });
     el.querySelectorAll('[data-cat]').forEach((b) => b.addEventListener('click', () => srGo({ cat: b.dataset.cat, page: 1 })));
@@ -3520,6 +3530,7 @@
     if (!me) return;
     if (!el) { el = document.createElement('main'); el.id = 'ava-search'; el.setAttribute('aria-label', 'Recherche web d\'Ava'); document.body.appendChild(el); addEventListener('popstate', () => { if (isSearchUrl(new URL(location.href))) srLoad(); }); }
     if (!el.classList.contains('show')) { el.classList.add('show'); doc.classList.add('ava-search-on'); srLoad(); }
+    srModes();
   }
 
   // =====================  Notes d'Ava (maquette branding/maquettes/notes.html, v2 validée le 2026-12-17)  =====================
@@ -3966,10 +3977,12 @@
     [/Comment puis-je vous aider aujourd['’]hui\s?\?/g, 'Comment puis-je t\'aider aujourd\'hui ?'],
     [/Mettre à jour votre statut/g, 'Mettre à jour ton statut'],
     [/\b1 secondes\b/g, '1 seconde'],
+    // Réponse coupée (moteur éteint ou redémarré en pleine réponse) : seul message d'Open WebUI resté en anglais ici
+    [/The connection to the model closed before the reply finished\./g, (s) => (isEn() ? s : 'Ma réponse a été coupée en route. Repose-moi ta question un peu plus tard.')],
   ];
   const PH_FIX = { 'Envoyer un message': 'Écris ton message' };
   function fixTexts() {
-    const r = document.evaluate("//body//text()[contains(., 'vous aider') or contains(., 'votre statut') or contains(., ' 1 secondes')]", document, null, XPathResult.ORDERED_NODE_SNAPSHOT_TYPE, null);
+    const r = document.evaluate("//body//text()[contains(., 'vous aider') or contains(., 'votre statut') or contains(., ' 1 secondes') or contains(., 'closed before the reply finished')]", document, null, XPathResult.ORDERED_NODE_SNAPSHOT_TYPE, null);
     for (let i = 0; i < r.snapshotLength; i++) { const n = r.snapshotItem(i); let v = n.nodeValue; TXT_FIX.forEach(([re, to]) => { v = v.replace(re, to); }); if (v !== n.nodeValue) n.nodeValue = v; }
     Object.entries(PH_FIX).forEach(([from, to]) => {
       document.querySelectorAll(`[placeholder="${from}"], [data-placeholder="${from}"]`).forEach((el) => {

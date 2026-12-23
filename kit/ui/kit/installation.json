@@ -289,6 +289,14 @@
  ],
  "fonctions": [
   {
+   "id": "ava_pause",
+   "si": "PAUSE_JEUX",
+   "nom": "Ava – Pause",
+   "fichier": "ava_pause.py",
+   "global": true,
+   "valves": {}
+  },
+  {
    "id": "ava_age",
    "nom": "Encadrement selon l'âge",
    "fichier": "ava_age.py",

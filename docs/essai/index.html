@@ -151,7 +151,8 @@ h1, h2, h3 { line-height: 1.2; margin: 0; }
 .pill select option { background: var(--panel); }
 .sr-head { display: flex; gap: 14px; align-items: center; max-width: 860px; margin: 0 auto 10px; }
 .sr-head .logo { width: 70px; cursor: pointer; }
-.sr-head .sr-box { flex: 1; margin: 0; height: 48px; }
+.sr-head .sr-box { flex: 1; margin: 0; height: 48px; min-width: 0; }
+.sr-head .modes { margin: 0; flex-shrink: 0; } .sr-head .modes button { padding: 8px 12px; font-size: 14px; }
 .sr-res { max-width: 860px; margin: 0 auto; }
 .sr-ai { background: var(--glass-strong); border: 1px solid rgba(255,242,56,.28); border-radius: 20px; padding: 16px 18px; margin: 12px 0 20px; }
 .sr-ai h3 { display: flex; align-items: center; gap: 8px; font-size: 15px; margin-bottom: 8px; color: var(--accent); }
@@ -286,7 +287,7 @@ h1, h2, h3 { line-height: 1.2; margin: 0; }
   .hero { padding-top: 18px; } .hero h1 { font-size: 30px; } .hero .logo { width: 104px; }
   .modes button { padding: 8px 11px; font-size: 14px; } .modes button .icon { display: none; }
   .nt { grid-template-columns: 1fr; } .tb-fiche { grid-template-columns: 1fr; } .tb-asks { position: static; }
-  .page-h { padding-top: 0; } .sr-land { padding-top: 24px; } .sr-res { padding-top: 0; } .sr-head { padding-top: 0; } .sr-head .logo { display: none; }
+  .page-h { padding-top: 0; } .sr-land { padding-top: 24px; } .sr-res { padding-top: 0; } .sr-head { padding-top: 0; flex-wrap: wrap; gap: 10px; } .sr-head .logo { display: none; } .sr-head .modes { width: 100%; justify-content: center; } .sr-head .sr-box { flex-basis: 100%; }
   .tb-ask { flex-direction: column; } .tb-ask button { height: 46px; }
   .drawer { position: fixed; inset: 0; z-index: 55; background: rgba(8,10,6,.55); }
   .drawer.on { display: block; }
@@ -356,7 +357,7 @@ h1, h2, h3 { line-height: 1.2; margin: 0; }
 
 <button type="button" class="flag" id="d-flag" aria-label="Signaler ou suggérer" title="Signaler ou suggérer"></button>
 <div class="rep" id="rep" role="dialog" aria-label="Signaler ou suggérer"></div>
-<div class="ver">Démo · Version préliminaire · v0.1.6</div>
+<div class="ver">Démo · Version préliminaire · v0.1.7</div>
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-t"><div class="card" id="modal-card"></div></div>
 
 <script>
@@ -582,13 +583,15 @@ const FICHES = /*FICHES*/{"version":"d7b57c79","fiches":[{"id":"01","fichier":"0
   addEventListener('hashchange', route);
 
   // ---------- accueil et conversation ----------
+  // Même menu sur l'accueil et sur la page de recherche : Ava, Web, Code, Travail
+  const modesHtml = (actif) => [['ava', 'chat', 'Ava'], ['web', 'globe', 'Web'], ['code', 'code', 'Code'], ...(adult() ? [['travail', 'briefcase', 'Travail']] : [])]
+    .map(([k, ic, l]) => `<button type="button" role="tab" aria-selected="${actif === k}" class="${actif === k ? 'on' : ''}" data-m="${k}">${svg(ic)}${l}</button>`).join('');
   function renderHome() {
     const p = PROFILS[S.p];
     $('.logo-slot').innerHTML = logo('logo');
     $('#hello').textContent = `${salut()}, ${p.nom}.`;
     $('#hello-sub').textContent = p.sub;
-    const modes = [['ava', 'chat', 'Ava'], ['web', 'globe', 'Web'], ['code', 'code', 'Code'], ...(adult() ? [['travail', 'briefcase', 'Travail']] : [])];
-    $('#d-modes').innerHTML = modes.map(([k, ic, l]) => `<button type="button" role="tab" aria-selected="${S.mode === k}" class="${S.mode === k ? 'on' : ''}" data-m="${k}">${svg(ic)}${l}</button>`).join('');
+    $('#d-modes').innerHTML = modesHtml(S.mode);
     $$('#d-modes [data-m]').forEach((b) => b.onclick = () => { if (b.dataset.m === 'web') return go('search', null, true); S.mode = b.dataset.m; clearChat(); renderHome(); renderRail(); });
     const wn = $('#work-note');
     wn.hidden = S.mode !== 'travail';
@@ -675,8 +678,9 @@ const FICHES = /*FICHES*/{"version":"d7b57c79","fiches":[{"id":"01","fichier":"0
       `<label class="pill">Filtre adulte :<select aria-label="Filtre du contenu pour adultes"><option>modéré</option><option>strict</option><option>désactivé</option></select></label>`;
     const meta = `<div class="sr-meta"><span class="pill">${svg('lock')}Recherche anonyme, depuis la maison</span>${filt}</div>`;
     const box = (v) => `<form class="sr-box" role="search">${svg('search')}<input name="q" value="${esc(v)}" placeholder="Rechercher sur le Web" aria-label="Rechercher sur le Web" autocomplete="off"><button class="go" aria-label="Rechercher">${svg('arrow')}</button></form>`;
+    const modes = `<div class="modes" role="tablist" aria-label="Façons de discuter">${modesHtml('web')}</div>`;
     if (!srQ) {
-      el.innerHTML = `<div class="sr-land">${logo('logo')}<h1>Que cherches-tu ?</h1>${box('')}${meta}` +
+      el.innerHTML = `<div class="sr-land">${logo('logo')}<h1>Que cherches-tu ?</h1>${modes}${box('')}${meta}` +
         `<div class="sugs">${Object.keys(SR).map((k) => `<button type="button" data-s="${esc(k)}">${esc(k)}</button>`).join('')}</div>` +
         `<p class="sr-demo">Démo : essaie une suggestion, ou cherche ce que tu veux.</p></div>`;
     } else {
@@ -685,7 +689,7 @@ const FICHES = /*FICHES*/{"version":"d7b57c79","fiches":[{"id":"01","fichier":"0
         ['DuckDuckGo', `« ${srQ} » sur DuckDuckGo`, 'https://duckduckgo.com/?q=' + encodeURIComponent(srQ), 'Moteur de recherche sans pistage.'],
         ['Brave Search', `« ${srQ} » sur Brave Search`, 'https://search.brave.com/search?q=' + encodeURIComponent(srQ), 'Moteur de recherche indépendant.']];
       const ai = hit ? hit.ai : `Dans la démo, Ava ne cherche pas vraiment sur Internet. La vraie Ava interroge plusieurs moteurs **depuis votre maison**, sans compte ni pistage, puis **résume les résultats en citant ses sources**${kid() ? ', avec un filtre adapté aux enfants' : ''}. Vous pouvez poursuivre cette recherche sur l'un des moteurs ci-dessous.`;
-      el.innerHTML = `<div class="sr-head">${logo('logo')}${box(srQ)}</div><div class="sr-res">${meta.replace('sr-meta', 'sr-meta" style="justify-content:flex-start')}` +
+      el.innerHTML = `<div class="sr-head">${logo('logo')}${modes}${box(srQ)}</div><div class="sr-res">${meta.replace('sr-meta', 'sr-meta" style="justify-content:flex-start')}` +
         `<section class="sr-ai"><h3>${svg('sparkle')}Ava résume</h3><div class="md" id="sr-ai-t"></div></section>` +
         res.map(([src, t, u, d]) => `<div class="sr-item"><div class="src">${esc(src)}</div><a href="${u}"${u[0] === '#' ? '' : ' target="_blank" rel="noopener"'}>${esc(t)}</a><p>${esc(d)}</p></div>`).join('') +
         `<p class="sr-demo">${hit ? 'Résultats d\'exemple pour la démo.' : 'Liens vers de vrais moteurs, ouverts dans un nouvel onglet.'}</p></div>`;
@@ -695,6 +699,7 @@ const FICHES = /*FICHES*/{"version":"d7b57c79","fiches":[{"id":"01","fichier":"0
       el.querySelector('.sr-head .logo').onclick = () => { srQ = ''; renderSearch(); };
     }
     el.querySelector('form').onsubmit = (e) => { e.preventDefault(); srQ = e.target.q.value.trim(); renderSearch(); };
+    $$('.modes [data-m]', el).forEach((b) => b.onclick = () => { if (b.dataset.m === 'web') { srQ = ''; return renderSearch(); } go('home', b.dataset.m, true); });
     $$('[data-s]', el).forEach((b) => b.onclick = () => { srQ = b.dataset.s; renderSearch(); });
     if (!srQ && !isMobile()) setTimeout(() => el.querySelector('input')?.focus(), 50);
   }
