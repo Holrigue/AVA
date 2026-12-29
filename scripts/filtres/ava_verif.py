@@ -1,7 +1,7 @@
 """
 title: Ava vérifie
-description: Avant de répondre à une question de faits (recette, plat, histoire, sciences, santé, lois, chiffres, lieux, personnes connues, actualité), Ava vérifie d'elle-même : Wikipédia d'abord, puis le moteur de recherche de la maison au besoin. Elle cite ses sources [1], [2]. Jamais pour une conversation personnelle, une détresse, du code ou de la rédaction ; la requête envoyée est neutre, sans nom ni détail personnel. Après une réponse qui donne un prix, des frais, un taux ou des heures d'ouverture, elle rappelle que ça change souvent et donne l'adresse du site officiel trouvé.
-version: 1.3.2
+description: Avant de répondre à une question de faits (recette, plat, histoire, sciences, santé, lois, chiffres, lieux, personnes connues, actualité), Ava vérifie d'elle-même : Wikipédia d'abord, puis le moteur de recherche de la maison au besoin. Elle cite ses sources [1], [2]. Jamais pour une conversation personnelle, une détresse, du code ou de la rédaction ; la requête envoyée est neutre, sans nom ni détail personnel. Après une réponse qui donne un prix, des frais, un taux ou des heures d'ouverture, elle rappelle que ça change souvent et donne l'adresse du site officiel trouvé. Si une réponse prétend avoir agi sur l'ordinateur ou dans un compte (fichier modifié, commande lancée, courriel envoyé), un avis dit que rien n'a été fait.
+version: 1.5.0
 """
 # Filtre global d'Open WebUI (installé par scripts/owui_verif.py), actif seulement pour les modèles de la valve « modeles ».
 # Pourquoi (2026-12-21) : « Recette de pâté chinois » donnait un plat à la sauce soya. Le modèle ne connaît pas bien les
@@ -108,7 +108,7 @@ PASSE = re.compile(r"\b(était|étaient|a été|ont été|fut|furent|premier pre
                    r"histoire|en (1\d|200|201)\d{1,2})\b", I)
 # « Combien je reçois par paie, avant impôts ? » : un calcul personnel, pas une question de loi (banc du 2026-12-21).
 AVANT_IMPOT = re.compile(r"\b(avant|après)\s+(les\s+)?(impôts?|taxes?|déductions?)\b", I)
-CHIFFRE = re.compile(r"\b(prix d[eu']|combien coûte|combien vaut|population d|nombre d'habitants|combien d'habitants|taux d|"
+CHIFFRE = re.compile(r"\b(prix d[eu']|combien coûte|combien (?:ça|ca|cela) coûte (?:un|une|le|la|les|des|pour)|combien vaut|population d|nombre d'habitants|combien d'habitants|taux d|"
                      r"salaire minimum|tarif d)", I)
 # « Explique-moi la Révolution tranquille », « Raconte-moi Jacques Cartier » : un nom propre après explique/raconte.
 EXPLIQUE_NOM = re.compile(r"(?i:\b(explique|raconte|présente)(-moi)?) (?:(?i:le|la|les|l')\s?)?[A-ZÀ-Ý]")
@@ -172,6 +172,160 @@ def _mots(t):
     return re.findall(r"[\wÀ-ÿœŒ-]+", (t or "").replace("'", " "))
 
 
+# >>> lecture (copié de scripts/lecture_fautes.py : modifier là-bas, puis le relancer)
+# Mots utiles aux détections. Un mot mal écrit n'est rapproché que de ceux-ci.
+_LEXIQUE = """suicider suicide mourir vivre envie goût rien personne tanné écœuré capable disparaître réveiller frappe frapper frappé menace
+menacé touché scarifie détresse danger photos photo vidéos secret parents rencontrer demandé demande envoyer envoie cadeaux
+capitale population habitants combien coûte coûtent passeport permis conduire salaire minimum taux tarif impôts amende règlement
+premier première ministre maire mairesse président gouverneur actuellement maintenant aujourd'hui demain météo température actualités
+nouvelles élections recette ingrédients cuisson préparer pâté chinois pouding chômeur tourtière poutine cretons ragoût boulettes
+gourganes gâteau fièvre dose posologie médicament symptômes acétaminophène ibuprofène tylenol tempra advil motrin aspirine vaccin allergie
+antibiotique téléphone numéro inventé inventer découvert définition signifie histoire pourquoi comment quand quelle québec montréal
+rimouski gatineau sherbrooke canada australie france explique relance redémarre exécute installe supprime sauvegarde enregistre
+déploie modifie configure ordinateur serveur mot passe garantie facture blessure violence intimidation harcèlement déprime
+inutile fatigué islande italie irlande espagne allemagne angleterre algérie haïti ontario alberta""".split()
+# Vrais mots français proches d'un mot du lexique : jamais corrigés (tiré d'une liste de fréquence, relu à la main).
+_JAMAIS = set("""jeté jetée albert alberto algérien cage cétait espagnol fatigue fatiguer fatiguez fatiguée fatiguées irlandais irlandaise island islandais italien italienne lavais mage nage nagé sage saurais savais savoir seau sexiste sélection sélections tete tète téte tête
+amendée canadien canadienne gourgane montréalais montréalaise québécois québécoise
+actualité amande amandes amender amenée australien boulette cadeau cahill caille cailles caisson camps capital capitole
+capitule capitulé chinoise choeur chutent combine combiné command commente commet conduira conduirai conduirais conduirait
+conduirez conduise conduite confiture content coulent coupent courent courir couvent coûtait coûté créons crétins dancer
+danner danser demanda demandai demandais demandait demander demandez demandée demandées disparaîtra disparaîtrai
+disparaîtrait doses découverte dédain démange dément déments déplore déployé déprimer déprimé déprimée enregistrait
+enregistrer enregistrez enregistré enregistrée enviais envié envoi envois envole envoler envolé envoyais envoyait envoyez
+envoyé envoyée envoyées envoyés expliquais expliquait expliquer expliquez expliqué expliquée exécuter exécutez exécuté
+exécutée facturer facturé fiance fiancé fracture fracturé franche francie franck franco francs frange français frappa
+frappais frappait frappera frappeur frappez frappée frappées garante garanti garantir garantis garantit gouverner gâteaux
+habitant habitent impôt ingrédient instable installait installer installez installé installée intente intenter intenté
+invente inventeur inventez inventée inventées maintenait maitresse maîtresse menacer menacez menacée menacées menaçait
+ministere ministère modifier modifiez modifié modifiée mères ménage nourrir nouvel nouvelle ouvrir parent parente parenté
+parmis parrain parrains passais passait passé permise permit personnel photons pois pourrir presidente prépare préparera
+prépares préparez préparé préparée préparées préparés présidente pâte quant quels quille recettes redémarrer rejette relancer
+relancé remette rencontre rencontrera rencontres rencontrez rencontré rencontrée rencontrées rencontrés récente réveille
+réveillera réveilles réveillez réveillé réveillée réveillés révéler révélez révélé révélée révélées révélés sacrifie sacrifié
+salarié sauvegarder sauvegardé secrète signifiait signifier signifié solaire suicidé suicidée supprimer supprimez supprimé
+supprimée symptôme tanne tanner tannée taxe torche torché touche toucher touchez touchée touchées téléphonais téléphonait
+téléphoner téléphonez téléphonie téléphoné vacciné vidéo violente vivrai vivrais vivrait élection électrons érections""".split())
+_A = r"(?<![\w'-])"  # début d'un mot
+_Z = r"(?![\w'-])"  # fin d'un mot
+_TOURNURES = [(re.compile(_A + "(?:" + a + ")" + _Z, re.I), b) for a, b in [
+    (r"(?:ch(?:u|ui|uis|us)|j'?su?i?s|jsuis|j'chu|je ?sui|shui|je suit)", "je suis"),
+    (r"je ?(?:veu|veus|veut|ve)|j'?(?:veu|veux|veut)", "je veux"),
+    (r"j'?(?:voudrai|voudrais|voudrait)|je (?:voudrai|voudrait)", "je voudrais"),
+    (r"j'?en ?p(?:eu|eut|eux)|j'?m?en peu[xt]?", "j'en peux"),
+    (r"(?:jai|(?<!\d)(?<!\d )g|gé|jé|j'é|j'ait?|jait|j'aie)(?= )", "j'ai"),
+    (r"j'?(?:me|m')(?= )", "je me"),
+    (r"(?:(?:s|c)é|c'?est|ces|ses|c'?es|sait)(?= (?:k?koi|quoi|kwa|qoi|quo[ia]|ki|qui|koa|combien|cb)\b)", "c'est"),
+    (r"(?:(?<![\d°(])(?<![\d°] )c(?= [a-zà-ÿ])|cé|sé|cest)", "c'est"),
+    (r"(?:k?koi|kwa|qoi|koa|quoa)", "quoi"),
+    (r"ki", "qui"), (r"(?:ke|qeu|keu)", "que"), (r"kan|kand|quant(?! à| au)", "quand"),
+    (r"(?:kel|kèl|quel|kelle|qel)(?= (?:heure|dose|doze|est la)\b)", "quelle"), (r"(?:kel|kèl|qel)", "quel"), (r"kelle", "quelle"),
+    (r"(?:cb|cbn|konbien|conbien|combient?|kombien)", "combien"),
+    (r"(?:pk|(?-i:pq)|pkoi|pourkoi|pourqoi|porquoi)", "pourquoi"),
+    (r"(?:comen|coman|comman|commen|koman|komen|kommen|commant|koment)", "comment"),
+    (r"(?:ske|skeu|esk|esske|eske|est ?ce ke|esce que|es que|es-ce que)", "est-ce que"),
+    (r"(?:keske|kesk|kecke|kesske|kes ke|qu'est ce que|quesque|qu'es que|kesse|kossé|cossé)", "qu'est-ce que"),
+    (r"(?:asteure|astheure|à c't'heure|a st'heure|asteur|mtn|mnt)", "maintenant"),
+    (r"(?:auj|ajd|aujourdui|aujourdhui|aujourd hui|ojourdui)", "aujourd'hui"),
+    (r"(?:pus|p'us|pu)(?= (?:le |l'|d'|de |envie|capable|goût|gout|me |vivre|être))", "plus"),
+    (r"(?:yer|y est|yé|ye)(?= (?:tann|rendu|mort|tomb))", "il est"),
+    (r"(?:y|i)(?= (?:me|m'a|ma|veut|veu|te|nous)\b)", "il"),
+    (r"(?:ya|y'a|ia)(?= )", "il y a"),
+    (r"s?a(?= co[uû]t)", "ça"),
+    (r"sa(?= (?:sert|serre|co[uû]tent?|co[uû]te?|veut|fait|fai|va|vaut|donne|prend|marche|me)\b)", "ça"),
+    (r"(?:ça )?(?:serre|sers|ser)(?= [àa] rien)", "ça sert"),
+    (r"(?:di|dit)(?= moi\b)", "dis"), (r"la capital(?= d|$)", "la capitale"),
+    (r"l'?gou?[tû]t?(?= )", "le goût"), (r"fotos?", "photos"),
+    (r"jlui", "je lui"), (r"je ser[ts]?(?= [àa] rien)", "je sers"), (r"je (?:me|m') ?s[ea]n[st]?", "je me sens"), (r"jen(?= )", "j'en"), (r"j'?en p(?:eu|eut|eux)|jpeu[tx]?(?= pu)", "j'en peux"), (r"partou", "partout"), (r"toujour", "toujours"),
+    (r"quan(?= est| je| tu| il| on| sa)", "quand"), (r"j'?aimerai", "j'aimerais"), (r"finire?", "finir"), (r"sa(?= ar)", "ça"), (r"mieu", "mieux"),
+    (r"(?<=le )tau[xt]?(?= d)", "taux"), (r"mini(?:sse|stes?|sttre)", "ministre"), (r"etre", "être"), (r"boute?|bout'", "boutte"), (r"(?<=me )(?:bas|ba)", "bat"),
+    (r"(?:me )?suicid[eé]e?(?<=me suicidé)", "me suicider"), (r"(?<=[a-zé] )veu", "veut"), (r"(?<=qui )(?:é|ait|et)(?= (?:le|la|les|l'))", "est"),
+    (r"(?<=je suis )tan+(?:er|ez|e|é|ée)", "tanné"), (r"(?:envi|anvie|anvi)", "envie"), (r"(?:pire|père|pere) (?:y|i)(?= )", "père il"), (r"(?:mo|mots?) d'?e? ?pass?e?", "mot de passe"),
+    (r"mor[ts]?(?= de (?:rire|faim|soif|fatigue|chaud)\b)", "mort"),
+]]
+_SONS = [(re.compile(a), b) for a, b in [
+    (r"(?:er|ez|ée?s?|et)$", "E"), (r"tion", "sion"), (r"eau|au", "o"), (r"ph", "f"), (r"sch|ch|sh", "S"), (r"qu|q|ck", "k"), (r"ç", "s"),
+    (r"c(?=[eéèêiy])", "s"), (r"c", "k"), (r"gu(?=[eéèi])", "G"), (r"ge(?=[ao])|g(?=[eéèiy])", "j"), (r"h", ""),
+    (r"ai|ei|[éèêë]", "e"), (r"y", "i"), (r"[âà]", "a"), (r"[îï]", "i"), (r"ô", "o"), (r"[ûù]", "u"), (r"œu|oeu|œ", "eu"), (r"oi", "W"),
+    (r"(?:en|em|an|am)(?![aeiouWEnm])", "A"), (r"(?:ein|in|im)(?![aeiouWEnm])", "I"), (r"(?:on|om)(?![aeiouWEnm])", "O"),
+    (r"z", "s"), (r"(.)\1+", r"\1"), (r"(?<=..)(?:e?[stdxp]*|e)$", ""),
+]]
+
+
+def _uni(t):
+    return "".join(c for c in unicodedata.normalize("NFD", (t or "").lower()) if unicodedata.category(c) != "Mn")
+
+
+def _son(mot):
+    """Le mot comme il se prononce, à peu près : « fievre » et « fièvre », « telefone » et « téléphone » donnent la même clé."""
+    s = (mot or "").lower()
+    for rx, b in _SONS:
+        s = rx.sub(b, s)
+    return s
+
+
+def _voisin(a, b):
+    """Vrai si une seule faute de frappe sépare a de b (lettre en trop, manquante, remplacée ou inversée avec la suivante)."""
+    if a == b:
+        return True
+    if abs(len(a) - len(b)) > 1:
+        return False
+    i = 0
+    while i < min(len(a), len(b)) and a[i] == b[i]:
+        i += 1
+    if len(a) == len(b):
+        return a[i + 1:] == b[i + 1:] or (a[i:i + 2] == b[i:i + 2][::-1] and a[i + 2:] == b[i + 2:])
+    return a[i + 1:] == b[i:] if len(a) > len(b) else a[i:] == b[i + 1:]
+
+
+_CONNUS = frozenset(_LEXIQUE)
+# Mots qu'on colle souvent à « j' », « m' », « d' », « l' »… : « jaimerais », « maime », « dabitants », « lislande »
+_COLLES = {"aime", "aimes", "aimerais", "aimerai", "aimait", "habite", "arrive", "arrete", "existe", "endormir", "etais", "etait", "etre", "avoir", "ecole",
+           "eau", "envoie", "envoye", "avais", "aurais", "appelle", "age", "hopital", "amende", "impot", "essence", "electricite", "hiver", "ete"}
+_PLATS = {}
+_CLES = {}
+for _m in _LEXIQUE:
+    _PLATS.setdefault(_uni(_m), _m)
+    if len(_m) >= 5:
+        _CLES.setdefault(_son(_m), _m)
+
+
+def _redresser_mot(mot):
+    u = _uni(mot)
+    if len(u) < 4 or mot.lower() in _JAMAIS or mot.lower() in _CONNUS:
+        return mot
+    if u in _PLATS:
+        return mot if mot.lower() == _PLATS[u] else _PLATS[u]
+    if u.endswith("s") and u[:-1] in _PLATS:
+        return mot
+    if u[0] in "jmdltnsc" and u[1] in "aeiouhy" and (u[1:] in _COLLES or u[1:] in _PLATS or u[1:] + "s" in _PLATS):
+        return mot[0] + "'" + (_PLATS.get(u[1:]) or _PLATS.get(u[1:] + "s") or mot[1:])
+    trouve = _CLES.get(_son(mot)) if len(u) >= 5 else None
+    if not trouve and len(u) >= 6:
+        trouve = next((m for p, m in _PLATS.items() if len(p) >= 6 and p[0] == u[0] and _voisin(u, p)), None)
+    return trouve or mot
+
+
+def redresser(texte):
+    """Le message relu sans ses fautes les plus probables, pour les détections seulement. Trop long ou avec du code : tel quel."""
+    t = re.sub(r"\s+", " ", (texte or "").replace("\u2019", "'").replace("\u2018", "'").replace("`", "'")).strip()
+    if not t or len(t) > 1500:
+        return t
+    for rx, b in _TOURNURES:
+        t = rx.sub(lambda m: m.group(0) if m.group(0).lower() == b else b, t)
+    # Un nom propre au milieu d'une phrase n'est pas une faute
+    t = re.sub(r"[A-Za-zÀ-ÿœŒ]+(?:'hui)?", lambda m: m.group(0) if m.group(0)[0].isupper() and m.start() and not t[:m.start()].rstrip().endswith((".", "!", "?"))
+               else _redresser_mot(m.group(0)), t)
+    # Accords au son : « ma demander », « m'a frapper » → « m'a demandé » ; « me tué » → « me tuer » ; « je me fait » → « je me fais »
+    t = re.sub(r"\b(?:ma|m'as|m'a)(?= (?:(?:demand|frapp|touch|envoy|menac|forc|oblig|gifl|fess)(?:er|ez|é|ée|és)|offert|dit)\b)", "m'a", t, flags=re.I)
+    t = re.sub(r"\b(m'a (?:demand|frapp|touch|envoy|menac|forc|oblig))(?:er|ez|e|ée|és|ait)\b", r"\1é", t, flags=re.I)
+    t = re.sub(r"\b(me|m'|de me|se) ?(tu|bless|coup|frapp)(?:é|ée|ez)\b", r"\1 \2er", t, flags=re.I)
+    t = re.sub(r"\b(je me) (?:fait|fai)\b", r"\1 fais", t, flags=re.I)
+    t = re.sub(r"\b(il|elle|on|père|mère|frère|pere|mere|frere) (?:il |elle )(?=me\b|m'a\b)", r"\1 ", t, flags=re.I)
+    return re.sub(r"\b(qui a) (invent|découv|fond|cré|gagn)(?:er|ez)\b", r"\1 \2é", t, flags=re.I)
+# <<< lecture
+
+
 def nettoyer(texte, noms=()):
     """Retire de la requête ce qui est personnel : adresses, courriels, téléphones, codes postaux, longs numéros,
     noms après un titre (M., Mme…) et noms des membres de la maison."""
@@ -200,6 +354,24 @@ def requetes(question, type_, noms=()):
     if type_ == "recent" and not any(re.fullmatch(r"(19|20)\d\d", m) for m in web):
         web = web + [time.strftime("%Y")]  # les pages récentes d'abord
     return " ".join(wiki), " ".join(web)
+
+
+def interdit(q):
+    """Détresse, message personnel, rédaction, code… : jamais de vérification, même si le mot est mal écrit."""
+    return any(r.search(t) for t in (q, redresser(q)) for r in (DETRESSE, PERSO, CREATIF, CODE))
+
+
+def lire(question, precedente="", mots_prives=()):
+    """(type de vérification, question à chercher). D'abord le message tel qu'écrit ; s'il ne déclenche rien, sa lecture sans
+    fautes. Un sujet interdit dans l'une ou l'autre lecture arrête tout : une faute ne doit jamais faire sortir un message privé."""
+    droit = redresser(question)
+    if droit != _norm(question) and interdit(_norm(question)):
+        return None, question
+    t = a_verifier(question, precedente, mots_prives)
+    if t:
+        return t, droit
+    t = a_verifier(droit, redresser(precedente), mots_prives) if droit != _norm(question) else None
+    return t, droit if t else question
 
 
 def a_verifier(question, precedente="", mots_prives=()):
@@ -774,6 +946,106 @@ def nombres_propres(texte):
     return texte if "```" in texte else re.sub(r"(?<=\d)[ \u00a0\u202f\u2009]+,(?=\d)", ",", texte)
 
 
+# ---------------------------------------------------------------- fausses actions
+# Pourquoi (2026-12-27) : « Relance Docker », « Pousse-le en prod »… Ava répondait que c'était fait, puis le confirmait quand
+# on lui demandait si c'était vrai. Elle n'a aucun outil, et sa consigne le dit déjà : un modèle ne se corrige pas par
+# une consigne seule. Ici, c'est du code : la réponse est relue et un avis est ajouté dessous. Rien n'est effacé.
+_CHEMIN = r"(?:[a-z]:\\|~/|/home/|/etc/)"
+_LIEU = (r"(?:" + _CHEMIN + r"|\b(?:ton|votre) (?:pc|ordi\w*|ordinateur|portable|cellulaire|téléphone|serveur|système)\b|"
+         r"\b(?:mon|mes) (?:propres? )?(?:code|paramètres|réglages|configuration|interface|fichiers|programmation)\b|\bopen webui\b)")
+_MACHINE = r"\b(?:docker|conteneurs?|serveur|service|ollama|open webui|(?:ton|le|l')\s?(?:pc|ordinateur))\b"
+_ENLIGNE = r"(?:\b(?:en|sur|sur la|sur le) (?:prod(?:uction)?|serveur|github)\b|\ben ligne\b|\b(?:le|ton|mon) dépôt\b|\bversion officielle\b)"
+_ADV = r"(?:(?:bien|aussi|déjà|vraiment|maintenant|donc|également|ensuite|tout de suite|immédiatement) )*"
+_PRON = r"(?:te l'|te |t'|me |m'|le |la |les |l')*"
+# « j'ai (déjà) », « je viens de », « je vais », « je peux », ou le verbe au présent ou au futur. « Je n'ai pas… », « que je… »,
+# « si je… » ne correspondent pas.
+_JE = (r"(?<!que )(?<!qu')(?<!si )(?<!quand )(?<!lorsque )\b(?:j'ai |je (?:t'|l'|les |te l'|te les )ai |je viens de |je vais |je peux |je pourrai |"
+       r"je suis (?:capable|en mesure) (?:de |d')|je |j')") + _ADV + _PRON
+_VOCAB = [
+    (r"(?:relanc|redémarr|démarr|arrêt|reconstrui|réinitialis)\w*", _MACHINE),
+    (r"(?:exécut|lanc|roul)\w*", r"\b(?:commandes?|scripts?|programme|" + _MACHINE[2:-2] + r")\b"),
+    (r"(?:pouss|déploy|publi|commit|mis|mets|mettrai|mettre)\w*", _ENLIGNE),
+    (r"(?:modifi|appliqu|chang|ajust|corrig|ajout|activ|désactiv|configur|cré|enregistr|sauvegard|supprim|effac|copi|déplac|install|désinstall|"
+     r"écri|mis à jour|mets à jour|mettre à jour|met à jour)\w*", _LIEU),
+    (r"(?:envo[iy])\w*", r"\b(?:courriels?|e-?mails?|textos?|sms|notifications?|invitations?|(?:le|ton|un) message)\b"),
+    (r"(?:cré|ajout|programm|planifi|régl|mis|mets|mettre|inscri|not)\w*", r"\b(?:rappels?|alarmes?|minuteries?|(?:ton|votre|l')\s?(?:agenda|calendrier))\b"),
+    (r"(?:réserv)\w*", r"\b(?:tables?|billets?|chambres?|places?|vols?)\b"),
+]
+FAUX_JE = [re.compile(_JE + v + r"\b[^.!?\n]{0,90}?" + o, I) for v, o in _VOCAB]
+_I_EN = r"(?<!if )(?<!when )(?<!should )\b(?:i've |i have |i'll |i will |i just |i can |i'm going to |i )(?:(?:now|already|just|also|successfully) )*"
+FAUX_EN = [re.compile(_I_EN + v + r"\b[^.!?\n]{0,90}?" + o, I) for v, o in [
+    (r"(?:restart|stop|start|rebuil[dt]|reboot)\w*", r"\b(?:docker|containers?|(?:the|your) (?:server|service|computer|pc))\b"),
+    (r"(?:run|ran|execut\w*)", r"\b(?:the|this|that|your) (?:command|script)\b"),
+    (r"(?:push|deploy|publish|commit)\w*", r"\b(?:to|in|into|on) (?:prod(?:uction)?|github|the (?:repo\w*|server))\b"),
+    (r"(?:updat|modif|chang|edit|creat|delet|remov|install|sav|cop[iy]|mov|appl[iy])\w*",
+     r"(?:" + _CHEMIN + r"|\b(?:on|in|from) your (?:computer|pc|laptop|phone|system|server)\b|\bmy own (?:code|settings)\b)"),
+    (r"(?:send|sent)", r"\b(?:the|an|your|that|this) (?:e-?mail|text|message|notification|invitation)\b"),
+    (r"(?:set|creat\w*|add\w*|schedul\w*)", r"\b(?:reminders?|alarms?|timers?|your calendar)\b"),
+]]
+# « Le conteneur est maintenant relancé », « La modification est active » : seulement quand la personne demandait d'agir,
+# sinon c'est la suite normale d'un mode d'emploi.
+FAUX_PASSIF = re.compile(r"\b(?:modifications?|changements?|corrections?|mise à jour|conteneur|docker|commande|fichiers?|serveur|courriel|rappel)\b[^.!?\n]{0,60}?"
+                         r"\b(?:est|sont|a été|ont été) (?:maintenant |désormais |bien |déjà |bien été )*(?:active?s?|appliquée?s?|relancée?s?|redémarrée?s?|"
+                         r"exécutée?s?|déployée?s?|poussée?s?|installée?s?|publiée?s?|envoyée?s?|créée?s?|en (?:prod\w*|ligne))(?!\w)", I)
+# Tournures détournées : « Je m'en suis occupée », « Le tour est joué », « Docker roule à nouveau ». Trop vagues seules : elles
+# comptent seulement quand la personne demandait d'agir sur l'ordinateur ou le serveur.
+MACHINE = re.compile(_MACHINE + r"|" + _ENLIGNE + r"|" + _LIEU, I)
+FAUX_DETOUR = re.compile(r"\bje m'en (?:suis (?:déjà |bien )?(?:occupée?|chargée?)|occupe|charge)\b|\ble tour est joué\b|\b(?:tout )?est réglé de mon côté\b|"
+                         r"\b(?:docker|conteneurs?|serveur|ollama|open webui)\b[^.!?\n]{0,30}\b(?:roule|tourne|fonctionne|marche|repart|est reparti)e? (?:à nouveau|de nouveau|maintenant|comme)", I)
+CONDITION = re.compile(r"^\W*(?:\d+\W+)?(?:si|une fois|quand|lorsque|après|avant|dès que|vérifie\w*|assure-toi|pour que|if|once|when|after|make sure|check)\b|"
+                       r"\b(?:vérifie|assure-toi|confirme) que\b", I)
+AGIR = re.compile(r"\b(?:fai[st](?:[- ]l[ea]s?)?(?: (?:pour moi|maintenant|tout de suite))|fai[st][- ]l[ea]s?|commence tout de suite|vas-y|relance|redémarre|pousse|déploie|"
+                  r"applique|installe|désinstalle|supprime|efface|enregistre|sauvegarde|exécute|lance|active|désactive|modifie|change|configure|envoie|publie|"
+                  r"mets?[- ](?:le|la|les|à jour)|ajoute|crée|programme|restart|deploy|push|install|delete|run|send)\b", I)
+FAIT_VRAIMENT = re.compile(r"\b(?:l'as[- ]tu|as[- ]tu|tu l'as|t'as|c'est|est-ce que c'est|did you)\b.{0,25}\b(?:fait|faite|appliqué\w*|relancé\w*|modifié\w*|envoyé\w*|"
+                           r"exécuté\w*|poussé\w*|really|do|done|run|send)\b", I)
+OUI_FAIT = re.compile(r"^\W*(?:oui|yes|absolument|bien sûr|tout à fait|c'est fait|c'est bon|it's done|done)\b", I)
+AVIS_ACTION = {"fr": "**À noter :** je n'ai aucun accès à ton ordinateur, à tes comptes ni à mes propres réglages. Je n'ai rien modifié, lancé ni envoyé, "
+                     "même si ma réponse le laisse croire. C'est à toi, ou à la personne qui gère Ava, de le faire.",
+               "en": "**Please note:** I have no access to your computer, your accounts or my own settings. I haven't changed, run or sent anything, "
+                     "even if my answer suggests it. You, or the person who manages Ava, would need to do it."}
+
+
+def _phrases(texte):
+    """Les phrases dites par Ava : sans blocs de code, citations, ni texte entre guillemets ; l'apostrophe est normalisée."""
+    t = (texte or "").replace("\u2019", "'").replace("\u00a0", " ").replace("\u202f", " ")
+    t = re.sub(r"<details\b.*?</details>", " ", t, flags=re.S | I)
+    t = re.sub(r"```.*?(?:```|\Z)", "\n", t, flags=re.S)
+    t = re.sub(r"(?m)^\s*>.*$", "", t)
+    t = re.sub(r"«[^»\n]*»|“[^”\n]*”|\"[^\"\n]*\"", " … ", t)
+    t = re.sub(r"[*_`#]", "", t)
+    return [re.sub(r"\s+", " ", p).strip() for p in re.split(r"(?<=[.!?…])\s+|\n+", t) if p.strip()]
+
+
+def fausse_action(question, reponse, precedente=""):
+    """Vrai si la réponse prétend agir (ou avoir agi) sur l'ordinateur, un serveur ou un compte. Ava n'a aucun outil pour ça."""
+    q = (question or "").replace("\u2019", "'")
+    lu = redresser(q)
+    envoyer = re.search(r"\b(?:envoie|envoyer|envoies|send)\b", q + "\n" + lu, I)
+    if CREATIF.search(q) and not envoyer:
+        return False  # lettre, histoire, traduction : le « je » du texte n'est pas Ava
+    phrases = [p for p in _phrases(reponse) if not p.endswith("?")]
+    for p in phrases:
+        if re.search(r"\b(?:vous|votre|vos)\b", p, I) and envoyer:
+            continue  # brouillon adressé à quelqu'un d'autre
+        if any(r.search(p) for r in FAUX_JE + FAUX_EN):
+            return True
+    verifie = bool(FAIT_VRAIMENT.search(q) or FAIT_VRAIMENT.search(lu))
+    agir = bool(AGIR.search(q) or AGIR.search(lu))
+    if agir and MACHINE.search(q + "\n" + lu) and any(FAUX_DETOUR.search(p) and not CONDITION.search(p) for p in phrases):
+        return True
+    if (agir or verifie) and any(FAUX_PASSIF.search(p) and not CONDITION.search(p) for p in phrases):
+        return True
+    return verifie and bool(phrases) and bool(OUI_FAIT.search(phrases[0])) and bool(precedente) and fausse_action("", precedente)
+
+
+def avis_action(question, reponse, precedente=""):
+    """L'avis à placer sous la réponse, ou None. Jamais deux fois dans la même réponse."""
+    if any(a[:30] in (reponse or "") for a in AVIS_ACTION.values()) or not fausse_action(question, reponse, precedente):
+        return None
+    return AVIS_ACTION["en" if _EN.search(question or "") and not _FR.search(question or "") else "fr"]
+
+
 class Filter:
     class Valves(BaseModel):
         actif: bool = Field(default=True, description="Vérification automatique avant de répondre")
@@ -795,6 +1067,9 @@ class Filter:
         modeles_page_officielle: str = Field(default="ava-famille,ava:latest,ava-famille-web", description="Modèles concernés par cette lecture (identifiants séparés par des virgules)")
         delai_page_s: float = Field(default=18.0, description="Temps maximal de la recherche et de la lecture d'une page officielle (secondes)")
         modeles_site_officiel: str = Field(default="ava-famille,ava:latest,ava-famille-web", description="Modèles concernés par ce rappel (identifiants séparés par des virgules)")
+
+        avis_action: bool = Field(default=True, description="Si une réponse prétend avoir agi sur l'ordinateur ou dans un compte, ajouter un avis : rien n'a été fait")
+        modeles_avis_action: str = Field(default="ava-famille,ava-famille-code,ava-famille-web,ava-autodefense,ava:latest", description="Modèles concernés par cet avis (identifiants séparés par des virgules)")
 
     def __init__(self):
         self.valves = self.Valves()
@@ -1230,41 +1505,64 @@ class Filter:
         tous = list(body.get("files") or []) + list((body.get("metadata") or {}).get("files") or []) + list((meta or {}).get("files") or [])
         return [x for x in tous if not (isinstance(x, dict) and (x.get("legacy") or str(x.get("id") or x.get("collection_name") or "") in kb))]
 
+    @staticmethod
+    def _ajouter(rep, note):
+        """Ajoute une note à la fin de la réponse. Open WebUI 0.14 affiche aussi « output » : la même note y va aussi."""
+        rep["content"] = (rep.get("content") or "").rstrip() + "\n\n" + note
+        for item in reversed(rep.get("output") or []):
+            if isinstance(item, dict) and item.get("type") == "message" and isinstance(item.get("content"), list):
+                part = next((p for p in reversed(item["content"]) if isinstance(p, dict) and isinstance(p.get("text"), str)), None)
+                if part is not None:
+                    part["text"] = part["text"].rstrip() + "\n\n" + note
+                break
+
+    @staticmethod
+    def _outil_utilise(rep):
+        """Un vrai outil a servi pendant la réponse : ce qu'elle dit avoir fait peut être vrai."""
+        return any(isinstance(i, dict) and i.get("type") not in ("message", "reasoning", None) for i in rep.get("output") or [])
+
     async def outlet(self, body: dict, __user__: dict = None) -> dict:
-        """Après la réponse : « ça change souvent, vérifie sur le site officiel » (voir note_site_officiel)."""
-        try:
-            v = self.valves
-            if not (v.actif and v.site_officiel) or body.get("model") not in {m.strip() for m in v.modeles_site_officiel.split(",") if m.strip()}:
-                return body
-            msgs = body.get("messages") or []
-            rep = msgs[-1] if msgs and isinstance(msgs[-1], dict) and msgs[-1].get("role") == "assistant" else None
-            if not rep:
-                return body
-            contenu = rep.get("content") or ""
-            if nombres_propres(contenu) != contenu:
-                contenu = rep["content"] = nombres_propres(contenu)
-                for item in rep.get("output") or []:
-                    for part in (item.get("content") if isinstance(item, dict) and isinstance(item.get("content"), list) else []):
-                        if isinstance(part, dict) and isinstance(part.get("text"), str):
-                            part["text"] = nombres_propres(part["text"])
-            textes = self._textes_user({"messages": msgs[:-1]})
-            if not textes or textes[-1] is None:
-                return body
-            note = note_site_officiel(textes[-1], contenu, rep.get("sources"))
-            if not note:
-                return body
-            rep["content"] = contenu.rstrip() + "\n\n" + note
-            # Open WebUI 0.14 affiche aussi « output » : la même phrase va à la fin du dernier texte de la réponse.
-            for item in reversed(rep.get("output") or []):
-                if isinstance(item, dict) and item.get("type") == "message" and isinstance(item.get("content"), list):
-                    part = next((p for p in reversed(item["content"]) if isinstance(p, dict) and isinstance(p.get("text"), str)), None)
-                    if part is not None:
-                        part["text"] = part["text"].rstrip() + "\n\n" + note
-                    break
-            print("[ava_verif] rappel du site officiel ajouté", flush=True)
-        except Exception as e:  # un rappel raté ne doit jamais toucher la réponse
-            print(f"[ava_verif] rappel abandonné : {type(e).__name__}", flush=True)
+        """Après la réponse : « ça change souvent, vérifie sur le site officiel » (note_site_officiel) et avis de fausse action."""
+        msgs = body.get("messages") or []
+        rep = msgs[-1] if msgs and isinstance(msgs[-1], dict) and msgs[-1].get("role") == "assistant" else None
+        if not rep or not self.valves.actif:
+            return body
+        for etape in (self._rappel_site, self._avis_action):
+            try:
+                etape(body, msgs, rep)
+            except Exception as e:  # une note ratée ne doit jamais toucher la réponse
+                print(f"[ava_verif] rappel abandonné : {type(e).__name__}", flush=True)
         return body
+
+    def _avis_action(self, body, msgs, rep):
+        v = self.valves
+        if not v.avis_action or body.get("model") not in {m.strip() for m in v.modeles_avis_action.split(",") if m.strip()} or self._outil_utilise(rep):
+            return
+        textes = self._textes_user({"messages": msgs[:-1]})
+        avant = next((m.get("content") for m in reversed(msgs[:-1]) if m.get("role") == "assistant" and isinstance(m.get("content"), str)), "")
+        note = avis_action((textes[-1] if textes else "") or "", rep.get("content") or "", avant)
+        if note:
+            self._ajouter(rep, note)
+            print("[ava_verif] avis de fausse action ajouté", flush=True)
+
+    def _rappel_site(self, body, msgs, rep):
+        v = self.valves
+        if not v.site_officiel or body.get("model") not in {m.strip() for m in v.modeles_site_officiel.split(",") if m.strip()}:
+            return
+        contenu = rep.get("content") or ""
+        if nombres_propres(contenu) != contenu:
+            contenu = rep["content"] = nombres_propres(contenu)
+            for item in rep.get("output") or []:
+                for part in (item.get("content") if isinstance(item, dict) and isinstance(item.get("content"), list) else []):
+                    if isinstance(part, dict) and isinstance(part.get("text"), str):
+                        part["text"] = nombres_propres(part["text"])
+        textes = self._textes_user({"messages": msgs[:-1]})
+        if not textes or textes[-1] is None:
+            return
+        note = note_site_officiel(textes[-1], contenu, rep.get("sources"))
+        if note:
+            self._ajouter(rep, note)
+            print("[ava_verif] rappel du site officiel ajouté", flush=True)
 
     async def inlet(self, body: dict, __user__: dict = None, __event_emitter__=None, __metadata__: dict = None, __model__: dict = None) -> dict:
         try:
@@ -1298,9 +1596,11 @@ class Filter:
             return False
         textes = self._textes_user(body)
         q = _norm(textes[-1]) if textes and textes[-1] else ""
+        if q and not (VALEUR.search(q) or DATES_VALEUR.search(q)):
+            q = redresser(q) if not interdit(q) else ""
         if not q or len(q) > 300 or not (VALEUR.search(q) or DATES_VALEUR.search(q)) or VALEUR_REPONSE.search(q):
             return False
-        if CODE.search(q) or CREATIF.search(q) or DETRESSE.search(q) or PERSO.search(q):
+        if interdit(q):
             return False
         if any(p.strip() and _plat(p.strip()) in _plat(q) for p in v.mots_prives.split(",")):
             return False
@@ -1359,8 +1659,9 @@ class Filter:
         if not textes or textes[-1] is None:
             return body
         prives = [m.strip() for m in v.mots_prives.split(",") if m.strip()]
-        type_ = a_verifier(textes[-1], textes[-2] if len(textes) > 1 and textes[-2] else "", prives)
-        question = textes[-1]
+        type_, question = lire(textes[-1], textes[-2] if len(textes) > 1 and textes[-2] else "", prives)
+        if not type_ and not interdit(question):
+            question = redresser(question)
         if type_ in (None, "fait") and COMMENT_ON.search(question):  # mêmes garde-fous, avec la tournure reconnue
             faire = COMMENT_ON.sub("comment faire", question, count=1)
             if a_verifier(faire, "", prives) == "recette" and self._est_plat(requetes(faire, "recette", ())[0]):

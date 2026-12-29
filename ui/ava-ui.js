@@ -827,7 +827,7 @@
   // Dépôt GitHub d'Ava : un adulte peut AUSSI y publier son signalement (sujet public, rempli d'avance, sans conversation
   // ni nom de compte ; il faut un compte GitHub). Jamais proposé aux enfants ni aux ados. Modèle : .github/ISSUE_TEMPLATE/signalement.yml
   const AVA_DEPOT = 'https://github.com/Holrigue/AVA';
-  const AVA_VERSION = '0.1.7';
+  const AVA_VERSION = '0.1.8';
   function reportGithubUrl(kind, text, ctx) {
     const q = new URLSearchParams({ template: 'signalement.yml', title: `[${REPORT_KINDS[kind] || 'Observation'}] ${text.replace(/\s+/g, ' ').slice(0, 70)}`,
       description: text, contexte: `Version d'Ava : ${AVA_VERSION}\nType : ${REPORT_KINDS[kind] || kind}\nPage : ${ctx.page}\nÉcran : ${ctx.screen}, thème ${ctx.theme}\nLangue : ${ctx.lang}` });
@@ -4099,9 +4099,26 @@
 
   setInterval(() => { if (!document.hidden && isMobile()) syncMenuButton(); }, 1000);
 
+  // Suggestions sous une réponse (2026-12-27) : le petit modèle parle parfois à la place d'Ava (« Je peux te fournir… »), vouvoie
+  // ou mélange du chinois, malgré sa consigne. Ces suggestions-là sont cachées ; s'il n'en reste aucune, la section l'est aussi.
+  const SUITE_RATEE = [/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/, /\b(vous|votre|vos)\b/i, /\bton (ordinateur|pc|téléphone|cellulaire)\b/i,
+    /^(oui|non|bien sûr|voici|yes|no|sure|here is|here's)(?=[\s,!:.])/i, /^je peux (te |t')/i, /^puis-je (te |t')/i, /^je (confirm|vais (te |t'|maintenant |vérifier ))/i,
+    /^j'ai (fait|appliqué|modifié|vérifié) (ce|la|le|les) /i, /^(veux-tu|voudrais-tu|souhaites-tu|aimerais-tu) (que je|savoir|obtenir|recevoir)/i,
+    /^(as|aurais)-tu besoin d/i, /^n'hésite pas/i, /^(would you like|do you want me|let me know|i can help)\b/i];
+  function suiteRatee(txt) { const x = (txt || '').replace(/\u2019/g, "'").replace(/«[^»]*»|"[^"]*"/g, '…').trim(); return SUITE_RATEE.some((r) => r.test(x)); }
+  function trierSuites() {
+    document.querySelectorAll('#messages-container div.flex.flex-col.text-start > div > button[aria-label]').forEach((b) => {
+      const rang = b.parentElement, liste = rang.parentElement, rate = suiteRatee(b.textContent);
+      if (rang.hidden !== rate) rang.hidden = rate;
+      const trait = rang.nextElementSibling; if (trait && trait.tagName === 'HR' && trait.hidden !== rate) trait.hidden = rate;
+      const vide = ![...liste.children].some((x) => x.tagName === 'DIV' && !x.hidden), bloc = liste.parentElement;
+      if (bloc && bloc.hidden !== vide) bloc.hidden = vide;
+    });
+  }
+
   let t = null, lastPath = '';
   const tick = () => { if (t) return; t = setTimeout(() => {
-    t = null; buildRail(); buildDrawer(); buildReport(); markActive(); stripOwuiName(); syncSidebarState(); syncMenuButton(); clearBackdrops(); fixSidebar(); syncUser(); homeRecent(); homeHello(); authLogo(); workspaceHint(); avaExplique(); avaWork(); placeGuide(); settingsLinks(); syncSbMini(); fixTexts(); settingsFamily(); tidyUserMenu(); fixContinue(); tabsMenu(); allowZoom(); preheat(); searchPage(); notesPage();
+    t = null; buildRail(); buildDrawer(); buildReport(); markActive(); stripOwuiName(); syncSidebarState(); syncMenuButton(); clearBackdrops(); fixSidebar(); syncUser(); homeRecent(); homeHello(); authLogo(); workspaceHint(); avaExplique(); avaWork(); placeGuide(); settingsLinks(); syncSbMini(); fixTexts(); settingsFamily(); tidyUserMenu(); fixContinue(); trierSuites(); tabsMenu(); allowZoom(); preheat(); searchPage(); notesPage();
     if (location.hash === '#ava') openAvaDef();
     tourCheck();
     majTick();
