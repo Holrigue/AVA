@@ -143,7 +143,7 @@ def main():
         pg.wait_for_timeout(1500)
         vis = pg.evaluate("() => { const e = document.querySelector('#chat-input'); if (!e) return false; const r = e.getBoundingClientRect(); return r.height > 0 && r.top >= 0 && r.bottom <= innerHeight; }")
         ok("M3 : horizontale, clavier ouvert : zone de texte visible", vis)
-        ok("M3 : un seul bouton Menu", pg.evaluate("[...document.querySelectorAll('#ava-mnav, #sidebar-toggle-button')].filter(e => !e.closest('#sidebar') && e.getBoundingClientRect().width > 0).length") == 1)
+        ok("M3 : un seul bouton Menu", pg.evaluate("[...document.querySelectorAll('#ava-mnav, #sidebar-toggle-button, #ava-tabs-menu')].filter(e => !e.closest('#sidebar') && e.getBoundingClientRect().width > 0).length") == 1)
         pg.screenshot(path=str(OUT / "paysage-clavier.png"))
         # nettoyage
         for slug, cid in CREATED:

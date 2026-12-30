@@ -962,7 +962,7 @@ html.ava-ui #chat-input .is-editor-empty:first-child::before, html.ava-ui #chat-
    accueil réduit aux onglets de mode, marges d'Open WebUI retirées pour que la zone de texte reste visible */
 @media (max-height: 500px) and (pointer: coarse) {
   /* 2026-12-19 : on garde le bouton Menu de gauche (il ne bouge plus quand le clavier s'ouvre) ; la pastille centrale ne sert que s'il manque */
-  html.ava-ui:not(.ava-auth):not(.ava-drawer-open):not(.ava-sidebar-open):not(.ava-has-toggle):not(.ava-search-on) #ava-mnav { display: inline-flex !important; top: 6px; padding-top: 4px; padding-bottom: 4px; }
+  html.ava-ui:not(.ava-auth):not(.ava-drawer-open):not(.ava-sidebar-open):not(.ava-has-toggle):not(.ava-tabs-open):not(.ava-search-on) #ava-mnav { display: inline-flex !important; top: 6px; padding-top: 4px; padding-bottom: 4px; }
   html.ava-ui .py-24 { padding-top: 44px !important; padding-bottom: 4px !important; }
   #ava-hello .ava-hello-t { display: none; }
   :is(#ava-hello, #ava-search) .ava-modes { margin-top: 0; }
@@ -1453,3 +1453,56 @@ html.ava-auth #ava-maj { display: none !important; }
 #ava-family .fm-plan-t td.chg { background: color-mix(in srgb, var(--accent) 14%, transparent); }
 #ava-family .fm-steps { padding-left: 20px; line-height: 1.5; }
 #ava-family .fm-steps li { margin: 4px 0; }
+
+/* =====================  Attente et pannes (2026-12-29, lot A)  ===================== */
+[data-ava-attente]::after { content: attr(data-ava-attente); margin-left: 8px; color: var(--ava-text-secondary, #BEC4B3); font-size: 14px; animation: ava-attente .4s ease-out; }
+html:not(.dark) [data-ava-attente]::after { color: #4A5140; }
+@keyframes ava-attente { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { [data-ava-attente]::after { animation: none; } }
+#ava-attente { position: fixed; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.ava-relance { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 18px; border-radius: 999px; border: 0; cursor: pointer; background: var(--accent); color: var(--on-accent) !important; font: 700 14px "Manrope", system-ui, sans-serif; text-decoration: none; white-space: nowrap; }
+.ava-relance:disabled { opacity: .6; cursor: default; }
+.ava-relance:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+#messages-container [data-ava-panne] { flex-wrap: wrap; align-items: center; }
+#messages-container [data-ava-panne] > .markdown-prose { flex: 1 1 200px; font-size: 14px !important; color: var(--text) !important; }
+#messages-container [data-ava-panne] > .markdown-prose p { color: var(--text) !important; }
+#main-content.ava-panne-page { flex-direction: column; gap: 18px; }
+.ava-panne h1 { font: 600 24px/1.25 "Manrope", system-ui, sans-serif; margin: 0 0 10px; }
+.ava-panne p { font-size: 15px; line-height: 1.5; margin: 0 0 20px; }
+
+/* =====================  Boutons sous les réponses (2026-12-30, lot B)  ===================== */
+.buttons:has(> .ava-plus) { gap: 2px; flex-wrap: wrap; white-space: normal; overflow: visible; margin-left: -8px; color: var(--ava-text-secondary, #BEC4B3) !important; }
+html:not(.dark) .buttons:has(> .ava-plus) { color: #4A5140 !important; }
+.buttons:has(> .ava-plus) button.size-7, .buttons > .ava-plus { width: 36px; height: 36px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: 10px; }
+.buttons:has(> .ava-plus) button.size-7 svg, .buttons > .ava-plus svg { width: 18px; height: 18px; }
+.buttons > .ava-plus { order: 4; border: 0; background: transparent; color: inherit; cursor: pointer; }
+.buttons > .ava-plus:hover, .buttons.ava-ouvert > .ava-plus { background: color-mix(in srgb, currentColor 12%, transparent); }
+.buttons > .ava-plus:focus-visible { outline: 2px solid var(--text); outline-offset: -2px; }
+.buttons > [data-ava-btn="copier"] { order: 1; } .buttons > [data-ava-btn="ecouter"] { order: 2; } .buttons > [data-ava-btn="refaire"], .buttons > [data-ava-btn="refaire"] > * { order: 3; }
+.buttons > [data-ava-btn="plus"] { order: 5; } .buttons:has(> .ava-plus) > div:has(> time) { order: 6; }
+.buttons:not(.ava-ouvert) > [data-ava-btn="plus"] { display: none !important; }
+@media (pointer: coarse), (max-width: 767px) { .buttons:has(> .ava-plus) button.size-7, .buttons > .ava-plus { width: 44px; height: 44px; } .buttons:has(> .ava-plus) button.size-7 svg, .buttons > .ava-plus svg { width: 20px; height: 20px; } }
+.sr-chip:disabled { opacity: .7; cursor: progress; }
+
+/* =====================  Lot C (2026-12-30) : cellulaire et tablette  ===================== */
+/* Un seul bouton Menu : celui de la vue à onglets suffit quand elle est là */
+@media (max-width: 767px), (max-height: 500px) and (pointer: coarse) {
+  html.ava-tabs-open #ava-mnav { display: none !important; }
+  #ava-drawer .dr-compte { margin: 6px 0 0; padding: 4px; border-radius: 16px; background: var(--surface-2); }
+  #ava-drawer .dr-compte .dr-row:disabled { opacity: .6; }
+  #ava-drawer .dr-compte .dr-empty:empty { display: none; }
+}
+@media (max-height: 500px) and (pointer: coarse) { #ava-tabs-menu { position: relative; height: 34px; } #ava-tabs-menu::after { content: ""; position: absolute; inset: -5px -4px; } }
+/* Téléphone à l'horizontale, clavier ouvert : la zone de texte et l'envoi d'abord (les modes restent dans le Menu) */
+@media (max-height: 300px) and (pointer: coarse) {
+  #ava-hello .ava-modes { display: none; }
+  html.ava-ui .py-24 { padding-top: 36px !important; } html.ava-ui.ava-tabs-open .py-24 { padding-top: 4px !important; }
+}
+/* Coin inférieur droit occupé par la zone de texte : drapeau dans le rail, version effacée */
+#ava-rail #ava-report-rail { display: none; }
+html.ava-coin-pris #ava-report-btn { display: none; }
+html.ava-version-off #ava-version { visibility: hidden; }
+@media (min-width: 768px) and (min-height: 501px), (min-width: 768px) and (pointer: fine) {
+  html.ava-coin-pris #ava-rail #ava-report-rail { display: grid; }
+  html.ava-coin-pris #ava-report.ava-pop { right: auto; left: 104px; bottom: 16px; }
+}

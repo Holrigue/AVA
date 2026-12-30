@@ -108,9 +108,9 @@ def main():
         pg.screenshot(path=str(OUT / "enfant.png"))
         pg.context.close()
         b.close()
-    # Relais : un enfant qui demande « désactivé » reste en strict ; un ado et un adulte obtiennent ce qu'ils choisissent
+    # Relais : un enfant qui demande « désactivé » reste en strict ; un adulte obtient ce qu'il choisit, un ado reste au moins en modéré (plan famille, 2026-12-21)
     # (modéré par défaut). Ados réglables depuis le 2026-12-20.
-    for slug, demande, attendu in (("test-enfant", 0, 2), ("test-ado", 0, 0), ("test-ado", 7, 1), ("test-adulte", 2, 2), ("test-adulte", 7, 1)):
+    for slug, demande, attendu in (("test-enfant", 0, 2), ("test-ado", 0, 1), ("test-ado", 7, 1), ("test-adulte", 2, 2), ("test-adulte", 7, 1)):
         try:
             r = requests.post(h.BASE + "/api/chat/completions", headers={"Authorization": "Bearer " + h.token(slug)}, timeout=60,
                               json={"model": "ava_recherche", "stream": False, "messages": [{"role": "user", "content": json.dumps({"q": "chats", "cat": "general", "page": 1, "safe": demande})}]})

@@ -771,7 +771,8 @@
       '<span class="spacer" style="order:20"></span>' + // menu centré entre le logo et l'avatar (les boutons sont ordonnés par « order »)
       '<button class="item" id="ava-user-btn" aria-label="Mon compte"><span class="avatar"></span><span class="tip">Mon compte</span></button>' +
       `<button class="item" id="ava-theme-btn" aria-label="Changer de thème">${svg('sun')}<span class="tip">Thème clair / sombre</span></button>` +
-      `<button class="item" id="ava-accent-btn" aria-label="Paramètres" aria-expanded="false">${svg('gear')}<span class="tip">Paramètres</span></button>`;
+      `<button class="item" id="ava-accent-btn" aria-label="Paramètres" aria-expanded="false">${svg('gear')}<span class="tip">Paramètres</span></button>` +
+      `<button class="item" id="ava-report-rail" aria-label="Signaler ou suggérer">${svg('flag')}<span class="tip">Signaler ou suggérer</span></button>`; // visible seulement quand le coin est pris (coinPris)
     document.body.appendChild(nav);
     // Panneau cellulaire : trois sections et des libellés courts (le rail d'ordinateur garde ses infobulles)
     [['Discuter', 0], ['Outils', 10], ['Mon espace', 20]].forEach(([t, o]) => { const h = document.createElement('div'); h.className = 'ava-msec'; h.style.order = o; h.textContent = t; nav.appendChild(h); });
@@ -783,7 +784,7 @@
       ['a.item[href="/?ava=travail"]', 'Travail', 4],
       ['#ava-recent-btn', 'Récentes', 5], ['#ava-search-btn', 'Recherche', 6], ['a.item[href="/?ava=notes"]', 'Notes', 7],
       ['#ava-tools-btn', 'Autodéfense numérique', 11], ['#ava-family-btn', 'Famille', 15],
-      ['#ava-user-btn', 'Mon compte', 21], ['#ava-theme-btn', 'Thème', 22], ['#ava-accent-btn', 'Paramètres', 23]];
+      ['#ava-user-btn', 'Mon compte', 21], ['#ava-theme-btn', 'Thème', 22], ['#ava-accent-btn', 'Paramètres', 23], ['#ava-report-rail', 'Signaler', 24]];
     M.forEach(([sel, label, o]) => { const el = nav.querySelector(sel); if (!el) return; el.style.order = o; const m = document.createElement('span'); m.className = 'mtip'; m.textContent = label; el.appendChild(m); });
     // Cellulaire : le rail devient un panneau ouvert par la pastille « Menu » en haut au centre
     const mnav = document.createElement('button');
@@ -802,6 +803,7 @@
 
     nav.querySelector('#ava-theme-btn').addEventListener('click', () => applyTheme(isDark() ? 'light' : 'dark'));
     nav.querySelector('#ava-user-btn').addEventListener('click', (e) => { e.stopPropagation(); openUserMenu(); });
+    nav.querySelector('#ava-report-rail').addEventListener('click', (e) => { e.stopPropagation(); buildReport(); document.getElementById('ava-report-btn')?.click(); });
     const btn = nav.querySelector('#ava-accent-btn');
     btn.addEventListener('click', (e) => { e.stopPropagation(); openSettings(); }); // l'engrenage ouvre Réglages (plein écran, onglet Préférences)
     document.addEventListener('click', (e) => { if (!pop.contains(e.target) && !btn.contains(e.target)) { pop.classList.remove('show'); btn.setAttribute('aria-expanded', 'false'); } });
@@ -827,7 +829,7 @@
   // Dépôt GitHub d'Ava : un adulte peut AUSSI y publier son signalement (sujet public, rempli d'avance, sans conversation
   // ni nom de compte ; il faut un compte GitHub). Jamais proposé aux enfants ni aux ados. Modèle : .github/ISSUE_TEMPLATE/signalement.yml
   const AVA_DEPOT = 'https://github.com/Holrigue/AVA';
-  const AVA_VERSION = '0.1.8';
+  const AVA_VERSION = '0.1.9';
   function reportGithubUrl(kind, text, ctx) {
     const q = new URLSearchParams({ template: 'signalement.yml', title: `[${REPORT_KINDS[kind] || 'Observation'}] ${text.replace(/\s+/g, ' ').slice(0, 70)}`,
       description: text, contexte: `Version d'Ava : ${AVA_VERSION}\nType : ${REPORT_KINDS[kind] || kind}\nPage : ${ctx.page}\nÉcran : ${ctx.screen}, thème ${ctx.theme}\nLangue : ${ctx.lang}` });
@@ -1638,7 +1640,7 @@
         : 'Si ça ne va pas, parles-en à un adulte de confiance, ou appelle Tel-jeunes au 1 800 263-2266. En ligne, garde pour toi ton adresse, tes photos et tes mots de passe.' });
     if (admin) s.push({ target: m ? MENU_SELS : ['#ava-family-btn'], title: 'Ma famille',
       text: 'Tu es l\'administrateur : ajoute les membres de ta famille et choisis leur rôle (Co-parent, Famille, Ado ou Enfant). Ava s\'adapte à l\'âge de chacun.' + viaMenu('section <b>Gestion</b>') });
-    s.push({ target: m ? MENU_SELS : ['#ava-report-btn'], title: kid ? 'Le drapeau : dis-nous tout !' : 'Un problème ? Une idée ?',
+    s.push({ target: m ? MENU_SELS : ['#ava-report-btn', '#ava-report-rail'], title: kid ? 'Le drapeau : dis-nous tout !' : 'Un problème ? Une idée ?',
       text: kid ? 'Touche le drapeau, écris ce que tu as remarqué, puis touche « Envoyer ». C\'est envoyé à ton parent. Seul ce que tu écris est envoyé, jamais ta conversation.' + viaMenu('puis le drapeau')
         : 'Touche le drapeau, choisis Problème, Suggestion ou Observation, écris quelques mots, puis « Envoyer ». C\'est transmis à la personne qui gère ton Ava, sans ta conversation.' + viaMenu('puis le drapeau') +
           (teen ? '' : '<span class="t-gh"><b>Pour aider l\'équipe d\'Ava :</b> après l\'envoi, touche « Publier aussi sur GitHub ». Le message est déjà écrit ; il faut un compte GitHub (gratuit). C\'est public : relis-le et retire tout ce qui est personnel avant de le publier.</span>') });
@@ -1886,7 +1888,7 @@
     { href: '/admin/settings', icon: 'gear', label: 'Réglages d\'administration' },
   ];
   const DR_ACTS = { tools: () => openTools(), family: () => openFamily(), parents: () => openParents(), profils: () => partageVerrouiller() };
-  let drOpener = null, drAll = false, drQuery = '', drFound = null, drTimer = null, bypassToggle = false, drFolders = null, drNewFolder = false, drFolderErr = '';
+  let drOpener = null, drAll = false, drQuery = '', drFound = null, drTimer = null, bypassToggle = false, drFolders = null, drNewFolder = false, drFolderErr = '', drCompte = false, drSortie = '';
   const canMem = () => !!(me && (me.role === 'admin' || !myPerms || !myPerms.features || myPerms.features.memories !== false));
   const canFolders = () => !!(me && (me.role === 'admin' || (myPerms && myPerms.features && myPerms.features.folders)));
   async function loadFolders() {
@@ -1922,7 +1924,7 @@
   }
   function openDrawer() {
     const dr = document.getElementById('ava-drawer'); if (!dr) return;
-    drNewFolder = false; drFolderErr = '';
+    drNewFolder = false; drFolderErr = ''; drCompte = false; drSortie = '';
     drOpener = document.activeElement;
     renderDrawer(); doc.classList.add('ava-drawer-open'); dr.setAttribute('aria-hidden', 'false');
     dr.setAttribute('tabindex', '-1'); setTimeout(() => { try { dr.focus({ preventScroll: true }); } catch (e) {} }, 60); // lecteurs d'écran : le focus entre dans le tiroir
@@ -1970,11 +1972,16 @@
       `<div class="dr-sec">Outils</div>${tools.map((x) => drRow(x, cur)).join('')}` +
       (adm.length ? `<div class="dr-sec">Gestion <span class="dr-tag">Parent</span></div>${adm.map((x) => drRow(x, cur)).join('')}` : '') +
       `<div class="dr-ver">${AVA_VERSION_TXT()}</div>` +
-      `<div class="dr-me"><button type="button" class="dr-who" data-act="account"><span class="dr-av">${esc(initials(me && me.name))}</span>` +
+      `<div class="dr-me"><button type="button" class="dr-who" data-act="account" aria-expanded="${drCompte}"><span class="dr-av">${esc(initials(me && me.name))}</span>` +
         `<span class="dr-id"><b>${esc((me && me.name) || 'Mon compte')}</b><small>${esc(roleLabel()) || 'Mon compte'}</small></span></button>` +
         `<span class="dr-acts"><button type="button" data-act="theme" aria-label="Thème clair ou sombre">${svg(isDark() ? 'sun' : 'moon')}</button>` +
         `<button type="button" data-act="report" aria-label="Signaler ou suggérer">${svg('flag')}</button>` +
-        `<button type="button" data-act="settings" aria-label="Paramètres">${svg('gear')}</button></span></div>`;
+        `<button type="button" data-act="settings" aria-label="Paramètres">${svg('gear')}</button></span></div>` +
+      // Mon compte (2026-12-30) : les choix s'ouvrent ici même ; avant, l'ancien menu d'Open WebUI couvrait celui d'Ava
+      (drCompte ? `<div class="dr-compte"><button type="button" class="dr-row" data-act="settings">${svg('gear')}<span class="dr-l">Réglages</span></button>` +
+        (PARTAGE() ? `<button type="button" class="dr-row" data-act="profils">${svg('family')}<span class="dr-l">Changer de profil</span></button>` : '') +
+        `<button type="button" class="dr-row" data-act="sortir"${drSortie === 'attente' ? ' disabled' : ''}>${svg('power')}<span class="dr-l">${drSortie === 'attente' ? 'Déconnexion…' : 'Se déconnecter'}</span></button>` +
+        `<p class="dr-empty" role="status">${drSortie === 'erreur' ? 'La déconnexion n\'a pas marché. Vérifie ta connexion, puis réessaie.' : ''}</p></div>` : '');
     if (keepFocus) { const q = dr.querySelector('#dr-q'); q.focus(); q.setSelectionRange(q.value.length, q.value.length); }
     dr.querySelector('.dr-x').addEventListener('click', closeDrawer);
     dr.querySelector('.dr-more')?.addEventListener('click', () => { drAll = !drAll; renderDrawer(); });
@@ -2001,12 +2008,41 @@
     dr.querySelectorAll('[data-act]').forEach((b) => b.addEventListener('click', (e) => {
       e.stopPropagation(); const a = b.dataset.act;
       if (a === 'theme') { applyTheme(isDark() ? 'light' : 'dark'); renderDrawer(); return; }
+      if (a === 'account') { drCompte = !drCompte; drSortie = ''; renderDrawer(); const w = dr.querySelector('.dr-who'); w.focus({ preventScroll: true }); if (drCompte) dr.scrollTop = dr.scrollHeight; return; }
+      if (a === 'sortir') { sortir(); return; }
       closeDrawer();
       if (a === 'report') { buildReport(); document.getElementById('ava-report-btn')?.click(); }
       else if (a === 'settings') openSettings();
-      else if (a === 'account') openUserMenu();
       else if (DR_ACTS[a]) DR_ACTS[a]();
     }));
+  }
+  // Déconnexion depuis le tiroir : mêmes étapes que le menu d'Open WebUI (0.14). Si le serveur ne répond pas, la session reste et on le dit.
+  async function sortir() {
+    if (drSortie === 'attente') return; drSortie = 'attente'; renderDrawer();
+    try {
+      const r = await fetch('/api/v1/auths/signout', { method: 'POST', credentials: 'include', headers: { Authorization: 'Bearer ' + (get('token') || ''), 'Content-Type': 'application/json' } });
+      if (!r.ok) throw new Error('signout ' + r.status);
+      const j = await r.json().catch(() => null);
+      set('token', null); try { sessionStorage.clear(); } catch (e) {}
+      location.href = (j && j.redirect_url) || '/auth';
+    } catch (e) { drSortie = 'erreur'; renderDrawer(); const el = document.getElementById('ava-drawer'); el.scrollTop = el.scrollHeight; }
+  }
+  // Coin inférieur droit (2026-12-30) : quand la zone de texte s'y rend (tablette, barre latérale ouverte), le drapeau passe
+  // dans le rail et la version s'efface, au lieu de couvrir la zone de texte
+  function coinPris() {
+    const c = document.getElementById('message-input-container'), v = document.getElementById('ava-version');
+    const r = c && c.getBoundingClientRect(); if (r && !r.width) return;
+    const ok = !!r && !isMobile();
+    doc.classList.toggle('ava-coin-pris', ok && r.right > innerWidth - 66);
+    doc.classList.toggle('ava-version-off', ok && !!v && r.right > innerWidth - 26 - v.offsetWidth && r.bottom > innerHeight - 36);
+  }
+  // Accueil, brouillon en cours : Open WebUI écrit « Ava ‧ v0.14.0 », SON numéro de version, qu'on prend pour celui d'Ava
+  function versionAccueil() {
+    if (location.pathname !== '/') return;
+    document.querySelectorAll('.mx-5 .text-xs > div').forEach((d) => {
+      const est = !d.children.length && /^\s*\S.{0,40}\s[‧·]\s*v\d+\.\d+\.\d+\s*$/.test(d.textContent || '');
+      if (d.classList.contains('ava-hide') !== est) d.classList.toggle('ava-hide', est);
+    });
   }
   // Pastille de secours : seulement si la page n'a pas de bouton de menu d'Open WebUI visible
   function syncMenuButton() {
@@ -3220,7 +3256,7 @@
       const a = b.dataset.sr;
       if (a === 'menu') openDrawer();
       else if (a === 'clear') { const i = el.querySelector('.sr-box input'); i.value = ''; i.focus(); }
-      else if (a === 'ask') location.assign('/?model=' + encodeURIComponent(webChatModel()) + '&q=' + encodeURIComponent(sr.q));
+      else if (a === 'ask') srContinuer();
       else if (a === 'more') srMoreResults();
     }));
     if (!sr.q) setTimeout(() => el.querySelector('.sr-box input')?.focus(), 60);
@@ -3339,7 +3375,7 @@
     slot.innerHTML = `<section class="sr-ai${mob && long && !a.open ? ' closed' : ''}" aria-live="polite"><div class="sr-ai-h"><span class="sr-ai-av">${avaIcon()}</span>` +
       `<div><b>Ava résume</b><small>D'après les résultats de cette page</small></div><span class="sr-ai-st">${a.done || a.err ? '' : '<span class="sr-dot"></span>'}${st}</span></div>` +
       `<div class="sr-ai-t">${a.err ? '<p>Ava n\'a pas pu résumer cette recherche pour l\'instant. Les résultats ci-dessous restent valables.</p>' : srAiHtml(a.txt) || '<div class="sr-ai-wait"><i></i><i></i><i></i></div>'}</div>` +
-      `<div class="sr-ai-f"><button type="button" class="sr-chip pri" data-ai="ask">${svg('chat')}Continuer avec Ava</button>` +
+      `<div class="sr-ai-f"><button type="button" class="sr-chip pri" data-ai="ask"${a.suite ? ' disabled' : ''}>${svg('chat')}${a.suite ? (a.done ? 'Ava ouvre la conversation…' : 'Ava finit son résumé…') : 'Continuer avec Ava'}</button>` +
       `${mob && long ? `<button type="button" class="sr-chip" data-ai="open">${a.open ? 'Réduire' : 'Voir tout'}</button>` : ''}` +
       `${a.done ? `<button type="button" class="sr-chip" data-ai="copy">${svg('clone')}Copier</button>` : ''}` +
       `<span class="sr-ai-note">Résumé fait par une IA, sur ce PC : vérifie les points importants dans les sources.</span></div></section>`;
@@ -3350,7 +3386,7 @@
     });
     slot.querySelectorAll('[data-ai]').forEach((b) => b.addEventListener('click', async () => {
       const k = b.dataset.ai;
-      if (k === 'ask') location.assign('/?model=' + encodeURIComponent(webChatModel()) + '&q=' + encodeURIComponent(sr.q));
+      if (k === 'ask') srContinuer();
       else if (k === 'open') { a.open = !a.open; srAiRender(); }
       else if (k === 'copy') {
         const plain = String(a.txt).replace(/\*\*/g, '') + '\n\nSources :\n' + sr.list.slice(0, 6).map((x, i) => `[${i + 1}] ${x.title} — ${x.url}`).join('\n');
@@ -3358,6 +3394,49 @@
       }
     }));
   }
+  // « Continuer avec Ava » (2026-12-30, lot B) : la recherche devient une vraie conversation. La question, le résumé et ses sources y
+  // sont déjà ; Ava les a donc en tête pour la suite. Même modèle que le résumé (celui d'Ava), donc rien à recharger.
+  function srContinuer() {
+    const a = sr && sr.ai; if (!a || a.err || !(sr.cat === 'general' || sr.cat === 'news')) { srRepartir(sr.q); return; }
+    if (a.suite) return;
+    a.suite = true; srAiRender(); if (a.done) srOuvrir(sr); // sinon, srSummary ouvre la conversation dès que le résumé est fini
+  }
+  const srRepartir = (q) => location.assign('/?model=' + encodeURIComponent(webChatModel()) + '&q=' + encodeURIComponent(q)); // rien à emporter : comme avant
+  const srId = () => (crypto.randomUUID ? crypto.randomUUID() : '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, (c) => (+c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> +c / 4).toString(16)));
+  function srMessage(txt, items) {
+    const lien = (x) => (/^https?:\/\//i.test(x.url || '') ? String(x.url).replace(/[\s<>]/g, encodeURIComponent).replace(/\(/g, '%28').replace(/\)/g, '%29') : '');
+    const cites = new Set();
+    const corps = String(txt).replace(/<think>[\s\S]*?(<\/think>|$)/g, '').trim().replace(/\[(\d+(?:\s*[,;]\s*\d+)*)\]/g, (m, g) => g.split(/[,;]/).map((n) => { n = +n;
+      const x = items[n - 1], u = x && lien(x); if (!u) return ''; cites.add(n); return `[(${n})](${u})`; }).filter(Boolean).join(' ')); // pas de \[1\] : Open WebUI y voit une formule
+    const src = items.map((x, i) => [i + 1, x]).filter(([n, x]) => lien(x) && (!cites.size || cites.has(n)));
+    return corps + (src.length ? '\n\n**Sources**\n' + src.map(([n, x]) => `- (${n}) [${String(x.title || x.host).replace(/[\\[\]<>*_`]/g, ' ').replace(/\s+/g, ' ').trim()}](${lien(x)})`).join('\n') : '');
+  }
+  // Sujet délicat : la question repasse par Ava, avec ses protections (notes d'aide, signal aux parents), au lieu d'ouvrir le résumé.
+  // Pour un jeune, tout sujet sensible compte, et aussi une recherche pas encore classée ; pour un adulte, détresse et intoxication.
+  function srDelicat(mine) {
+    const jeune = srProfil() !== 'adulte', x = mine.ctx, cat = x && x.state !== 'cls' ? x.cat : null;
+    if (SR_SENS.test(mine.q) || cat === 'detresse' || cat === 'poison' || SR_RULES[0][1].test(mine.q)) return true;
+    return jeune && (cat !== 'courant' || SR_RULES.some(([, re]) => re.test(mine.q)));
+  }
+  async function srOuvrir(mine) {
+    if (srDelicat(mine)) { srRepartir(mine.q); return; }
+    const h = { Authorization: 'Bearer ' + (get('token') || ''), 'Content-Type': 'application/json' };
+    try {
+      const lire = (u) => nativeFetch(u, { headers: h }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+      const [cfg, reg, mods] = await Promise.all([lire('/api/config'), lire('/api/v1/users/user/settings'), lire('/api/models')]);
+      const ids = ((mods && mods.data) || []).map((x) => x.id), defaut = cfg && cfg.default_models;
+      const veut = [...((reg && reg.ui && reg.ui.models) || []), ...(Array.isArray(defaut) ? defaut : String(defaut || '').split(',')), 'ava-famille'];
+      const modele = veut.find((x) => ids.includes(x) && x !== webChatModel() && x !== 'ava-famille-code'); if (!modele) throw new Error('modèle');
+      const u = srId(), a = srId(), t = Math.floor(Date.now() / 1000);
+      const msgs = [{ id: u, parentId: null, childrenIds: [a], role: 'user', content: mine.q, timestamp: t, models: [modele] },
+        { id: a, parentId: u, childrenIds: [], role: 'assistant', content: srMessage(mine.ai.txt, mine.list.slice(0, 6)), timestamp: t, model: modele, modelName: 'Ava', modelIdx: 0, done: true }];
+      const r = await nativeFetch('/api/v1/chats/new', { method: 'POST', headers: h, body: JSON.stringify({ chat: { title: mine.q.slice(0, 80), models: [modele], messages: msgs, history: { messages: { [u]: msgs[0], [a]: msgs[1] }, currentId: a } } }) });
+      const c = r.ok ? await r.json() : null; if (!c || !c.id) throw new Error('conversation');
+      location.assign('/c/' + c.id);
+    } catch (e) { srRepartir(mine.q); }
+  }
+  // Retour arrière du navigateur : la page revient telle quelle, le bouton doit resservir
+  addEventListener('pageshow', (e) => { if (e.persisted && sr && sr.ai && sr.ai.suite) { sr.ai.suite = false; srAiRender(); } });
   async function srSummary() {
     const mine = sr, items = sr.list.slice(0, 6);
     sr.ai = { txt: '', done: false, err: false, t0: Date.now(), secs: 0, open: false }; sr.aiCtl = new AbortController();
@@ -3384,6 +3463,7 @@
       if (!mine.ai.txt.trim()) mine.ai.err = true;
     } catch (e) { if (e.name === 'AbortError') return; mine.ai.err = true; mine.ai.done = true; }
     clearInterval(tick2); if (sr === mine) srAiRender();
+    if (sr === mine && mine.ai.suite) { srOuvrir(mine); return; }
     if (sr === mine) srGuideWrite();
   }
   // ---------- Étape 3 : zone contextuelle. Par défaut, Ava guide du numérique (selon l'âge) ; sujet sensible : accompagnement ----------
@@ -3518,12 +3598,8 @@
       slot.querySelector('.sr-qr').textContent = ' ' + (c.ok ? 'Bravo ! ' : 'Pas tout à fait : la bonne réponse est « ' + ((bonne && bonne.t) || '') + ' ». ') + expl; });
     slot.querySelector('[data-g="off"]')?.addEventListener('click', () => { set('ava-sr-guide', 'off'); srGuideRender(); });
   }
-  let srWarmAt = 0;
-  function srWarm() { // le modèle du résumé se charge pendant que la personne tape (R2)
-    if (Date.now() - srWarmAt < 4 * 60000 || !get('token')) return; srWarmAt = Date.now();
-    nativeFetch('/ollama/api/generate', { method: 'POST', headers: { Authorization: 'Bearer ' + get('token'), 'Content-Type': 'application/json' },
-      body: JSON.stringify({ model: SR_AI_MODEL, prompt: '', stream: false }) }).catch(() => {});
-  }
+  // Le modèle du résumé se charge pendant que la personne tape (R2) ; même retenue que l'accueil (voir « chauffer »)
+  function srWarm() { chauffer(SR_AI_MODEL, null, () => isSearchUrl(new URL(location.href))); }
   function searchPage() {
     let el = document.getElementById('ava-search');
     if (!isSearchUrl(new URL(location.href))) { if (el && el.classList.contains('show')) { el.classList.remove('show'); doc.classList.remove('ava-search-on'); sr = null; } return; }
@@ -4078,26 +4154,132 @@
     if (document.querySelector('[role="dialog"][aria-modal="true"], [role="menu"][data-dropdown], .ava-pop.show, .ava-sheet.show')) return;
     toggleSidebar();
   });
-  // R2 : préchauffage. Dès qu'on arrive sur l'accueil (ou qu'on change de mode), Ollama charge en silence le modèle qui va servir,
+  // R2 : préchauffage. Quand on s'arrête sur l'accueil (ou qu'on change de mode), Ollama charge en silence le modèle qui va servir,
   // avec la même taille de contexte que le préréglage (sinon il le rechargerait). Rien ne tourne en continu.
-  const warmed = {};
-  let modelInfo = null;
+  // 2026-12-29 : seulement si la page est encore là après 1,2 s, et jamais deux modèles à la fois depuis cet appareil. Ollama ne
+  // retire pas une demande abandonnée : passer vite d'un mode à l'autre empilait les chargements (environ 20 s chacun).
+  let modelInfo = null, chauffeMinuterie = null, chauffeVu = '';
+  const CHAUFFE_FRAIS = 4 * 60000, CHAUFFE_MAX = 60000;
+  function chaufferEtat() { try { return JSON.parse(get('ava-chauffe') || 'null') || {}; } catch (e) { return {}; } }
+  function chauffer(base, ctx, encore) { // encore() : la personne est-elle toujours là où ce modèle va servir ?
+    if (!get('token') || document.hidden || !encore()) return;
+    const k = base + '|' + (ctx || ''), e = chaufferEtat(), age = Date.now() - (e.t || 0);
+    if (e.k === k && age >= 0 && age < (e.fini ? CHAUFFE_FRAIS : CHAUFFE_MAX)) return;
+    if (e.k && e.k !== k && !e.fini && age >= 0 && age < CHAUFFE_MAX) { clearTimeout(chauffeMinuterie); chauffeMinuterie = setTimeout(() => chauffer(base, ctx, encore), 3000); return; }
+    const t = Date.now(); set('ava-chauffe', JSON.stringify({ k, t }));
+    const fin = (ok) => { if (chaufferEtat().t === t) set('ava-chauffe', ok ? JSON.stringify({ k, t, fini: 1 }) : null); };
+    // Coupée (changement de page) : Ollama charge quand même ; la demande compte encore pendant CHAUFFE_MAX
+    nativeFetch('/ollama/api/generate', { method: 'POST', headers: { Authorization: 'Bearer ' + get('token'), 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model: base, prompt: '', stream: false, ...(ctx ? { options: { num_ctx: ctx } } : {}) }) }).then((r) => fin(r.ok), () => {});
+  }
   async function preheat() {
-    if (location.pathname !== '/' || !get('token') || document.hidden) return;
-    let name = '';
-    const sel = document.getElementById('model-selector-model-button'); if (sel) name = (sel.innerText || '').trim();
-    if (!name) return;
-    if (!modelInfo) { try { const r = await fetch('/api/models', { headers: { Authorization: 'Bearer ' + get('token') } }); modelInfo = r.ok ? (await r.json()).data || [] : []; } catch (e) { modelInfo = []; } }
+    const sel = document.getElementById('model-selector-model-button'), nom = sel ? (sel.innerText || '').trim() : '';
+    const surPlace = () => location.pathname === '/' && !isSearchUrl(new URL(location.href)) && !isNotesUrl(new URL(location.href)) && !document.hidden;
+    if (!nom || !surPlace() || !get('token')) { chauffeVu = ''; return; }
+    const vu = location.search + '|' + nom; if (vu === chauffeVu) return; chauffeVu = vu; // une seule fois par mode affiché
+    const encore = () => surPlace() && chauffeVu === vu;
+    await new Promise((r) => setTimeout(r, 1200)); if (!encore()) return;
+    if (!modelInfo) { try { const r = await fetch('/api/models', { headers: { Authorization: 'Bearer ' + get('token') } }); modelInfo = r.ok ? (await r.json()).data || [] : null; } catch (e) {} if (!modelInfo) return; }
     const q = new URL(location.href).searchParams.get('model');
-    const m = (q && modelInfo.find((x) => x.id === q)) || modelInfo.find((x) => x.name === name); if (!m) return;
-    const base = (m.info && m.info.base_model_id) || m.id, ctx = m.info && m.info.params && m.info.params.num_ctx;
+    const m = (q && modelInfo.find((x) => x.id === q)) || modelInfo.find((x) => x.name === nom); if (!m) return;
     if (!m.ollama && !(m.info && m.info.base_model_id) && m.owned_by !== 'ollama') return;
-    const k = base + '|' + (ctx || ''); if (warmed[k] && Date.now() - warmed[k] < 4 * 60000) return; warmed[k] = Date.now();
-    fetch('/ollama/api/generate', { method: 'POST', headers: { Authorization: 'Bearer ' + get('token'), 'Content-Type': 'application/json' },
-      body: JSON.stringify({ model: base, prompt: '', stream: false, ...(ctx ? { options: { num_ctx: ctx } } : {}) }) }).catch(() => {});
+    chauffer((m.info && m.info.base_model_id) || m.id, m.info && m.info.params && m.info.params.num_ctx, encore);
   }
 
-  setInterval(() => { if (!document.hidden && isMobile()) syncMenuButton(); }, 1000);
+  // Retour à un onglet laissé ouvert, ou clic dans la zone de texte : le modèle a pu être déchargé entre-temps
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { chauffeVu = ''; preheat(); } });
+  document.addEventListener('focusin', (e) => { if (e.target && e.target.id === 'chat-input' && Date.now() - (chaufferEtat().t || 0) > CHAUFFE_FRAIS) { chauffeVu = ''; preheat(); } });
+
+  // =====================  Attente et pannes (audit de l'expérience du 2026-12-29, lot A)  =====================
+  // Pendant l'attente, Open WebUI montre un simple curseur. Après 4 s, on dit ce qui se passe. Le texte est posé dans un attribut
+  // (affiché par ava-ui.css) : Open WebUI garde la main sur sa page, et tout disparaît seul au premier mot de la réponse.
+  const ATTENTE = {
+    fr: [[4, 'Ava se prépare…'], [12, 'Ava se réveille. Ça peut prendre une trentaine de secondes ; la suite ira plus vite.'],
+      [60, 'C\'est plus long que d\'habitude. Tu peux patienter, ou arrêter avec le bouton carré et réessayer.']],
+    en: [[4, 'Ava is getting ready…'], [12, 'Ava is waking up. This can take about thirty seconds; the rest will be faster.'],
+      [60, 'This is taking longer than usual. You can wait, or stop with the square button and try again.']],
+  };
+  let attenteId = '', attenteT0 = 0, attenteMin = null;
+  const dernierMsg = () => { const l = document.querySelectorAll('#messages-container [id^="message-"]'); return l[l.length - 1] || null; };
+  function attenteDire(txt) { // lecteurs d'écran : une zone à part, lue sans déplacer le focus
+    let z = document.getElementById('ava-attente');
+    if (!z) { if (!txt) return; z = document.createElement('div'); z.id = 'ava-attente'; z.setAttribute('role', 'status'); document.body.appendChild(z); }
+    if (z.textContent !== txt) z.textContent = txt;
+  }
+  // On attend quand la réponse est encore vide : curseur seul, ou dernière étape terminée (mode Web : « Aucune requête… ») et plus
+  // rien qui bouge. Une étape en cours (« Ava vérifie… ») dit déjà ce qui se passe : on n'ajoute rien.
+  function attenteOu() {
+    const m = dernierMsg(), c = m && m.querySelector('.chat-assistant #response-content-container'); if (!c) return null;
+    const rep = c.querySelector('.markdown-prose'), cur = c.querySelector('.animate-cursor-pulse'), etape = m.querySelector('.status-description');
+    if (rep && rep.textContent.trim()) return null;
+    if (!cur && !(etape && !m.querySelector('.regenerate-response-button') && document.querySelector('#stop-response-button, button[aria-label="Stop"], button[aria-label="Arrêter"]'))) return null;
+    if (etape && etape.querySelector('.shimmer')) return { k: '', el: null }; // on continue de surveiller, sans rien afficher
+    return { k: m.id + '|' + (etape ? etape.textContent.trim() : ''), el: cur ? cur.parentElement : c };
+  }
+  function attenteSuivi() {
+    const a = attenteOu();
+    document.querySelectorAll('[data-ava-attente]').forEach((x) => { if (!a || x !== a.el) x.removeAttribute('data-ava-attente'); });
+    if (!a) { if (attenteMin) { clearInterval(attenteMin); attenteMin = null; attenteDire(''); } attenteId = ''; return; }
+    if (!attenteMin) attenteMin = setInterval(attenteSuivi, 1000);
+    if (attenteId !== a.k) { attenteId = a.k; attenteT0 = Date.now(); }
+    if (!a.el) { attenteDire(''); return; }
+    const s = (Date.now() - attenteT0) / 1000, pas = ATTENTE[isEn() ? 'en' : 'fr'].filter((x) => s >= x[0]).pop();
+    if (!pas) { a.el.removeAttribute('data-ava-attente'); attenteDire(''); return; }
+    if (a.el.dataset.avaAttente !== pas[1]) { a.el.dataset.avaAttente = pas[1]; attenteDire(pas[1]); }
+  }
+  // Erreurs techniques d'Open WebUI ou du moteur : un message clair, le texte d'origine en infobulle, et « Réessayer ».
+  // Les messages d'Ava elle-même (pause, règles de la famille) ne sont jamais remplacés.
+  const PANNES = [
+    [/^(TypeError: )?(Failed to fetch|Load failed|NetworkError\b.*|network error)$/i, 'La connexion avec Ava est coupée. Vérifie ta connexion, puis réessaie.', 'The connection to Ava was lost. Check your connection, then try again.'],
+    [/^Model not found$/i, 'Cette façon de discuter n\'est pas disponible pour l\'instant. Reviens à l\'accueil et choisis Ava.', 'This way of chatting is not available right now. Go back home and choose Ava.'],
+    [/Server Connection Error|Cannot connect to host|Server disconnected|Connection (refused|reset)|Internal Server Error|^Ollama: 5\d\d\b|Gateway Time-?out|Bad Gateway/i, 'Ava a eu un pépin de son côté. Réessaie dans un instant.', 'Something went wrong on Ava\'s side. Try again in a moment.'],
+  ];
+  const PANNE_RELANCE = /petite pause|short break|réponse a été coupée|closed before the reply finished/i;
+  const panneTexte = (t) => PANNES.find(([re]) => re.test(t));
+  function pannesSuivi() {
+    const en = isEn();
+    document.querySelectorAll('[data-sonner-toast]').forEach((t) => { // l'avis passager répète l'erreur déjà dite dans la conversation
+      const w = document.createTreeWalker(t, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) { const x = n.nodeValue.trim(), p = x && panneTexte(x); if (p) n.nodeValue = en ? p[2] : p[1]; } });
+    const der = dernierMsg();
+    document.querySelectorAll('#messages-container .chat-assistant div.rounded-2xl > svg + .markdown-prose').forEach((c) => {
+      const boite = c.parentElement, brut = c.textContent.trim(), p = panneTexte(brut);
+      if (p && c.children.length === 1) {
+        const w = document.createTreeWalker(c, NodeFilter.SHOW_TEXT); let n, mis = false;
+        while ((n = w.nextNode())) { if (!n.nodeValue.trim()) continue; n.nodeValue = mis ? '' : en ? p[2] : p[1]; mis = true; }
+        boite.title = brut; boite.dataset.avaPanne = p === PANNES[1] ? 'accueil' : 'relance';
+      } else if (!boite.dataset.avaPanne && PANNE_RELANCE.test(brut)) boite.dataset.avaPanne = 'relance';
+      const genre = boite.dataset.avaPanne, vieux = boite.querySelector('.ava-relance'), msg = boite.closest('[id^="message-"]');
+      if (!genre || msg !== der) { vieux?.remove(); return; } // seulement sous la dernière réponse
+      if (vieux) return;
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'ava-relance';
+      b.textContent = genre === 'accueil' ? (en ? 'Back to home' : 'Retour à l\'accueil') : (en ? 'Try again' : 'Réessayer');
+      b.addEventListener('click', () => { if (genre === 'accueil') { location.assign('/'); return; } const r = msg.querySelector('.regenerate-response-button'); if (r) { b.disabled = true; r.click(); setTimeout(() => { b.disabled = false; }, 4000); } });
+      boite.appendChild(b);
+    });
+  }
+  // Page introuvable, page brisée, ou serveur qui redémarre pendant qu'on ouvre Ava (« Backend Open WebUI requis »)
+  let panneMin = null, panneRetour = 0;
+  function pagePanne() {
+    const main = document.getElementById('main-content'), h = main && main.querySelector('h1'); if (!main) return;
+    const en = isEn(), code = h && h.textContent.trim().match(/^(\d{3}): /);
+    if (code && !main.querySelector('.ava-panne')) {
+      const abs = code[1] === '404';
+      texteNoeud(h, abs ? (en ? 'This page does not exist.' : 'Cette page n\'existe pas.') : (en ? 'This page could not be opened.' : 'Cette page n\'a pas pu s\'ouvrir.'));
+      const d = document.createElement('p'); d.className = 'ava-panne'; d.innerHTML = `<a class="ava-relance" href="/">${en ? 'Back to home' : 'Retour à l\'accueil'}</a>`;
+      main.classList.add('ava-panne-page'); main.appendChild(d); return;
+    }
+    if (location.pathname !== '/error' || !h || main.querySelector('.ava-panne')) return;
+    const bloc = h.parentElement; [...bloc.children].forEach((x) => x.classList.add('ava-hide'));
+    const d = document.createElement('div'); d.className = 'ava-panne';
+    d.innerHTML = `<h1>${en ? 'Ava is not answering right now' : 'Ava ne répond pas pour l\'instant'}</h1><p>${en ? 'She may be restarting. This page will try again by itself every few seconds.' : 'Elle redémarre peut-être. Cette page réessaie toute seule, à quelques secondes d\'intervalle.'}</p><button type="button" class="ava-relance">${en ? 'Try again now' : 'Réessayer maintenant'}</button>`;
+    bloc.appendChild(d);
+    const essai = async () => { if (panneRetour) return; try { const r = await nativeFetch('/api/config', { cache: 'no-store' }); if (r.ok) { panneRetour = 1; clearInterval(panneMin); location.assign('/'); } } catch (e) {} };
+    d.querySelector('button').addEventListener('click', essai);
+    clearInterval(panneMin); panneMin = setInterval(() => { if (!document.hidden) essai(); }, 5000);
+  }
+
+  setInterval(() => { if (document.hidden) return; if (isMobile()) syncMenuButton(); coinPris(); }, 1000);
+  addEventListener('resize', () => tick());
 
   // Suggestions sous une réponse (2026-12-27) : le petit modèle parle parfois à la place d'Ava (« Je peux te fournir… »), vouvoie
   // ou mélange du chinois, malgré sa consigne. Ces suggestions-là sont cachées ; s'il n'en reste aucune, la section l'est aussi.
@@ -4105,20 +4287,71 @@
     /^(oui|non|bien sûr|voici|yes|no|sure|here is|here's)(?=[\s,!:.])/i, /^je peux (te |t')/i, /^puis-je (te |t')/i, /^je (confirm|vais (te |t'|maintenant |vérifier ))/i,
     /^j'ai (fait|appliqué|modifié|vérifié) (ce|la|le|les) /i, /^(veux-tu|voudrais-tu|souhaites-tu|aimerais-tu) (que je|savoir|obtenir|recevoir)/i,
     /^(as|aurais)-tu besoin d/i, /^n'hésite pas/i, /^(would you like|do you want me|let me know|i can help)\b/i];
-  function suiteRatee(txt) { const x = (txt || '').replace(/\u2019/g, "'").replace(/«[^»]*»|"[^"]*"/g, '…').trim(); return SUITE_RATEE.some((r) => r.test(x)); }
+  // 2026-12-30 (lot B) : le petit modèle interroge aussi la personne (« Quelle recette préfères-tu ? »). « Veux-tu m'aider ? » et
+  // « As-tu une idée ? » restent : c'est bien la personne qui parle à Ava.
+  const SUITE_VOIX = [/\b(préfères|aimes|aimerais|souhaites|désires)-tu\b/i, /\b(veux|voudrais)-tu (?!(bien )?(me |m'|nous ))/i,
+    /\b(que|qu'est-ce que|est-ce que|quel\S*( \S+){0,4} que|si) tu (préfères|aimes|aimerais|veux|voudrais|souhaites|désires|cherches)\b/i,
+    /\b(as-tu|est-ce que tu as) (déjà|essayé|vérifié|remarqué|pensé|prévu|fait|besoin)/i, /\b(do you (prefer|want|like)|have you (tried|already))\b/i];
+  function suiteRatee(txt) { const x = (txt || '').replace(/\u2019/g, "'").replace(/«[^»]*»|"[^"]*"/g, '…').trim(); return SUITE_RATEE.some((r) => r.test(x)) || SUITE_VOIX.some((r) => r.test(x)); }
+  // Mots qui portent le sens (sans accents ni pluriel), pour reconnaître une suggestion qui répète la question ou la réponse
+  const SUITE_VIDES = new Set(('le la les un une de du des au aux et ou que qui quoi quel quelle quels quelles quand comment pourquoi combien est ce cet cette ces se sont suis es etre a as ai ont avoir il elle on je tu me te moi toi mon ma mes ton ta tes son sa ses leur en dans sur pour par avec sans si pas ne plus y c d j l m n qu s t cest quest jai ' +
+    'peux peut pourrais dis dire donne donner parle exactement exacte exact temps moment alors donc bien tout tres svp stp plait the an is are was what when how why where which who of to in on for and or it do does can you your my').split(' '));
+  const suiteMots = (txt) => [...new Set(String(txt || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').split(' ')
+    .filter((m) => m && !SUITE_VIDES.has(m)).map((m) => (m.length > 3 ? m.replace(/(es|s|x|e)$/, '') : m)))];
+  function suiteRepete(txt, question, phrases, gardees) {
+    const m = suiteMots(txt); if (!m.length) return false; // « Donne-moi plus de détails » : rien à comparer
+    const part = (ens) => m.filter((x) => ens.includes(x)).length / m.length;
+    // Demander d'expliquer, de comparer, de raccourcir… sur les mêmes mots n'est pas répéter : ces verbes comptent dans « m »
+    if (part(question) >= 0.75 && !(m.length === 1 && question.length > 3)) return true;
+    if (m.length >= 3 && phrases.some((ph) => part(ph) === 1)) return true; // la réponse vient de le dire, dans une seule phrase
+    return gardees.some((g) => part(g) >= 0.75 && g.length <= m.length + 1);
+  }
+  const SUITES_MAX = 2; // mieux vaut aucune suggestion qu'une mauvaise
   function trierSuites() {
-    document.querySelectorAll('#messages-container div.flex.flex-col.text-start > div > button[aria-label]').forEach((b) => {
-      const rang = b.parentElement, liste = rang.parentElement, rate = suiteRatee(b.textContent);
-      if (rang.hidden !== rate) rang.hidden = rate;
-      const trait = rang.nextElementSibling; if (trait && trait.tagName === 'HR' && trait.hidden !== rate) trait.hidden = rate;
-      const vide = ![...liste.children].some((x) => x.tagName === 'DIV' && !x.hidden), bloc = liste.parentElement;
-      if (bloc && bloc.hidden !== vide) bloc.hidden = vide;
+    const listes = new Set([...document.querySelectorAll('#messages-container div.flex.flex-col.text-start > div > button[aria-label]')].map((b) => b.parentElement.parentElement));
+    listes.forEach((liste) => {
+      const boutons = [...liste.querySelectorAll(':scope > div > button[aria-label]')], msg = liste.closest('[id^="message-"]');
+      const tous = [...document.querySelectorAll('#messages-container [id^="message-"]')], avant = tous.slice(0, tous.indexOf(msg)).reverse().find((x) => x.querySelector('.chat-user'));
+      const question = suiteMots(avant && avant.querySelector('.chat-user').innerText), rep = msg && msg.querySelector('#response-content-container');
+      const phrases = String((rep && rep.innerText) || '').split(/[.!?\n]+/).map(suiteMots).filter((x) => x.length), gardees = [];
+      boutons.forEach((b) => {
+        const rang = b.parentElement, txt = b.textContent, cache = gardees.length >= SUITES_MAX || suiteRatee(txt) || suiteRepete(txt, question, phrases, gardees);
+        if (!cache) gardees.push(suiteMots(txt));
+        if (rang.hidden !== cache) rang.hidden = cache;
+        const trait = rang.nextElementSibling; if (trait && trait.tagName === 'HR' && trait.hidden !== cache) trait.hidden = cache;
+      });
+      const bloc = liste.parentElement; if (bloc && bloc.hidden !== !gardees.length) bloc.hidden = !gardees.length;
+    });
+  }
+
+  // Boutons sous une réponse (2026-12-30, lot B) : Copier, Écouter et Refaire restent ; le reste s'ouvre avec « … ».
+  // On ne déplace rien : chaque bouton d'Open WebUI reçoit une étiquette, et ava-ui.css fait l'ordre et l'affichage.
+  function boutonsReponse() {
+    document.querySelectorAll('#messages-container .chat-assistant ~ .buttons, #messages-container .buttons').forEach((barre) => {
+      if (!barre.querySelector('.copy-response-button')) return;
+      const refaire = barre.querySelector('.regenerate-response-button'); let caches = 0;
+      barre.querySelectorAll('button.size-7').forEach((b) => {
+        const boite = b.closest('.buttons > *') || b, suit = refaire && refaire.nextElementSibling;
+        const role = b.classList.contains('copy-response-button') ? 'copier' : /^speak-button/.test(b.id) ? 'ecouter' : suit && suit.contains(b) ? 'refaire' : 'plus';
+        if (role === 'plus') caches++;
+        if (boite.dataset.avaBtn !== role) boite.dataset.avaBtn = role;
+      });
+      let plus = barre.querySelector('.ava-plus');
+      if (!caches) { plus?.remove(); return; }
+      // Même visibilité que « Copier » : sous une ancienne réponse, Open WebUI ne montre les boutons qu'au survol
+      const vis = 'ava-plus ' + [...barre.querySelector('.copy-response-button').classList].filter((c) => /visible$|^hover-reveal$/.test(c)).join(' ');
+      if (plus) { if (plus.className !== vis) plus.className = vis; return; }
+      const en = isEn(); plus = document.createElement('button'); plus.type = 'button'; plus.className = vis;
+      plus.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>';
+      const dire = (ouvert) => { barre.classList.toggle('ava-ouvert', ouvert); plus.setAttribute('aria-expanded', String(ouvert)); const n = ouvert ? (en ? 'Fewer actions' : 'Moins d\'actions') : (en ? 'More actions' : 'Plus d\'actions'); plus.setAttribute('aria-label', n); plus.title = n; };
+      dire(false); plus.addEventListener('click', () => dire(!barre.classList.contains('ava-ouvert')));
+      barre.appendChild(plus);
     });
   }
 
   let t = null, lastPath = '';
   const tick = () => { if (t) return; t = setTimeout(() => {
-    t = null; buildRail(); buildDrawer(); buildReport(); markActive(); stripOwuiName(); syncSidebarState(); syncMenuButton(); clearBackdrops(); fixSidebar(); syncUser(); homeRecent(); homeHello(); authLogo(); workspaceHint(); avaExplique(); avaWork(); placeGuide(); settingsLinks(); syncSbMini(); fixTexts(); settingsFamily(); tidyUserMenu(); fixContinue(); trierSuites(); tabsMenu(); allowZoom(); preheat(); searchPage(); notesPage();
+    t = null; buildRail(); buildDrawer(); buildReport(); markActive(); stripOwuiName(); syncSidebarState(); syncMenuButton(); clearBackdrops(); fixSidebar(); syncUser(); homeRecent(); homeHello(); authLogo(); workspaceHint(); avaExplique(); avaWork(); placeGuide(); settingsLinks(); syncSbMini(); fixTexts(); settingsFamily(); tidyUserMenu(); fixContinue(); trierSuites(); boutonsReponse(); attenteSuivi(); pannesSuivi(); pagePanne(); tabsMenu(); coinPris(); versionAccueil(); allowZoom(); preheat(); searchPage(); notesPage();
     if (location.hash === '#ava') openAvaDef();
     tourCheck();
     majTick();

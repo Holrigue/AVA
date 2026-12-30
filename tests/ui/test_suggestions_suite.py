@@ -75,9 +75,9 @@ BONNES = ["Je peux remplacer le beurre par de l'huile ?", "Puis-je le congeler ?
 
 
 def tri(b, slug="test-adulte"):
-    """Les suggestions ratées (voix d'Ava, vouvoiement, chinois) sont cachées ; les bonnes qui leur ressemblent restent."""
+    """Les suggestions ratées (voix d'Ava, vouvoiement, chinois) sont cachées ; les bonnes qui leur ressemblent restent (deux au plus à la fois, 2026-12-30)."""
     jeton = h.token(slug)
-    for nom, suites, attendues in (("mélangées", RATEES + BONNES, BONNES), ("toutes ratées", RATEES[:3], [])):
+    for nom, suites, attendues in [(f"mélangées {i // 2 + 1}", RATEES + BONNES[i:i + 2], BONNES[i:i + 2]) for i in range(0, len(BONNES), 2)] + [("toutes ratées", RATEES[:3], [])]:
         cid, _, rep = conversation(jeton, suites)
         pg = h.new_page(b, slug)
         try:

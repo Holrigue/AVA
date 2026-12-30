@@ -94,6 +94,9 @@ def contexte(b, slug, mobile=False, extra=None, admin=False):
 
 
 def fermer_nouveautes(pg):
+    """L'avis « Quoi de neuf » d'Open WebUI couvre la page : retiré tout de suite, et aussi s'il arrive en retard."""
+    pg.add_locator_handler(pg.locator('[role="dialog"][aria-label="Quoi de neuf dans Ava"]').first,
+                           lambda d: d.evaluate("(e) => (e.closest('.modal') || e).remove()"))
     pg.wait_for_timeout(2500)
     pg.evaluate("document.querySelectorAll('[role=dialog][aria-label=\"Quoi de neuf dans Ava\"]').forEach((e) => (e.closest('.modal') || e).remove())")
 

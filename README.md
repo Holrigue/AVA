@@ -275,7 +275,7 @@ Devise d'Ava : **on ne limite pas, on encadre et on accompagne.** Ava répond à
 - **Régler un membre** : sa fiche permet de changer son rôle, d'activer ou non la recherche web, la mémoire, l'envoi de fichiers et ses propres documents (les réglages s'appliquent à tout le groupe du rôle), et de **suspendre** ou réactiver son accès, sans rien effacer.
 - **Co-parents** : un profil familial avec leurs propres bases de documents, privées.
 - **Confidentialité entre membres** : chaque compte est séparé. Personne, pas même l'administrateur, ne lit les conversations des autres : l'accès de l'administrateur aux conversations est désactivé.
-- **Signaler** : le drapeau, en bas à droite, envoie un problème ou une suggestion au parent administrateur ; seul le texte écrit est envoyé, jamais la conversation. Un adulte peut aussi le publier sur GitHub (formulaire « Signalement depuis Ava », rempli d'avance), pour aider l'équipe d'Ava ; ce n'est jamais proposé aux enfants ni aux ados.
+- **Signaler** : le drapeau, en bas à droite (ou dans la barre de gauche quand la place manque, sur une tablette), envoie un problème ou une suggestion au parent administrateur ; seul le texte écrit est envoyé, jamais la conversation. Un adulte peut aussi le publier sur GitHub (formulaire « Signalement depuis Ava », rempli d'avance), pour aider l'équipe d'Ava ; ce n'est jamais proposé aux enfants ni aux ados.
 
 ## À venir
 
