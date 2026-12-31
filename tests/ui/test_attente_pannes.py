@@ -15,7 +15,7 @@ from playwright.sync_api import sync_playwright
 UI = Path(__file__).resolve().parents[2] / "ui"
 ARGS = sys.argv[1:]
 PLACE = "--en-place" in ARGS
-PARTIES = [a for a in ARGS if not a.startswith("--")] or ["attente", "pannes", "chauffe"]
+PARTIES = [a for a in ARGS if not a.startswith("--")] or ["attente", "ouverture", "pannes", "chauffe"]
 CAPT = Path(os.environ["LOCALAPPDATA"]) / "Ava" / "tests-ui" / "attente-pannes"
 CAPT.mkdir(parents=True, exist_ok=True)
 ok_n = ko_n = 0
@@ -37,7 +37,7 @@ def page(b, slug="test-adulte", mobile=False, chauffes=None, langue=None):
     pg.js = []
     pg.on("pageerror", lambda e: pg.js.append(str(e)))
     if not PLACE:
-        for f, t in (("ava-ui.js", "text/javascript"), ("ava-ui.css", "text/css")):
+        for f, t in (("ava-ui.js", "text/javascript"), ("ava-ui.css", "text/css"), ("loader.js", "text/javascript"), ("kit/autodefense.json", "application/json")):
             pg.route(f"**/static/{f}*", servir(f, t))
     pg.route("**/ollama/api/generate", chauffes or (lambda r: r.fulfill(status=200, content_type="application/json", body="{}")))
     return pg
@@ -90,19 +90,61 @@ def attente(b):
         ok(f"{slug} : message plus précis après 12 s", "trentaine" in t or "thirty" in t, t)
         ok(f"{slug} : rien ne dépasse", pg.evaluate(LARGE))
         pg.screenshot(path=str(CAPT / f"attente-{slug}.png"))
+        # « Pourquoi ? » : ouvre la fiche, pour l'enfant aussi, sans quitter la conversation ni passer pour une réponse
+        pq = pg.locator(".ava-pourquoi")
+        ok(f"{slug} : un seul bouton Pourquoi, assez grand", pq.count() == 1 and pq.bounding_box()["height"] >= 44 and pq.is_visible(), pq.count())
+        ok(f"{slug} : bouton nommé et lisible", bool(pq.get_attribute("aria-label")) and ("Why" if langue else "Pourquoi") in pg.evaluate("getComputedStyle(document.querySelector('.ava-pourquoi'),'::before').content"))
+        avant = pg.evaluate("location.pathname + location.search")
+        pq.click()
+        pg.wait_for_selector("#ava-tools.show .tb-fiche", timeout=10000)
+        ok(f"{slug} : la fiche explique la première réponse", "Pourquoi la première réponse est plus longue" in pg.locator("#ava-tools .tb-fiche").inner_text())
+        ok(f"{slug} : la fiche ne dépasse pas", pg.evaluate(LARGE))
+        pg.wait_for_timeout(600)
+        pg.screenshot(path=str(CAPT / f"fiche-{slug}.png"))
+        pg.locator("#ava-tools .x").click()
+        pg.wait_for_timeout(1500)
+        ok(f"{slug} : retour à la même conversation, qui attend toujours", pg.evaluate("location.pathname + location.search") == avant and pg.locator("[data-ava-attente]").count() == 1 and pq.count() == 1)
         # Mode Web : une étape en cours parle d'elle-même ; terminée, le message revient (page modifiée comme le fait Open WebUI)
         pg.evaluate("""() => { const c = [...document.querySelectorAll('#messages-container #response-content-container')].pop();
             c.querySelector('.animate-cursor-pulse').parentElement.remove();
             c.insertAdjacentHTML('beforebegin', '<div class="status-description"><div class="shimmer">Recherche…</div></div>'); }""")
         pg.wait_for_timeout(1500)
-        ok(f"{slug} : étape en cours, pas de message en double", not pg.locator("[data-ava-attente]").count() and not pg.locator("#ava-attente").inner_text())
+        ok(f"{slug} : étape en cours, pas de message en double", not pg.locator("[data-ava-attente], .ava-pourquoi").count() and not pg.locator("#ava-attente").inner_text())
         pg.evaluate("document.querySelector('.status-description .shimmer').className = ''")
         pg.wait_for_timeout(6000)
         ok(f"{slug} : étape terminée et toujours rien, le message revient", mots in (pg.evaluate("document.querySelector('[data-ava-attente]')?.dataset.avaAttente") or ""))
         pg.evaluate("[...document.querySelectorAll('#messages-container #response-content-container .markdown-prose')].pop().textContent = 'Bonjour'")
         pg.wait_for_timeout(1500)
-        ok(f"{slug} : le message disparaît au premier mot", not pg.locator("[data-ava-attente]").count() and not pg.locator("#ava-attente").inner_text())
+        ok(f"{slug} : le message disparaît au premier mot", not pg.locator("[data-ava-attente], .ava-pourquoi").count() and not pg.locator("#ava-attente").inner_text())
         ok(f"{slug} : aucune erreur JavaScript", not pg.js, pg.js)
+        pg.context.close()
+
+
+def ouverture(b):
+    print("== ouverture")
+    for nom, deja, mots in (("premier", False, "Première ouverture"), ("retour", True, "connexion semble")):
+        pg = page(b, mobile=True)
+        if not deja:
+            pg.add_init_script("if (!sessionStorage.vu) { sessionStorage.vu = 1; localStorage.removeItem('token'); localStorage.removeItem('ava-ouverte'); }")
+        tenir = {"oui": True}
+        retenues = []
+        pg.route("**/api/config", lambda r: retenues.append(r) if tenir["oui"] else r.continue_())  # l'application attend cette réponse
+        pg.goto(h.BASE + "/", wait_until="commit")
+        pg.wait_for_selector("#splash-screen", state="attached")
+        pg.wait_for_timeout(1500)
+        ok(f"{nom} : rien dans les premières secondes", not pg.locator("#ava-ouverture").count())
+        pg.wait_for_timeout(3000)
+        t = pg.locator("#ava-ouverture").inner_text() if pg.locator("#ava-ouverture").count() else ""
+        ok(f"{nom} : l'écran de démarrage explique", mots in t, t)
+        ok(f"{nom} : visible et rien ne dépasse", bool(t) and pg.locator("#ava-ouverture").is_visible() and pg.evaluate(LARGE))
+        pg.screenshot(path=str(CAPT / f"ouverture-{nom}.png"))
+        tenir["oui"] = False
+        for r in retenues:
+            r.continue_()
+        pg.wait_for_selector("#splash-screen", state="detached", timeout=20000)
+        pg.wait_for_timeout(700)
+        ok(f"{nom} : disparaît avec l'écran, et l'appareil s'en souvient", not pg.locator("#ava-ouverture").count() and pg.evaluate("localStorage.getItem('ava-ouverte')") == "1")
+        ok(f"{nom} : aucune erreur JavaScript", not pg.js, pg.js)
         pg.context.close()
 
 
@@ -231,7 +273,7 @@ def chauffe(b):
 with sync_playwright() as p:
     nav = p.chromium.launch(channel="msedge")
     for nom in PARTIES:
-        {"attente": attente, "pannes": pannes, "chauffe": chauffe}[nom](nav)
+        {"attente": attente, "ouverture": ouverture, "pannes": pannes, "chauffe": chauffe}[nom](nav)
     nav.close()
 print(f"\n{ok_n} réussis, {ko_n} échecs")
 sys.exit(bool(ko_n))

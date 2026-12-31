@@ -46,6 +46,7 @@ EXTRA = {
     "31": ("ados-adultes", ["Ai-je le droit de filmer la cour de mon voisin avec ma caméra ?", "Puis-je publier la vidéo d'un voleur sur Facebook ?"]),
     "32": ("tous", ["Vers qui me tourner si mon ado passe trop de temps sur les jeux vidéo ?", "Quelles ressources québécoises pour parler d'écrans en famille ?"]),
     "33": ("parents", ["Qu'est-ce que la recherche web d'Ava envoie vraiment sur Internet ?", "RPV ou Tor pour la recherche d'Ava : lequel choisir pour la famille ?"]),
+    "34": ("tous", ["Pourquoi ta première réponse est-elle plus longue que les autres ?", "Quelle est la différence entre une IA à la maison et une IA en ligne ?"]),
 }
 
 

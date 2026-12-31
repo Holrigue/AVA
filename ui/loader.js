@@ -36,3 +36,20 @@
   var s = document.createElement('script'); s.src = '/static/ava-ui.js?v=' + v; s.defer = true;
   document.head.appendChild(s);
 })();
+// Ouverture lente (2026-12-31) : après 3 s sur l'écran de démarrage, on dit pourquoi. La toute première fois, l'appareil
+// télécharge environ 2,5 Mo d'interface, puis la garde. Ici et non dans ava-ui.js, qui n'est pas encore arrivé à ce moment-là.
+(function () {
+  var ecran = document.getElementById('splash-screen'); if (!ecran) return;
+  var deja = true, en = false;
+  try { deja = !!(localStorage.getItem('ava-ouverte') || localStorage.getItem('token')); en = /^en/i.test(localStorage.getItem('locale') || navigator.language || ''); } catch (e) {}
+  var t0 = Date.now(), mot = null;
+  var suivi = setInterval(function () {
+    if (!ecran.isConnected) { clearInterval(suivi); try { localStorage.setItem('ava-ouverte', '1'); } catch (e) {} return; }
+    if (mot || Date.now() - t0 < 3000) return;
+    mot = document.createElement('p'); mot.id = 'ava-ouverture'; mot.setAttribute('role', 'status');
+    mot.style.cssText = 'position:absolute;left:24px;right:24px;bottom:16%;max-width:420px;margin:0 auto;text-align:center;font:500 16px/1.5 system-ui,sans-serif;color:' + (document.documentElement.classList.contains('dark') ? '#ECEFE4' : '#2B3024');
+    mot.textContent = deja ? (en ? 'Ava is opening. Your connection seems a bit slow.' : 'Ava s\u2019ouvre. La connexion semble un peu lente.')
+      : (en ? 'First time on this device: Ava is downloading her interface. Next time will be faster.' : 'Première ouverture sur cet appareil : Ava télécharge son interface. La prochaine fois, ce sera plus rapide.');
+    ecran.appendChild(mot);
+  }, 300);
+})();

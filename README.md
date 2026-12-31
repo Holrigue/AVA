@@ -42,7 +42,7 @@ Envie de voir Ava avant de l'installer ? **[Ouvrez la démo en ligne](https://ho
 
 - **Changez de profil** (Enfant, Ado ou Adulte) et posez la même question : Ava change de ton, de niveau de détail et d'accompagnement.
 - **Essayez les modes** Ava, Web, Code (avec « Ava t'explique ») et Travail, ainsi que les Notes, le drapeau de signalement et, pour l'adulte, Ma famille.
-- **Parcourez la vraie Boîte à outils** d'autodéfense numérique : les 33 fiches complètes y sont.
+- **Parcourez la vraie Boîte à outils** d'autodéfense numérique : les 34 fiches complètes y sont.
 - **Suivez la visite guidée**, comme celle qui accueille chaque membre de la famille dans Ava.
 
 Bon à savoir : la démo est **simulée**. Ava y répond à une série de questions préparées, et la recherche web y montre des résultats d'exemple. Rien de ce que vous tapez n'est envoyé : la page n'a ni compte, ni témoin, ni mesure d'audience, et vos notes de démo restent dans votre navigateur. Pour une Ava qui répond vraiment à tout, chez vous, passez à l'[installation rapide](#installation-rapide).
@@ -162,7 +162,7 @@ Donnez à Ava un corpus (notes de cours, articles, plan de cours, papiers de la 
 
 ### Autodéfense numérique : la boîte à outils de la famille
 
-Une bibliothèque de **33 fiches originales**, en français québécois, pour se protéger en ligne **sans tout bloquer** : on accompagne plutôt que d'interdire. Chaque fiche va droit au but (l'essentiel, les signaux d'alerte, les bons gestes, quoi faire si c'est arrivé) et renvoie vers des ressources officielles du Québec et du Canada.
+Une bibliothèque de **34 fiches originales**, en français québécois, pour se protéger en ligne **sans tout bloquer** : on accompagne plutôt que d'interdire. Chaque fiche va droit au but (l'essentiel, les signaux d'alerte, les bons gestes, quoi faire si c'est arrivé) et renvoie vers des ressources officielles du Québec et du Canada.
 
 <table><tr>
 <td align="center"><img src="docs/demo/autodefense.png" alt="Boîte à outils : autodéfense numérique" width="420"></td>
@@ -175,7 +175,7 @@ Une bibliothèque de **33 fiches originales**, en français québécois, pour se
 - **Gardez l'esprit critique** : les lois et procédures évoluent ; vérifiez sur le site officiel avant une démarche importante. Ava peut se tromper et ne remplace pas un professionnel.
 
 <details>
-<summary><b>Les 33 fiches</b> (cliquez pour les lire directement ici)</summary>
+<summary><b>Les 34 fiches</b> (cliquez pour les lire directement ici)</summary>
 
 | # | Fiche | Pour |
 |---|---|---|
@@ -212,6 +212,7 @@ Une bibliothèque de **33 fiches originales**, en français québécois, pour se
 | 31 | [Caméras de surveillance et voisinage : ce que dit la loi au Québec](autodefense/31-cameras-voisinage.md) | Ados et adultes |
 | 32 | [Bottin des ressources du Québec : apprendre, obtenir de l'aide, en parler](autodefense/32-ressources-quebec.md) | Tout le monde |
 | 33 | [La recherche web d'Ava : ce qui sort de la maison, et comment aller plus loin](autodefense/33-recherche-web-ava.md) | Parents |
+| 34 | [Une IA à la maison : à quoi s'attendre, et pourquoi c'est parfois plus long](autodefense/34-ia-maison-attentes.md) | Tout le monde |
 
 </details>
 
@@ -235,7 +236,7 @@ Chaque membre a son compte, avec un encadrement adapté à son âge (voir [Selon
 
 - **Visite guidée** : à la première utilisation, Ava montre ses fonctions une à une, avec des mots adaptés à l'âge. On peut la revoir en tout temps.
 - **Encadrement selon l'âge** : un filtre commun à tous les modes.
-- **Autodéfense numérique** : 33 fiches claires pour toute la famille (voir [la boîte à outils](#autodéfense-numérique--la-boîte-à-outils-de-la-famille)).
+- **Autodéfense numérique** : 34 fiches claires pour toute la famille (voir [la boîte à outils](#autodéfense-numérique--la-boîte-à-outils-de-la-famille)).
 - **Travail** : un espace séparé dont la mémoire ne se mélange pas à la vie de famille.
 - **Les yeux d'Ava** : joignez une photo ou une capture d'écran, Ava la décrit ou vous aide à repérer une arnaque. Le modèle de vision est local : l'image ne quitte pas l'ordinateur.
 - **Dictée et mode vocal** en français québécois.

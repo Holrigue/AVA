@@ -8,7 +8,7 @@
   --ava-sage: #DFE9C4; --ava-lemon: #FFF238; --ava-charcoal: #10110F; --ava-forest: #252D18;
   --ava-olive: #414D20; --ava-amber: #533716; --ava-ink: #202918;
   --bg: #E7E9E0; --surface: #f6f5f2; --surface-2: #eceae5; --surface-3: #dfddd7;
-  --line: rgba(20,20,18,0.08); --text: #161615; --text-dim: #5f5e5a; --text-faint: #9a9892;
+  --line: rgba(20,20,18,0.08); --text: #161615; --text-dim: #55544f; --text-faint: #605f59;
   --panel: #171716; --panel-2: #242422; --on-panel: #f3f2ee; --on-panel-dim: #9b9a95;
   --accent: var(--ava-lemon); --on-accent: var(--ava-charcoal);
   --shadow: 0 1px 1px rgba(20,20,18,0.03), 0 18px 40px -26px rgba(20,20,18,0.28);
@@ -43,7 +43,7 @@ html.dark {
 /* Ancien thème sombre (gris chauds), restauré avec le fond « Classique » */
 html.dark[data-ava-bg="classique"] {
   --bg: #0e0e0d; --surface: #181817; --surface-2: #20201e; --surface-3: #2a2a27; --line: rgba(255,255,255,0.07);
-  --text: #f1f0ec; --text-dim: #aaa9a3; --text-faint: #6f6e69; --panel: #232321; --panel-2: #2e2e2b; --on-panel: #f3f2ee; --on-panel-dim: #9b9a95;
+  --text: #f1f0ec; --text-dim: #b3b2ac; --text-faint: #a09f98; --panel: #232321; --panel-2: #2e2e2b; --on-panel: #f3f2ee; --on-panel-dim: #9b9a95;
   --glass: rgba(30,30,28,0.52); --glass-strong: rgba(30,30,28,0.78); --glass-edge: rgba(255,255,255,0.10);
   --color-gray-700: #3a3a37; --color-gray-800: #2a2a27; --color-gray-850: #20201e; --color-gray-900: #181817; --color-gray-950: #0e0e0d; --app-base-1000: #0e0e0d;
 }
@@ -957,7 +957,7 @@ html.ava-ui .ava-continue a .font-medium, html.ava-ui .ava-continue a b { color:
   #ava-home { display: none; }
 }
 /* R8 : texte d'exemple de la zone de saisie au tutoiement (Tiptap le réécrit à chaque frappe : on le remplace à l'affichage) */
-html.ava-ui #chat-input .is-editor-empty:first-child::before, html.ava-ui #chat-input p.is-empty:first-child::before { content: "Écris ton message" !important; }
+html.ava-ui #chat-input .is-editor-empty:first-child::before, html.ava-ui #chat-input p.is-empty:first-child::before { content: "Écris ton message" !important; color: var(--text-dim) !important; opacity: 1 !important; }
 /* M3 (suite, vérification du 2026-12-17) : écran bas (téléphone à l'horizontale, clavier ouvert) : un seul bouton Menu,
    accueil réduit aux onglets de mode, marges d'Open WebUI retirées pour que la zone de texte reste visible */
 @media (max-height: 500px) and (pointer: coarse) {
@@ -1412,7 +1412,7 @@ html:not(.dark) #ava-guide-btn { background: var(--accent); color: var(--on-acce
 #ava-guide-btn:hover { filter: brightness(1.12); }
 /* 2026-12-20 : « Version préliminaire · vX.Y.Z », écrit discrètement (ordinateur : coin inférieur droit ; cellulaire : au bas du Menu) */
 #ava-version { position: fixed; right: 18px; bottom: 12px; z-index: 64; font-size: 11px; font-weight: 600; letter-spacing: .02em;
-  color: var(--text-faint); opacity: .7; white-space: nowrap; user-select: none; }
+  color: var(--text-faint); white-space: nowrap; user-select: none; }
 .ava-apropos { display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px; } .ava-apropos-v { opacity: .75; }
 html.ava-auth #ava-version { display: none; }
 @media (max-width: 767px), (max-height: 500px) and (pointer: coarse) { #ava-version { display: none; } }
@@ -1459,6 +1459,10 @@ html.ava-auth #ava-maj { display: none !important; }
 html:not(.dark) [data-ava-attente]::after { color: #4A5140; }
 @keyframes ava-attente { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { [data-ava-attente]::after { animation: none; } }
+.ava-pourquoi { display: flex; align-items: center; justify-content: center; width: max-content; min-height: 44px; margin: 8px 0 4px; padding: 0 16px; border-radius: 999px; border: 1px solid currentColor; background: none; cursor: pointer; color: var(--text); font: 600 14px "Manrope", system-ui, sans-serif; }
+.ava-pourquoi::before { content: attr(data-mot); }
+.ava-pourquoi:hover { background: color-mix(in srgb, var(--accent) 16%, transparent); }
+.ava-pourquoi:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
 #ava-attente { position: fixed; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .ava-relance { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 18px; border-radius: 999px; border: 0; cursor: pointer; background: var(--accent); color: var(--on-accent) !important; font: 700 14px "Manrope", system-ui, sans-serif; text-decoration: none; white-space: nowrap; }
 .ava-relance:disabled { opacity: .6; cursor: default; }
@@ -1506,3 +1510,24 @@ html.ava-version-off #ava-version { visibility: hidden; }
   html.ava-coin-pris #ava-rail #ava-report-rail { display: grid; }
   html.ava-coin-pris #ava-report.ava-pop { right: auto; left: 104px; bottom: 16px; }
 }
+
+/* ---------- Lot D de l'audit (2026-12-31) : clarté ---------- */
+/* Barre latérale d'Open WebUI : titres et dates lisibles */
+html.ava-ui #sidebar :is([class*="text-base-400"], [class*="text-base-500"]) { color: var(--text-dim) !important; }
+/* Rail d'ordinateur : un mot sous l'icône quand tout tient (railMots) */
+#ava-rail .rmot { display: none; }
+html.ava-rail-mots #ava-rail { gap: 3px; padding: 10px 0; }
+html.ava-rail-mots #ava-rail .rail-logo { height: 40px; margin-bottom: 4px; }
+html.ava-rail-mots #ava-rail .item:has(> .rmot) { width: 68px; height: 44px; border-radius: 14px; align-content: center; justify-items: center; gap: 2px; padding: 0; }
+html.ava-rail-mots #ava-rail .item > .rmot { display: block; font: 650 10.5px/1.15 "Manrope", system-ui, sans-serif; letter-spacing: -.01em; white-space: nowrap; }
+html.ava-rail-mots #ava-rail .item:has(> .rmot) > .tip { display: none; }
+html.ava-rail-mots #ava-rail #ava-user-btn .avatar { width: 24px; height: 24px; font-size: 10px; }
+/* Idées de départ, sous la zone de texte */
+#ava-idees { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; }
+#ava-idees button { min-height: 36px; padding: 6px 14px; border-radius: 99px; border: 1px solid var(--line); background: var(--glass); color: var(--text);
+  font: 600 13px/1.25 "Manrope", system-ui, sans-serif; text-align: start; cursor: pointer; }
+#ava-idees button:hover { background: var(--glass-strong); border-color: var(--accent); }
+@media (max-width: 767px), (max-height: 500px) and (pointer: coarse) { #ava-idees button { min-height: 44px; } }
+@media (max-height: 500px) and (pointer: coarse) { #ava-idees { display: none; } }
+/* « Mes documents » : bases partagées repliées */
+#ava-ws-hint .kb-part button { border: 0; background: none; padding: 6px 2px; color: var(--text); font: 650 13px "Manrope", system-ui, sans-serif; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }

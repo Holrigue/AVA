@@ -764,7 +764,7 @@
       '<span class="spacer"></span>' +
       ITEMS.map((it, i) => `<a class="item${it.admin ? ' ava-admin-only' : ''}${it.user ? ' ava-user-only' : ''}${it.kb ? ' ava-kb-only' : ''}${it.work ? ' ava-work-only' : ''}" data-i="${i}" href="${it.href}"${it.ext ? ' target="_blank" rel="noopener"' : ''} aria-label="${it.tip}">${svg(it.icon)}<span class="tip">${it.tip}</span></a>`).join('') +
       `<button class="item" id="ava-recent-btn" aria-label="Conversations récentes" aria-expanded="false">${svg('history')}<span class="tip">Conversations récentes</span></button>` +
-      `<button class="item" id="ava-search-btn" aria-label="Recherche">${svg('search')}<span class="tip">Recherche</span></button>` +
+      `<button class="item" id="ava-search-btn" aria-label="Retrouver une conversation">${svg('search')}<span class="tip">Retrouver une conversation</span></button>` +
       '<div class="ava-pins" id="ava-pins"></div>' +
       `<a class="item" id="ava-family-btn" href="#famille" aria-label="Ma famille">${svg('family')}<span class="tip">Ma famille</span></a>` + // admin seulement
       `<button class="item" id="ava-tools-btn" aria-label="Boîte à outils : autodéfense numérique">${svg('shield')}<span class="tip">Boîte à outils : autodéfense numérique</span></button>` +
@@ -786,6 +786,12 @@
       ['#ava-tools-btn', 'Autodéfense numérique', 11], ['#ava-family-btn', 'Famille', 15],
       ['#ava-user-btn', 'Mon compte', 21], ['#ava-theme-btn', 'Thème', 22], ['#ava-accent-btn', 'Paramètres', 23], ['#ava-report-rail', 'Signaler', 24]];
     M.forEach(([sel, label, o]) => { const el = nav.querySelector(sel); if (!el) return; el.style.order = o; const m = document.createElement('span'); m.className = 'mtip'; m.textContent = label; el.appendChild(m); });
+    // Ordinateur (2026-12-31) : un mot sous chaque icône quand la hauteur le permet (railMots) ; le globe et la loupe se confondaient
+    [['a.item[href="/"]', 'Ava'], ['a.item[href="/?ava=recherche"]', 'Web'], ['a.item[href="/?model=ava-famille-code"]', 'Code'],
+      ['a.item[href="/?ava=travail"]', 'Travail'], ['#ava-recent-btn', 'Récentes'], ['#ava-search-btn', 'Retrouver'], ['a.item[href="/?ava=notes"]', 'Notes'],
+      ['#ava-tools-btn', 'Autodéfense'], ['#ava-family-btn', 'Famille'],
+      ['#ava-user-btn', 'Compte'], ['#ava-theme-btn', 'Thème'], ['#ava-accent-btn', 'Paramètres'], ['#ava-report-rail', 'Signaler']]
+      .forEach(([sel, mot]) => { const el = nav.querySelector(sel); if (!el) return; const m = document.createElement('span'); m.className = 'rmot'; m.setAttribute('aria-hidden', 'true'); m.textContent = mot; el.appendChild(m); });
     // Cellulaire : le rail devient un panneau ouvert par la pastille « Menu » en haut au centre
     const mnav = document.createElement('button');
     mnav.id = 'ava-mnav'; mnav.type = 'button'; mnav.setAttribute('aria-label', 'Menu d\'Ava'); mnav.setAttribute('aria-expanded', 'false');
@@ -829,7 +835,7 @@
   // Dépôt GitHub d'Ava : un adulte peut AUSSI y publier son signalement (sujet public, rempli d'avance, sans conversation
   // ni nom de compte ; il faut un compte GitHub). Jamais proposé aux enfants ni aux ados. Modèle : .github/ISSUE_TEMPLATE/signalement.yml
   const AVA_DEPOT = 'https://github.com/Holrigue/AVA';
-  const AVA_VERSION = '0.1.9';
+  const AVA_VERSION = '0.1.10';
   function reportGithubUrl(kind, text, ctx) {
     const q = new URLSearchParams({ template: 'signalement.yml', title: `[${REPORT_KINDS[kind] || 'Observation'}] ${text.replace(/\s+/g, ' ').slice(0, 70)}`,
       description: text, contexte: `Version d'Ava : ${AVA_VERSION}\nType : ${REPORT_KINDS[kind] || kind}\nPage : ${ctx.page}\nÉcran : ${ctx.screen}, thème ${ctx.theme}\nLangue : ${ctx.lang}` });
@@ -1506,6 +1512,59 @@
     }
     renderHome();
   }
+  // ---------- accueil : les idées de départ (2026-12-31) juste sous la zone de texte, au lieu du bas de l'écran ----------
+  // Ce sont les suggestions d'Open WebUI (chaque mode a les siennes) : toucher une idée touche la vraie. À l'accueil d'Ava, un
+  // enfant a ses propres idées ; elles partent tout de suite, comme les autres.
+  const IDEES_ENFANT = [
+    ['Inventer une histoire', 'Invente une courte histoire avec moi. Demande-moi d\'abord qui est le héros et où ça se passe.'],
+    ['Jouer aux devinettes', 'Jouons aux devinettes ! Pose-m\'en une à la fois, et donne-moi un indice si je ne trouve pas.'],
+    ['Comprendre un devoir', 'Aide-moi à comprendre un devoir avec des indices, sans me donner la réponse. Demande-moi d\'abord la consigne.'],
+    ['Explique-moi quelque chose', 'J\'aimerais comprendre quelque chose. Demande-moi quel sujet, puis explique-le-moi avec des mots simples.'],
+  ];
+  // L'administrateur discute avec le modèle de base, sans suggestions pour Open WebUI : mêmes idées que la famille
+  // (scripts/owui_famille.py, FAMILLE_SUGGESTIONS), seulement à l'accueil d'Ava et tant que rien n'est écrit.
+  const IDEES_ADULTE = [
+    ['Explique-moi quelque chose', 'J\'aimerais que tu m\'expliques quelque chose simplement, avec un exemple. Demande-moi d\'abord quel sujet.'],
+    ['Un souper avec ce que j\'ai', 'Aide-moi à préparer un souper simple avec ce que j\'ai. Demande-moi d\'abord ce qu\'il y a dans le frigo.'],
+    ['Comprendre un devoir', 'Aide-moi à comprendre un devoir avec des indices, sans me donner la réponse. Demande-moi d\'abord la consigne.'],
+    ['Une activité en famille', 'Propose-nous trois activités à faire en famille à la maison, sans écran.'],
+  ];
+  function ideesAdmin() {
+    const eh = document.getElementById('ava-home'), z = document.getElementById('chat-input'), m = document.getElementById('model-selector-model-button');
+    return me && me.role === 'admin' && eh && z && !z.textContent.trim() && location.pathname === '/' && !inTravail()
+      && /^(Ava|ava(:latest)?)$/i.test(((m && m.innerText) || '').trim()) ? eh : null;
+  }
+  function ideesAccueil() {
+    const h = document.getElementById('suggestions-heading'), bloc = h && h.parentElement && h.parentElement.parentElement;
+    let box = document.getElementById('ava-idees');
+    const vrais = bloc ? [...bloc.querySelectorAll('[role="listitem"] button')] : [];
+    const adm = vrais.length ? null : ideesAdmin();
+    if (!vrais.length && !adm) { if (box) box.remove(); return; }
+    if (me && me.role !== 'admin' && exProfil === null) exLoadProfil();
+    const titre = (b) => { const d = b.querySelectorAll(':scope > div > div'); return [(d[0] || b).textContent.trim(), d[1] ? d[1].textContent.trim() : '']; };
+    const t = vrais.map(titre), enfant = !!me && me.role !== 'admin' && exProfil === 'enfant' && t.some((x) => /^Un souper|^Une activité en famille/.test(x[0]));
+    const eh = document.getElementById('ava-home'), avant = adm || (eh && eh.parentElement === bloc.parentElement ? eh : bloc);
+    if (!adm) bloc.classList.add('ava-hide');
+    if (!box) {
+      box = document.createElement('div'); box.id = 'ava-idees'; box.setAttribute('role', 'group'); box.setAttribute('aria-label', 'Idées pour commencer');
+      box.addEventListener('click', (e) => {
+        const b = e.target.closest('button'); if (!b) return;
+        const l = { enfant: IDEES_ENFANT, adulte: IDEES_ADULTE }[box.dataset.liste]; if (l) { ideeEnvoyer(l[+b.dataset.i][1]); return; }
+        const v = [...document.querySelectorAll('[aria-labelledby="suggestions-heading"] button')].find((x) => titre(x)[0] === b.dataset.t); if (v) v.click();
+      });
+    }
+    if (box.nextElementSibling !== avant) avant.before(box);
+    const liste = enfant ? 'enfant' : adm ? 'adulte' : '', cle = liste || JSON.stringify(t); if (box.dataset.cle === cle) return;
+    box.dataset.cle = cle; box.dataset.liste = liste;
+    box.innerHTML = (liste ? (enfant ? IDEES_ENFANT : IDEES_ADULTE).map((x) => [x[0], '']) : t).slice(0, 4).map(([a, b], i) =>
+      `<button type="button" data-i="${i}" data-t="${esc(a)}"${b ? ` title="${esc(b)}"` : ''}>${esc(a)}</button>`).join('');
+  }
+  function ideeEnvoyer(texte) {
+    const z = document.getElementById('chat-input'); if (!z) return;
+    z.focus(); document.execCommand('insertText', false, texte);
+    let n = 0; const go = () => { const b = document.getElementById('send-message-button'); if (b && !b.disabled) b.click(); else if (++n < 20) setTimeout(go, 100); }; // sinon le texte reste là, prêt à envoyer
+    setTimeout(go, 60);
+  }
   function renderHome() {
     const box = document.getElementById('ava-home'); if (!box) return;
     const wrap = box.nextElementSibling, tr = inTravail();
@@ -1645,7 +1704,7 @@
         : 'Touche le drapeau, choisis Problème, Suggestion ou Observation, écris quelques mots, puis « Envoyer ». C\'est transmis à la personne qui gère ton Ava, sans ta conversation.' + viaMenu('puis le drapeau') +
           (teen ? '' : '<span class="t-gh"><b>Pour aider l\'équipe d\'Ava :</b> après l\'envoi, touche « Publier aussi sur GitHub ». Le message est déjà écrit ; il faut un compte GitHub (gratuit). C\'est public : relis-le et retire tout ce qui est personnel avant de le publier.</span>') });
     s.push({ title: kid ? 'Bravo, tu sais tout !' : 'C\'est tout !',
-      text: (kid ? 'Maintenant, pose-moi ta première question. ' : 'À toi de jouer : pose ta première question. ') +
+      text: (kid ? 'Maintenant, pose-moi ta première question. Je peux prendre une trentaine de secondes à me réveiller : c\'est normal ! ' : 'À toi de jouer : pose ta première question. Ava tourne à la maison : elle peut prendre une trentaine de secondes à se réveiller, puis elle va plus vite. ') +
         `Pour revoir cette visite : ${m ? '<b>Menu</b>, section <b>Outils</b>' : '<b>Paramètres</b>, section <b>Ava</b>'}, puis « Visite guidée ».`, next: 'Terminer' });
     return s;
   }
@@ -1768,16 +1827,21 @@
     }
     flushP(); flushL(); return out.join('');
   }
+  // Un enfant voit les fiches pour tout le monde ; un ado commence par les siennes, et les autres restent à un clic (2026-12-31)
+  const tbProfil = () => (me && me.role === 'admin' ? 'adulte' : exProfil || 'adulte');
+  const tbPour = (x, p) => x.public === 'tous' || (p === 'ado' && x.public === 'ados-adultes');
   function toolsHome(f) {
-    const fs = toolsData.fiches.filter((x) => f === 'tous-les' || x.public === f || (f === 'tous' && x.public === 'tous'));
+    const p = tbProfil(), kid = p === 'enfant';
+    const fs = toolsData.fiches.filter((x) => (kid || f === 'pour-toi' ? tbPour(x, p) : f === 'tous-les' || x.public === f));
     return `<div class="tb-wrap"><button type="button" class="x" aria-label="Fermer">✕</button>
       <header class="tb-hero"><span class="kicker">Boîte à outils</span><h1>Autodéfense numérique</h1>
-        <p>Des fiches claires et des réflexes concrets pour toute la famille : bien chercher, démêler le vrai du faux, déjouer
-        les arnaques, protéger la maison et accompagner les jeunes. On accompagne plutôt que d'interdire.</p>
+        <p>${kid ? 'Des fiches claires pour bien chercher, reconnaître les pièges et te protéger en ligne. Tu peux les lire avec un parent.'
+    : `Des fiches claires et des réflexes concrets pour toute la famille : bien chercher, démêler le vrai du faux, déjouer
+        les arnaques, protéger la maison et accompagner les jeunes. On accompagne plutôt que d'interdire.`}</p>
         <form class="tb-ask"><input type="text" name="q" placeholder="Pose ta question à Ava (ex. : ce courriel est-il une arnaque ?)" aria-label="Question pour Ava"><button type="submit">Demander à Ava</button></form>
       </header>
-      <div class="tb-chips">${[['tous-les', 'Toutes les fiches'], ['tous', 'Tout le monde'], ['parents', 'Parents'], ['ados-adultes', 'Ados et adultes']]
-        .map(([k, v]) => `<button type="button" data-f="${k}" class="${k === f ? 'on' : ''}">${v}</button>`).join('')}</div>
+      ${kid ? '' : `<div class="tb-chips">${[...(p === 'ado' ? [['pour-toi', 'Pour toi']] : []), ['tous-les', 'Toutes les fiches'], ['tous', 'Tout le monde'], ['parents', 'Parents'], ['ados-adultes', 'Ados et adultes']]
+        .map(([k, v]) => `<button type="button" data-f="${k}" class="${k === f ? 'on' : ''}">${v}</button>`).join('')}</div>`}
       <div class="tb-grid">${fs.map((x) => `<button type="button" class="tb-card" data-id="${x.id}"><span class="n">${x.id}</span>
         <b>${esc(x.titre)}</b><small>${esc(PUBLICS[x.public] || '')}</small></button>`).join('')}</div>
       <p class="tb-note">Fiches originales du projet Ava, appuyées sur des organismes du Québec et du Canada. Les lois et procédures évoluent :
@@ -1791,7 +1855,7 @@
   }
   function renderTools(el, view) {
     const m = /^#outils\/(\d\d)$/.exec(location.hash); const fiche = m && toolsData.fiches.find((x) => x.id === m[1]);
-    el.innerHTML = fiche ? toolsFiche(fiche) : toolsHome(view || 'tous-les');
+    el.innerHTML = fiche && (tbProfil() !== 'enfant' || tbPour(fiche, 'enfant')) ? toolsFiche(fiche) : toolsHome(view || (tbProfil() === 'ado' ? 'pour-toi' : 'tous-les'));
     el.scrollTop = 0;
     el.querySelector('.x').addEventListener('click', closeTools);
     el.querySelector('.tb-back')?.addEventListener('click', () => { history.replaceState(history.state, '', '#outils'); renderTools(el); });
@@ -1815,6 +1879,7 @@
       catch { el.innerHTML = '<div class="tb-wrap"><button type="button" class="x" aria-label="Fermer">✕</button><p>Les fiches sont introuvables.</p></div>'; el.querySelector('.x').addEventListener('click', closeTools); return; }
     }
     if (!modelMap) await loadModels();
+    if (me ? me.role !== 'admin' : true) await exLoadProfil();
     renderTools(el);
   }
   function closeTools() {
@@ -1840,7 +1905,25 @@
     const h = WS_HINTS[key];
     if (!h) { if (hint) hint.remove(); return; }
     if (!hint || hint.previousElementSibling !== nav) { if (hint) hint.remove(); hint = document.createElement('p'); hint.id = 'ava-ws-hint'; nav.after(hint); }
-    if (hint.dataset.k !== key) { hint.dataset.k = key; hint.innerHTML = `<b>${h[0]}</b> : ${h[1]}`; }
+    const famille = key === 'knowledge' && me && me.role !== 'admin';
+    if (hint.dataset.k !== key + !!famille) { hint.dataset.k = key + !!famille; hint.innerHTML = famille ? '<b>Mes documents</b> : ceux qu\'Ava consulte pour te répondre. <span class="kb-part"></span>' : `<b>${h[0]}</b> : ${h[1]}`; }
+    if (famille) mesDocuments(hint);
+  }
+  // « Mes documents » d'un membre de la famille (2026-12-31) : les bases partagées en lecture seule (documentations techniques…) sont
+  // repliées, un bouton les montre. Affichage seulement : les accès ne changent pas.
+  let kbPartagees = false;
+  function mesDocuments(hint) {
+    const liens = [...document.querySelectorAll('#workspace-layout a[href^="/workspace/knowledge/"]')].filter((a) => /knowledge\/[0-9a-f-]{36}$/.test(a.getAttribute('href')));
+    let part = 0, siennes = 0;
+    liens.forEach((a) => {
+      let r = a; while (r.parentElement && r.parentElement.id !== 'workspace-layout' && r.parentElement.querySelectorAll('a[href^="/workspace/knowledge/"]').length === 1) r = r.parentElement;
+      const lecture = [...r.querySelectorAll('div')].some((d) => !d.children.length && /^(Lecture seule|Read only)$/i.test(d.textContent.trim()));
+      if (lecture) part++; else siennes++;
+      r.classList.toggle('ava-hide', lecture && !kbPartagees);
+    });
+    const z = hint.querySelector('.kb-part'), cle = [part, siennes, kbPartagees].join(); if (!z || z.dataset.c === cle) return; z.dataset.c = cle;
+    z.innerHTML = (liens.length && !siennes ? 'Tu n\'en as pas encore à toi : le « + » à droite en crée. ' : '') + (part ? `<button type="button" aria-expanded="${kbPartagees}">${kbPartagees ? 'Cacher' : 'Voir'} les documents partagés (${part})</button>` : '');
+    const b = z.querySelector('button'); if (b) b.onclick = () => { kbPartagees = !kbPartagees; mesDocuments(hint); };
   }
 
 
@@ -2029,6 +2112,13 @@
   }
   // Coin inférieur droit (2026-12-30) : quand la zone de texte s'y rend (tablette, barre latérale ouverte), le drapeau passe
   // dans le rail et la version s'efface, au lieu de couvrir la zone de texte
+  // Les mots du rail : seulement si tout tient sans défiler (47 px par bouton) ; sinon les icônes et leurs infobulles, comme avant
+  function railMots() {
+    const nav = document.getElementById('ava-rail'); if (!nav) return;
+    const n = [...nav.querySelectorAll('.item')].filter((e) => getComputedStyle(e).display !== 'none').length;
+    const oui = !isMobile() && n > 0 && nav.clientHeight >= n * 47 + 90;
+    if (doc.classList.contains('ava-rail-mots') !== oui) doc.classList.toggle('ava-rail-mots', oui);
+  }
   function coinPris() {
     const c = document.getElementById('message-input-container'), v = document.getElementById('ava-version');
     const r = c && c.getBoundingClientRect(); if (r && !r.width) return;
@@ -4005,7 +4095,8 @@
       napi('/' + n.id + '/tags').then((t) => { if (nt.cur && nt.cur.id === n.id) { nt.cur.tags = (t || []).map((x) => x.name); ntMetaRender(); } }).catch(() => {});
     } catch (e) { if (seq !== nt.openSeq) return; nt.cur = null; nt.err = ''; }
     ntRender();
-    if (fresh) setTimeout(() => document.querySelector('#ava-notes .nt-title')?.focus(), 50);
+    // Jamais si la personne écrit déjà dans la note : le curseur sautait dans le titre et le texte se mélangeait (2026-12-31)
+    if (fresh) setTimeout(() => { if (!document.activeElement?.closest('#ava-notes .nt-open')) document.querySelector('#ava-notes .nt-title')?.focus(); }, 50);
   }
   async function ntCreate(list) {
     try {
@@ -4056,8 +4147,61 @@
     // Réponse coupée (moteur éteint ou redémarré en pleine réponse) : seul message d'Open WebUI resté en anglais ici
     [/The connection to the model closed before the reply finished\./g, (s) => (isEn() ? s : 'Ma réponse a été coupée en route. Repose-moi ta question un peu plus tard.')],
   ];
+  // Tutoiement (2026-12-31) : phrases exactes des Réglages et de Mes documents d'Open WebUI ; une phrase inconnue reste telle quelle
+  const TU = {
+    'Home': 'Accueil',
+    'Choisissez le thème de couleurs utilisé par l\'interface.': 'Choisis le thème de couleurs de l\'interface.',
+    'Choisissez une couleur d\'arrière-plan et une couleur de texte pour le mode actuel. Le reste de la palette est obtenu en mélangeant ces couleurs.': 'Choisis une couleur de fond et une couleur de texte pour le mode actuel. Le reste de la palette est obtenu en mélangeant ces couleurs.',
+    'Choisissez la langue utilisée pour le texte de l\'interface.': 'Choisis la langue de l\'interface.',
+    'Partager votre position actuelle avec les fonctionnalités qui peuvent l\'utiliser.': 'Partager ta position actuelle avec les fonctionnalités qui peuvent l\'utiliser.',
+    'Choisissez le sens du texte : automatique, de gauche à droite ou de droite à gauche.': 'Choisis le sens du texte : automatique, de gauche à droite ou de droite à gauche.',
+    'Choisissez si l\'application s\'ouvre sur l\'accueil par défaut ou sur la vue de conversation.': 'Choisis si l\'application s\'ouvre sur l\'accueil ou sur la conversation.',
+    'Mettre en forme la syntaxe Markdown dans vos propres messages.': 'Mettre en forme la syntaxe Markdown dans tes propres messages.',
+    'Entrez la clé Behavior': 'Comportement de la touche Entrée',
+    'Choisissez si la touche Entrée envoie immédiatement ou s\'il faut utiliser Ctrl+Entrée.': 'Choisis si la touche Entrée envoie tout de suite ou s\'il faut utiliser Ctrl+Entrée.',
+    'Afficher les outils, compétences, filtres et capacités sélectionnés à côté du menu +. Les masquer conserve vos sélections.': 'Afficher les outils, compétences, filtres et capacités sélectionnés à côté du menu +. Les masquer conserve tes choix.',
+    'Sélectionnez un thème': 'Choisis un thème', 'Sélectionnez une langue': 'Choisis une langue', 'Sélectionnez un moteur': 'Choisis un moteur',
+    'Rechercher dans vos conversations.': 'Chercher dans tes conversations.',
+    'Démarrer une nouvelle conversation qui n\'est pas enregistrée dans votre historique.': 'Démarrer une nouvelle conversation qui n\'est pas enregistrée dans ton historique.',
+    'Tapez # pour joindre un fichier ou un document de vos connaissances.': 'Tape # pour joindre un fichier ou un de tes documents.',
+    'Tapez / pour insérer un de vos prompts enregistrés.': 'Tape / pour insérer un de tes messages types.',
+    'Tapez @ pour envoyer votre message à un autre modèle.': 'Tape @ pour envoyer ton message à un autre modèle.',
+    'Ajouter votre message et une réponse du modèle à la conversation comme nouvelle paire. Actif seulement quand la zone de saisie est active.': 'Ajouter ton message et une réponse du modèle à la conversation comme nouvelle paire. Actif seulement quand la zone de saisie est active.',
+    'Modifier le dernier message que vous avez envoyé. Ne peut être déclenché que quand la zone de saisie est active.': 'Modifier le dernier message que tu as envoyé. Fonctionne seulement quand la zone de saisie est active.',
+    'Couper ou réactiver votre microphone. Actif seulement en mode vocal.': 'Couper ou réactiver ton micro. Actif seulement en mode vocal.',
+    'Choisissez le moteur utilisé pour transcrire la saisie vocale.': 'Choisis le moteur qui transcrit ta voix.',
+    'Définissez une langue de reconnaissance vocale ou laissez vide pour la détecter automatiquement.': 'Indique une langue de reconnaissance vocale ou laisse vide pour la détecter automatiquement.',
+    'Choisissez le moteur utilisé pour lire à haute voix les réponses de l\'assistant.': 'Choisis le moteur qui lit les réponses à haute voix.',
+    'Choisissez la voix du navigateur utilisée pour la sortie vocale.': 'Choisis la voix du navigateur qui lit les réponses.',
+    'Définir le nom d\'affichage utilisé dans l\'ensemble de votre compte.': 'Le nom affiché partout dans ton compte.',
+    'Choisissez la valeur de genre enregistrée dans votre profil.': 'Le genre enregistré dans ton profil.',
+    'Définir la date de naissance enregistrée dans votre profil.': 'La date de naissance enregistrée dans ton profil.',
+    'Entrez votre nom': 'Écris ton nom', 'Parlez de votre parcours et de vos centres d\'intérêt': 'Parle de ton parcours et de ce qui t\'intéresse',
+    'Vous pouvez personnaliser vos interactions avec les LLM en ajoutant des mémoires à l\'aide du bouton « Ajouter un souvenir » ci-dessous, ce qui les rendra plus utiles et mieux adaptées à vos besoins.': 'Ajoute des souvenirs avec le bouton « Ajouter un souvenir » ci-dessous : Ava s\'en servira pour mieux adapter ses réponses à tes besoins.',
+    'Choisissez un son et utilisez le bouton de lecture pour en écouter un aperçu.': 'Choisis un son et utilise le bouton de lecture pour l\'écouter.',
+    'Télécharger l\'historique de vos conversations dans un fichier d\'exportation JSON.': 'Télécharger l\'historique de tes conversations dans un fichier JSON.',
+    'Consulter et gérer les conversations que vous avez partagées.': 'Consulter et gérer les conversations que tu as partagées.',
+    'Rechercher dans l\'espace de travail': 'Chercher dans Ava', 'Rechercher dans l\'espace de travail...': 'Chercher dans Ava…', 'Rechercher dans l\'espace de travail…': 'Chercher dans Ava…',
+  };
+  const tuPour = (v) => { const k = v.replace(/\s+/g, ' ').trim().replace(/’/g, '\''); return Object.prototype.hasOwnProperty.call(TU, k) ? TU[k] : null; };
+  function tutoyer() {
+    if (isEn()) return;
+    const regl = /^\/(settings|workspace)/.test(location.pathname);
+    const zones = regl ? [document.body] : document.querySelectorAll('.panel-tab-strip, [role="dialog"]');
+    zones.forEach((z) => {
+      const w = document.createTreeWalker(z, NodeFilter.SHOW_TEXT); let n;
+      while ((n = w.nextNode())) {
+        if (n.nodeValue.length < 4 || n.parentElement.closest('#chat-input, .prose, .ava-hide, textarea')) continue;
+        const v = tuPour(n.nodeValue); if (v !== null) n.nodeValue = v;
+        else if (/^\/workspace\/knowledge/.test(location.pathname) && n.nodeValue.trim() === 'Nom d\'utilisateur') n.nodeValue = 'Nom';
+      }
+      z.querySelectorAll('[placeholder], [title], [aria-label]').forEach((e) => ['placeholder', 'title', 'aria-label'].forEach((a) => {
+        const v = e.getAttribute(a), r = v && tuPour(v); if (r) e.setAttribute(a, r); }));
+    });
+  }
   const PH_FIX = { 'Envoyer un message': 'Écris ton message' };
   function fixTexts() {
+    tutoyer();
     const r = document.evaluate("//body//text()[contains(., 'vous aider') or contains(., 'votre statut') or contains(., ' 1 secondes') or contains(., 'closed before the reply finished')]", document, null, XPathResult.ORDERED_NODE_SNAPSHOT_TYPE, null);
     for (let i = 0; i < r.snapshotLength; i++) { const n = r.snapshotItem(i); let v = n.nodeValue; TXT_FIX.forEach(([re, to]) => { v = v.replace(re, to); }); if (v !== n.nodeValue) n.nodeValue = v; }
     Object.entries(PH_FIX).forEach(([from, to]) => {
@@ -4093,10 +4237,18 @@
     }
     tab.querySelectorAll('button').forEach((b) => { if (/^(Découvrez les nouvelles fonctionnalités|See what's new)$/i.test(b.textContent.trim()) && !b.children.length) texteNoeud(b, en ? 'What’s new in Open WebUI' : 'Nouveautés d’Open WebUI (en anglais)'); });
   }
+  // Points restés seuls entre les liens cachés d'« À propos », et « Créé par » sans nom (2026-12-31)
+  function aboutPoints() {
+    const tab = document.getElementById('tab-about'); if (!tab) return;
+    tab.querySelectorAll('span[aria-hidden="true"]').forEach((x) => { if (x.textContent.trim() !== '·') return;
+      const vu = (d) => { let e = x[d]; while (e && (e.matches('span[aria-hidden="true"]') || e.classList.contains('ava-hide'))) e = e[d]; return !!e; };
+      x.classList.toggle('ava-hide', !vu('previousElementSibling') || !vu('nextElementSibling') || x.previousElementSibling.classList.contains('ava-hide')); });
+  }
   function settingsFamily() {
     aboutVersions();
     if (!location.pathname.startsWith('/settings') || !me) return;
     document.querySelectorAll('a[href]').forEach((a) => { if (ABOUT_HIDE.test(a.getAttribute('href') || '') && !a.closest('#ava-rail, #ava-drawer')) a.classList.add('ava-hide'); });
+    aboutPoints();
     if (me.role !== 'admin' && exProfil === null) { const p = exLoadProfil(); if (p && p.then) p.then(() => setTimeout(settingsFamily, 50)); return; }
     if (me.role === 'admin' || exProfil !== 'enfant') return;
     document.querySelectorAll('[role="tab"]').forEach((t) => { if (KID_TABS.includes((t.innerText || '').trim())) t.classList.add('ava-hide'); });
@@ -4194,11 +4346,24 @@
   // Pendant l'attente, Open WebUI montre un simple curseur. Après 4 s, on dit ce qui se passe. Le texte est posé dans un attribut
   // (affiché par ava-ui.css) : Open WebUI garde la main sur sa page, et tout disparaît seul au premier mot de la réponse.
   const ATTENTE = {
-    fr: [[4, 'Ava se prépare…'], [12, 'Ava se réveille. Ça peut prendre une trentaine de secondes ; la suite ira plus vite.'],
+    fr: [[4, 'Ava se prépare…'], [12, 'Ava se réveille : c\'est normal à la première question. Ça peut prendre une trentaine de secondes ; la suite ira plus vite.'],
       [60, 'C\'est plus long que d\'habitude. Tu peux patienter, ou arrêter avec le bouton carré et réessayer.']],
-    en: [[4, 'Ava is getting ready…'], [12, 'Ava is waking up. This can take about thirty seconds; the rest will be faster.'],
+    en: [[4, 'Ava is getting ready…'], [12, 'Ava is waking up, which is normal for a first question. This can take about thirty seconds; the rest will be faster.'],
       [60, 'This is taking longer than usual. You can wait, or stop with the square button and try again.']],
   };
+  // « Pourquoi ? » (2026-12-31) : dès 12 s, un bouton ouvre la fiche qui explique l'attente. Son mot vient de ava-ui.css : un vrai
+  // texte dans la réponse la ferait passer pour commencée (attenteOu).
+  const FICHE_ATTENTE = '34';
+  function attentePourquoi(el) {
+    const b = document.querySelector('.ava-pourquoi');
+    if (!el) { document.querySelectorAll('.ava-pourquoi').forEach((x) => x.remove()); return; }
+    if (b && b.previousElementSibling === el) return;
+    b?.remove();
+    const n = document.createElement('button'), en = isEn(); n.type = 'button'; n.className = 'ava-pourquoi';
+    n.dataset.mot = en ? 'Why?' : 'Pourquoi ?'; n.setAttribute('aria-label', en ? 'Why is it taking a while? (in French)' : 'Pourquoi est-ce plus long ?');
+    n.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); history.replaceState(history.state, '', location.pathname + location.search + '#outils/' + FICHE_ATTENTE); openTools(); });
+    el.insertAdjacentElement('afterend', n);
+  }
   let attenteId = '', attenteT0 = 0, attenteMin = null;
   const dernierMsg = () => { const l = document.querySelectorAll('#messages-container [id^="message-"]'); return l[l.length - 1] || null; };
   function attenteDire(txt) { // lecteurs d'écran : une zone à part, lue sans déplacer le focus
@@ -4219,12 +4384,13 @@
   function attenteSuivi() {
     const a = attenteOu();
     document.querySelectorAll('[data-ava-attente]').forEach((x) => { if (!a || x !== a.el) x.removeAttribute('data-ava-attente'); });
-    if (!a) { if (attenteMin) { clearInterval(attenteMin); attenteMin = null; attenteDire(''); } attenteId = ''; return; }
+    if (!a) { if (attenteMin) { clearInterval(attenteMin); attenteMin = null; attenteDire(''); } attentePourquoi(null); attenteId = ''; return; }
     if (!attenteMin) attenteMin = setInterval(attenteSuivi, 1000);
     if (attenteId !== a.k) { attenteId = a.k; attenteT0 = Date.now(); }
-    if (!a.el) { attenteDire(''); return; }
+    if (!a.el) { attenteDire(''); attentePourquoi(null); return; }
     const s = (Date.now() - attenteT0) / 1000, pas = ATTENTE[isEn() ? 'en' : 'fr'].filter((x) => s >= x[0]).pop();
-    if (!pas) { a.el.removeAttribute('data-ava-attente'); attenteDire(''); return; }
+    if (!pas) { a.el.removeAttribute('data-ava-attente'); attenteDire(''); attentePourquoi(null); return; }
+    attentePourquoi(s >= 12 ? a.el : null);
     if (a.el.dataset.avaAttente !== pas[1]) { a.el.dataset.avaAttente = pas[1]; attenteDire(pas[1]); }
   }
   // Erreurs techniques d'Open WebUI ou du moteur : un message clair, le texte d'origine en infobulle, et « Réessayer ».
@@ -4278,7 +4444,7 @@
     clearInterval(panneMin); panneMin = setInterval(() => { if (!document.hidden) essai(); }, 5000);
   }
 
-  setInterval(() => { if (document.hidden) return; if (isMobile()) syncMenuButton(); coinPris(); }, 1000);
+  setInterval(() => { if (document.hidden) return; if (isMobile()) syncMenuButton(); coinPris(); railMots(); }, 1000);
   addEventListener('resize', () => tick());
 
   // Suggestions sous une réponse (2026-12-27) : le petit modèle parle parfois à la place d'Ava (« Je peux te fournir… »), vouvoie
@@ -4351,7 +4517,7 @@
 
   let t = null, lastPath = '';
   const tick = () => { if (t) return; t = setTimeout(() => {
-    t = null; buildRail(); buildDrawer(); buildReport(); markActive(); stripOwuiName(); syncSidebarState(); syncMenuButton(); clearBackdrops(); fixSidebar(); syncUser(); homeRecent(); homeHello(); authLogo(); workspaceHint(); avaExplique(); avaWork(); placeGuide(); settingsLinks(); syncSbMini(); fixTexts(); settingsFamily(); tidyUserMenu(); fixContinue(); trierSuites(); boutonsReponse(); attenteSuivi(); pannesSuivi(); pagePanne(); tabsMenu(); coinPris(); versionAccueil(); allowZoom(); preheat(); searchPage(); notesPage();
+    t = null; buildRail(); buildDrawer(); buildReport(); markActive(); stripOwuiName(); syncSidebarState(); syncMenuButton(); clearBackdrops(); fixSidebar(); syncUser(); homeRecent(); ideesAccueil(); railMots(); homeHello(); authLogo(); workspaceHint(); avaExplique(); avaWork(); placeGuide(); settingsLinks(); syncSbMini(); fixTexts(); settingsFamily(); tidyUserMenu(); fixContinue(); trierSuites(); boutonsReponse(); attenteSuivi(); pannesSuivi(); pagePanne(); tabsMenu(); coinPris(); versionAccueil(); allowZoom(); preheat(); searchPage(); notesPage();
     if (location.hash === '#ava') openAvaDef();
     tourCheck();
     majTick();
